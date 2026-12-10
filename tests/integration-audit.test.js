@@ -917,6 +917,53 @@
   );
   recordPass('Smoke integration check: modulos core (compendium, soundboard, map-engine, ui-dm-tools, ui-loot, ui-shops, ui-reference, ui-journal) carregam e exportam APIs em Node');
 
+  // Regressoes da revisao profunda (dados, exaustao 5.5e, sync combate/aura, som, assistente)
+  var zeroRoll = DND.dice.rollFormula('5-5');
+  assert.ok(!zeroRoll.error, 'rollFormula("5-5") nao deve retornar erro');
+  assert.strictEqual(zeroRoll.total, 0, 'rollFormula("5-5") deve somar 0');
+
+  for (var ri = 0; ri < 40; ri++) {
+    var advRoll = DND.dice.rollFormula('2d20kh1');
+    assert.ok(!advRoll.error, 'rollFormula("2d20kh1") deve rolar sem erro');
+    assert.ok(!(advRoll.isCrit && advRoll.isFumble), '2d20kh1 nunca pode ser critico e falha simultaneamente');
+    var keptVal = advRoll.rolls[0].kept[0];
+    assert.strictEqual(advRoll.isCrit, keptVal === 20, '2d20kh1 isCrit deve acompanhar o dado mantido');
+    assert.strictEqual(advRoll.isFumble, keptVal === 1, '2d20kh1 isFumble deve acompanhar o dado mantido');
+  }
+
+  var exhChar = stateMod.createDefaultCharacter({ abilities: { for: 10, des: 14, con: 10, int: 10, sab: 10, car: 10 }, exhaustion: 2 });
+  assert.strictEqual(stateMod.getInitiativeTotal(exhChar), -2, 'getInitiativeTotal deve aplicar penalidade de exaustao 5.5e (-2 por nivel)');
+
+  stateMod.data.combat = {
+    round: 1,
+    activeIndex: 0,
+    entries: [
+      { id: 'c_hid', name: 'Assassino Oculto', init: 19, hp: 20, hpMax: 20, ac: 15, type: 'npc', visibleToPlayers: false, showHpToPlayers: false },
+      { id: 'c_vis', name: 'Heroi', init: 14, hp: 25, hpMax: 25, ac: 16, type: 'pc', visibleToPlayers: true, showHpToPlayers: true }
+    ]
+  };
+  var sanHiddenTurn = syncMod.buildSanitizedCombat();
+  assert.strictEqual(sanHiddenTurn.activeIndex, -1, 'buildSanitizedCombat deve usar activeIndex === -1 quando o turno ativo esta oculto');
+  assert.strictEqual(typeof syncMod.publishMapTokenAura, 'function', 'DND.sync.publishMapTokenAura deve estar exportado');
+
+  DND.sound.playSfx('damage');
+  var soundSrc = fs.readFileSync(path.join(JS_DIR, 'soundboard.js'), 'utf8');
+  assert.ok(soundSrc.indexOf("'damage'") !== -1, 'soundboard.js deve implementar efeito sonoro damage');
+
+  var wizSrc = fs.readFileSync(path.join(JS_DIR, 'ui-char-wizard.js'), 'utf8');
+  var weaponRe = /weapon:\s*\{\s*name:\s*'([^']+)',\s*bonus:\s*'([^']+)',\s*damage:\s*'([^']+)'/g;
+  var wm;
+  var weaponCount = 0;
+  while ((wm = weaponRe.exec(wizSrc)) !== null) {
+    weaponCount += 1;
+    var atkRes = DND.dice.rollFormula('1d20' + wm[2]);
+    var dmgRes = DND.dice.rollFormula(wm[3]);
+    assert.ok(!atkRes.error, 'Bonus de ataque invalido no Assistente para ' + wm[1] + ': ' + wm[2]);
+    assert.ok(!dmgRes.error, 'Formula de dano invalida no Assistente para ' + wm[1] + ': ' + wm[3]);
+  }
+  assert.ok(weaponCount >= 12, 'Assistente deve ter pelo menos 12 armas iniciais validas (encontradas: ' + weaponCount + ')');
+  recordPass('Regressoes da revisao profunda verificadas (5-5, 2d20kh1, exaustao na iniciativa, activeIndex -1, publishMapTokenAura, damage SFX e ' + weaponCount + ' armas do Assistente)');
+
   console.log('\n=== RESUMO DA AUDITORIA ===');
   console.log('Verificacoes aprovadas: ' + passedChecks);
   console.log('Achados reais reportados para @integrator: ' + auditFindings.length);

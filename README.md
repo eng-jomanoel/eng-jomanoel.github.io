@@ -4,20 +4,20 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
 
 ## O que já vem pronto nesta base
 
-- **Aba do DM (`🛡️ DM`)**:
-  - **Visão Geral do Grupo**: cartões com PV atual/máximo, barra de vida, botões rápidos de dano/cura (`-5`, `-1`, `+1`, `+5`), CA, Percepção Passiva, Inspiração Heroica e condições.
-  - **Rastreador de Combate, Dificuldade & XP 5.5e**: puxar o grupo automaticamente rolando iniciativa, adicionar monstros/NPCs (ou importar do Compêndio Open5e com ND/CR), **cálculo automático de dificuldade 5.5e (Baixo/Moderado/Alto/Mortal) + XP por PJ** e botão **🏆 Dar XP ao Grupo**, além de cronômetros por rodada e modelos de encontro salvos.
+- **Aba do Mestre (`🛡️ DM`)**:
+  - **Visão Geral do Grupo**: cartões com PV atual/máximo, barra de vida, botões rápidos de dano/cura (`-5`, `-1`, `+1`, `+5`), CA, Percepção Passiva (`Perc.`), Inspiração Heroica e condições.
+  - **Rastreador de Combate, Dificuldade & XP 5.5e**: puxar o grupo automaticamente rolando iniciativa, adicionar monstros/NPCs (ou importar do Compêndio Open5e com ND), **cálculo automático de dificuldade 5.5e (Baixo/Moderado/Alto/Mortal) + XP por PJ** e botão **🏆 Dar XP ao Grupo**, além de cronômetros por rodada e modelos de encontro salvos.
   - **Tempo do Mundo, Clima & Relógios de Progresso**: controle dia, hora, clima, região, fase da lua e **Relógios de Progresso** visuais (Ameaça/Oportunidade) sincronizados com os jogadores.
-  - **Gerenciador de Loot, Tabelas & Lojas**: monte baús ocultos, gere tesouros rápidos ou abra **Lojas/Mercadores** onde os jogadores compram itens com desconto automático de moedas.
-  - **Handouts, Geradores & Notas Privadas**: exiba cartas/imagens na tela de todos os jogadores, gere NPCs/tabernas/ganchos de improviso e mantenha abas de notas 100% locais no aparelho do DM.
+  - **Tesouro & Baús, Tabelas & Lojas**: monte baús ocultos, gere tesouros rápidos ou abra **Lojas & Mercadores** onde os jogadores compram itens com desconto automático de moedas.
+  - **Cartas & Imagens, Geradores & Notas Privadas**: exiba cartas/imagens na tela de todos os jogadores, gere NPCs/tabernas/ganchos de improviso e mantenha abas de notas 100% locais no aparelho do Mestre.
   - **Backup JSON**: exportar e importar a campanha inteira (ou fichas individuais) em arquivo `.json`.
-- **Escudo do DM (`🛡️ Regras`), Diário (`📘 Diário`) & Compêndio (`📖 Compêndio`)**:
-  - Referência rápida 5.5e (condições, ações, CDs, cobertura e preços), diário compartilhado de missões/NPCs, busca na API Open5e e aba **⭐ Meu Homebrew** para salvar e reutilizar suas próprias criações.
+- **Referência Rápida 5.5e (`🛡️ Regras`), Diário (`📘 Diário`) & Compêndio (`📖 Compêndio`)**:
+  - Referência rápida 5.5e (condições, ações, CDs, cobertura e preços), diário compartilhado de missões/NPCs, busca na API Open5e e aba **⭐ Criações da Mesa** para salvar e reutilizar suas próprias criações.
   - Alerta automático de **Teste de Concentração** (`CON CD max(10, dano/2)`) ao sofrer dano na ficha.
 - **Mapa Tático em Tempo Real (`🗺️ Mapa`)**:
   - **Gerador Procedural + Fundo Próprio + Múltiplas Cenas + Zoom (`75%`–`150%`)**: alterne entre cenas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa* ou foto própria).
-  - **Tokens, Auras, Barras de PV & Controle**: cada jogador importa sua foto circular, move com arrasto ou setas do teclado (`Arrow Keys`) e ajusta aura/luz; tokens exibem **mini barras de PV**, pontos de concentração/condições, e o DM ajusta PV direto pelo inspetor do mapa.
-  - **Ferramentas Táticas**: **📍 Pingar local**, **✏️ Desenho livre**, **🔥 Áreas AoE** (Esfera, Cone, Linha, Cubo em metros), **🚪 Props** (portas, baús, fogueiras, armadilhas ocultas, escadas), **📏 Régua**, **🌫️ Névoa de Guerra** e **📺 Modo TV** (`?tv=1`).
+  - **Tokens, Auras, Barras de PV & Controle**: cada jogador importa sua foto circular, move com arrasto ou setas do teclado (`Arrow Keys`) e ajusta aura/luz; tokens exibem **mini barras de PV**, pontos de concentração/condições, e o Mestre ajusta PV direto pelo inspetor do mapa.
+  - **Ferramentas Táticas**: **📍 Sinalizar local**, **✏️ Desenho livre**, **🔥 Área de Magia** (Esfera, Cone, Linha, Cubo em metros), **🚪 Objetos** (portas, baús, fogueiras, armadilhas ocultas, escadas), **📏 Régua**, **🌫️ Névoa de Guerra** e **📺 Modo TV** (`?tv=1`).
 - **Assistente de Personagem, Level Up, CD de Magia & Mesa de Som (`🔊`)**:
   - **✨ Assistente de Criação 5.5e** (12 classes + Custom, espécies 5.5e, Matriz Padrão ou `4d6kh3`, ou Ficha em Branco), acompanhamento de **XP & Proficiências/Idiomas**, **CD de Magia & Ataque Mágico** automáticos, **⬆️ Subir Nível** guiado, **Descanso Curto** com Dados de Vida (`+ CON`), **🧪 Usar** consumíveis, exportação/importação individual de ficha e **Mesa de Som Web Audio** procedural.
 - **Abas dos Jogadores (Fichas 5.5e + Custom/Homebrew)**:
@@ -40,15 +40,20 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
 4. Abra o link gerado (`https://seu-usuario.github.io/seu-repo/`) no Safari do seu **iPad Air 1**.
 5. *(Opcional no iPad)*: Toque em **Compartilhar → Adicionar à Tela de Início** para usar em tela cheia como aplicativo.
 
-## Estrutura modular para futuras expansões
+## Arquitetura & Estrutura Modular
+
+Veja [ARQUITETURA.md](ARQUITETURA.md) para o mapeamento completo de todas as funções, APIs públicas, fluxo de uso, privacidade/sync e glossário de nomenclatura PT-BR dos 22 módulos.
 
 ```text
-├── index.html          # Shell principal e carregamento dos módulos
+├── index.html          # Shell principal e carregamento dos 22 módulos
 ├── manifest.json       # Suporte PWA / Tela de Início no iPad
+├── ARQUITETURA.md      # Guia completo de funções, fluxo, sync e nomenclatura
 ├── css/
 │   ├── themes.css      # Variáveis dos temas escuro e pergaminho
 │   ├── base.css        # Grid responsivo e tipografia (Safari 12 safe)
-│   └── components.css  # Componentes de ficha, DM, dados e modais
+│   └── components.css  # Componentes de ficha, Mestre, dados e modais
+├── tests/
+│   └── integration-audit.test.js # Auditoria Safari 12.1, assets, sync, XSS e regressões
 └── js/
     ├── utils.js        # Utilitários, escape HTML, UTF-8 e localStorage
     ├── dice.js         # Parser e rolador de fórmulas de dados
