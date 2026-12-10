@@ -9,10 +9,14 @@
   var dice = DND.dice;
   var stateMod = DND.state;
 
+  var CHAT_LAST_READ_KEY = 'dnd55_chat_last_read_v1';
+
   var uiState = {
     isOpen: false,
     subTab: 'dice', // 'dice' | 'chat'
     unreadChat: 0,
+    lastReadChatTs: 0,
+    firstUnreadTs: 0,
     modValue: 0,
     mode: 'normal', // 'normal' | 'adv' | 'dis'
     secret: false,
@@ -21,14 +25,83 @@
     chatDraft: ''
   };
 
+  function getLatestChatTs() {
+    var log = stateMod.data.chatLog || [];
+    var maxTs = 0;
+    for (var i = 0; i < log.length; i++) {
+      if (log[i] && log[i].ts > maxTs) {
+        maxTs = log[i].ts;
+      }
+    }
+    return maxTs;
+  }
+
   function updateToggleBtnBadge() {
     var btn = document.getElementById('btn-dice-toggle');
     if (!btn) return;
     if (uiState.unreadChat > 0 && (!uiState.isOpen || uiState.subTab !== 'chat')) {
-      btn.innerHTML = '<span>&#127922;</span> <span class="btn-label-hide-sm">Dados</span> <span class="badge badge-danger">' + uiState.unreadChat + '</span>';
+      btn.classList.add('has-chat-unread');
+      btn.innerHTML = '<span>&#128172;</span> <span class="btn-label-hide-sm">Chat</span> <span class="badge badge-danger">' + uiState.unreadChat + '</span>';
     } else {
+      btn.classList.remove('has-chat-unread');
       btn.innerHTML = '<span>&#127922;</span> <span class="btn-label-hide-sm">Dados</span>';
     }
+  }
+
+  function markChatRead() {
+    var nowTs = Math.max(Date.now(), getLatestChatTs());
+    uiState.unreadChat = 0;
+    uiState.lastReadChatTs = nowTs;
+    utils.lsSet(CHAT_LAST_READ_KEY, String(nowTs));
+    updateToggleBtnBadge();
+  }
+
+  function showChatNotification(msgObj, extraCount) {
+    if (typeof document === 'undefined') return;
+    var rootEl = document.getElementById('toast-root');
+    if (!rootEl) return;
+
+    var existing = rootEl.querySelectorAll('.chat-notif-toast');
+    for (var i = 0; i < existing.length; i++) {
+      if (existing[i].parentNode) existing[i].parentNode.removeChild(existing[i]);
+    }
+
+    var el = document.createElement('div');
+    el.className = 'toast-msg chat-notif-toast';
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+
+    if (extraCount && extraCount > 0) {
+      el.innerHTML = '&#128172; ' + extraCount + (extraCount === 1 ? ' mensagem anterior carregada no chat' : ' mensagens anteriores carregadas no chat') + ' <span class="chat-notif-hint">&mdash; tocar para ver</span>';
+    } else if (msgObj) {
+      var isWhisper = msgObj.target && msgObj.target !== 'all';
+      var rawText = String(msgObj.text || '');
+      var preview = rawText.length > 64 ? rawText.slice(0, 64) + '...' : rawText;
+      var sender = utils.escapeHtml(msgObj.senderName || 'Mesa');
+      el.innerHTML = (isWhisper ? '&#128274; Sussurro de ' : '&#128172; ') + '<strong>' + sender + '</strong>: ' + utils.escapeHtml(preview) + ' <span class="chat-notif-hint">&bull; Abrir</span>';
+    } else {
+      return;
+    }
+
+    var timer = setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 5500);
+
+    function handleActivate() {
+      clearTimeout(timer);
+      if (el.parentNode) el.parentNode.removeChild(el);
+      openChat();
+    }
+
+    el.addEventListener('click', handleActivate);
+    el.addEventListener('keydown', function (ev) {
+      if (ev && (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13 || ev.keyCode === 32)) {
+        ev.preventDefault();
+        handleActivate();
+      }
+    });
+
+    rootEl.appendChild(el);
   }
 
   function isDrawerInputFocused() {
@@ -37,8 +110,25 @@
     return active.id === 'chat-message-input' || active.id === 'dice-formula-input';
   }
 
+  function openChat() {
+    uiState.subTab = 'chat';
+    uiState.isOpen = true;
+    var drawer = document.getElementById('dice-drawer');
+    var btn = document.getElementById('btn-dice-toggle');
+    if (drawer) drawer.classList.remove('is-closed');
+    if (btn) btn.classList.add('is-active');
+    markChatRead();
+    render();
+    var feed = document.getElementById('chat-feed');
+    if (feed) feed.scrollTop = feed.scrollHeight;
+  }
+
   function toggleDrawer(forceOpen) {
+    var wasOpen = uiState.isOpen;
     uiState.isOpen = forceOpen !== undefined ? Boolean(forceOpen) : !uiState.isOpen;
+    if (!wasOpen && uiState.isOpen && uiState.unreadChat > 0) {
+      uiState.subTab = 'chat';
+    }
     var drawer = document.getElementById('dice-drawer');
     var btn = document.getElementById('btn-dice-toggle');
     if (drawer) {
@@ -57,9 +147,11 @@
     }
     if (uiState.isOpen) {
       if (uiState.subTab === 'chat') {
-        uiState.unreadChat = 0;
+        markChatRead();
       }
       render();
+    } else {
+      uiState.firstUnreadTs = 0;
     }
     updateToggleBtnBadge();
   }
@@ -123,8 +215,13 @@
       return '<p class="muted" style="text-align:center; padding:18px 0;">Nenhuma mensagem ainda. Use o chat público ou envie um &#128274; sussurro privado.</p>';
     }
     var out = '';
+    var dividerInserted = false;
     for (var i = 0; i < log.length; i++) {
       var m = log[i];
+      if (!dividerInserted && uiState.firstUnreadTs > 0 && (m.ts || 0) >= uiState.firstUnreadTs) {
+        out += '<div class="chat-unread-divider">Novas mensagens</div>';
+        dividerInserted = true;
+      }
       var isWhisper = m.target && m.target !== 'all';
       var tgtLabel = m.targetName || resolveTargetLabel(m.target);
       out += '' +
@@ -345,6 +442,24 @@
   }
 
   function bindEvents() {
+    var savedReadTs = parseInt(utils.lsGet(CHAT_LAST_READ_KEY, '0'), 10);
+    uiState.lastReadChatTs = isNaN(savedReadTs) ? 0 : savedReadTs;
+    var initLog = stateMod.data.chatLog || [];
+    var initUnread = 0;
+    var initFirstTs = 0;
+    for (var ci = 0; ci < initLog.length; ci++) {
+      var cm = initLog[ci];
+      if (cm && (cm.ts || 0) > uiState.lastReadChatTs) {
+        initUnread += 1;
+        if (!initFirstTs || (cm.ts || 0) < initFirstTs) {
+          initFirstTs = cm.ts || 0;
+        }
+      }
+    }
+    uiState.unreadChat = initUnread;
+    uiState.firstUnreadTs = initFirstTs;
+    updateToggleBtnBadge();
+
     var drawer = document.getElementById('dice-drawer');
     if (!drawer) return;
 
@@ -359,9 +474,11 @@
       if (subtab) {
         uiState.subTab = subtab;
         if (subtab === 'chat') {
-          uiState.unreadChat = 0;
+          markChatRead();
+        } else {
+          uiState.firstUnreadTs = 0;
+          updateToggleBtnBadge();
         }
-        updateToggleBtnBadge();
         render();
         return;
       }
@@ -401,6 +518,8 @@
         render();
       } else if (action === 'clear-chat') {
         stateMod.data.chatLog = [];
+        uiState.firstUnreadTs = 0;
+        markChatRead();
         stateMod.save();
         render();
       }
@@ -417,18 +536,76 @@
       }
     });
 
-    stateMod.on('chat', function () {
-      if (!uiState.isOpen || uiState.subTab !== 'chat') {
-        uiState.unreadChat += 1;
-        updateToggleBtnBadge();
-      } else if (isDrawerInputFocused()) {
-        var cFeed = document.getElementById('chat-feed');
-        if (cFeed) {
-          cFeed.innerHTML = renderChatFeedItemsHtml();
-          cFeed.scrollTop = cFeed.scrollHeight;
+    stateMod.on('chat', function (msgObj) {
+      if (msgObj && msgObj.isRemote) {
+        if (!uiState.isOpen || uiState.subTab !== 'chat') {
+          var msgTs = msgObj.ts || Date.now();
+          if (!uiState.firstUnreadTs || msgTs < uiState.firstUnreadTs) {
+            uiState.firstUnreadTs = msgTs;
+          }
+          uiState.unreadChat += 1;
+          updateToggleBtnBadge();
+          if (uiState.isOpen && !isDrawerInputFocused()) {
+            render();
+          }
+          if (DND.sound) {
+            DND.sound.playAuto('chat');
+          }
+          showChatNotification(msgObj, 0);
+        } else {
+          markChatRead();
+          var cFeed = document.getElementById('chat-feed');
+          if (cFeed) {
+            cFeed.innerHTML = renderChatFeedItemsHtml();
+            cFeed.scrollTop = cFeed.scrollHeight;
+          } else {
+            render();
+          }
         }
       } else {
-        render();
+        uiState.firstUnreadTs = 0;
+        markChatRead();
+      }
+    });
+
+    stateMod.on('chat_history', function (info) {
+      var count = info && info.count ? info.count : 0;
+      if (count <= 0) return;
+      if (!uiState.isOpen || uiState.subTab !== 'chat') {
+        var log = stateMod.data.chatLog || [];
+        var earliestUnread = uiState.firstUnreadTs;
+        for (var i = 0; i < log.length; i++) {
+          var m = log[i];
+          if (m && (m.ts || 0) > uiState.lastReadChatTs) {
+            if (!earliestUnread || m.ts < earliestUnread) {
+              earliestUnread = m.ts;
+            }
+          }
+        }
+        if (!earliestUnread && info.latest && info.latest.ts) {
+          earliestUnread = info.latest.ts;
+        }
+        uiState.firstUnreadTs = earliestUnread;
+        uiState.unreadChat += count;
+        updateToggleBtnBadge();
+        if (uiState.isOpen && !isDrawerInputFocused()) {
+          render();
+        }
+        if (DND.sound) {
+          DND.sound.playAuto('chat');
+        }
+        showChatNotification(info.latest || null, count);
+      } else {
+        markChatRead();
+        if (isDrawerInputFocused()) {
+          var hFeed = document.getElementById('chat-feed');
+          if (hFeed) {
+            hFeed.innerHTML = renderChatFeedItemsHtml();
+            hFeed.scrollTop = hFeed.scrollHeight;
+          }
+        } else {
+          render();
+        }
       }
     });
 
@@ -442,6 +619,7 @@
   DND.uiDice = {
     bindEvents: bindEvents,
     toggleDrawer: toggleDrawer,
+    openChat: openChat,
     quickRoll: quickRoll
   };
 })(typeof window !== 'undefined' ? window : global);

@@ -1027,7 +1027,7 @@
       characters: state.characters,
       combat: state.combat,
       diceLog: state.diceLog.slice(0, 40),
-      chatLog: state.chatLog.slice(-80),
+      chatLog: state.chatLog.slice(-100),
       lootChests: state.lootChests,
       shops: state.shops,
       encounterPresets: state.encounterPresets,
@@ -1063,7 +1063,7 @@
           state.diceLog = parsed.diceLog.slice(0, 40);
         }
         if (parsed && Array.isArray(parsed.chatLog)) {
-          state.chatLog = parsed.chatLog.slice(-80);
+          state.chatLog = parsed.chatLog.slice(-100);
         } else {
           state.chatLog = [];
         }
@@ -1220,8 +1220,11 @@
       targetName: msgObj.targetName || '',
       text: String(msgObj.text || '')
     });
-    if (state.chatLog.length > 80) {
-      state.chatLog = state.chatLog.slice(state.chatLog.length - 80);
+    state.chatLog.sort(function (a, b) {
+      return (a.ts || 0) - (b.ts || 0);
+    });
+    if (state.chatLog.length > 100) {
+      state.chatLog = state.chatLog.slice(state.chatLog.length - 100);
     }
     if (!silent) {
       save();
@@ -1292,7 +1295,7 @@
       state.combat = { round: 1, activeIndex: 0, entries: [], timers: [] };
     }
     state.diceLog = Array.isArray(parsed.diceLog) ? parsed.diceLog.slice(0, 40) : [];
-    state.chatLog = Array.isArray(parsed.chatLog) ? parsed.chatLog.slice(-80) : [];
+    state.chatLog = Array.isArray(parsed.chatLog) ? parsed.chatLog.slice(-100) : [];
     if (Array.isArray(parsed.lootChests)) {
       state.lootChests = parsed.lootChests.map(normalizeChest);
     }

@@ -186,8 +186,8 @@
         out.push(log[i]);
       }
     }
-    if (out.length > 40) {
-      out = out.slice(out.length - 40);
+    if (out.length > 80) {
+      out = out.slice(out.length - 80);
     }
     return out;
   }
@@ -443,8 +443,34 @@
       sendPacket('presence', {});
       if (stateMod.data.settings.role === 'dm') {
         broadcastFullSync();
+      } else {
+        var peerHistory = buildPublicChatLog();
+        if (peerHistory.length > 0) {
+          sendPacket('chat_history', { chatLog: peerHistory });
+        }
       }
       stateMod.emit('sync_status', getStatusInfo());
+      return;
+    }
+
+    if (msg.type === 'chat_history') {
+      if (Array.isArray(p.chatLog) && p.chatLog.length > 0) {
+        var histAdded = 0;
+        var histLatest = null;
+        for (var hi = 0; hi < p.chatLog.length; hi++) {
+          var hm = p.chatLog[hi];
+          if (canReceiveChatMessage(hm) && stateMod.addChatMessage(hm, true)) {
+            histAdded += 1;
+            if (!histLatest || (hm.ts || 0) >= (histLatest.ts || 0)) {
+              histLatest = hm;
+            }
+          }
+        }
+        if (histAdded > 0) {
+          stateMod.save();
+          stateMod.emit('chat_history', { count: histAdded, latest: histLatest });
+        }
+      }
       return;
     }
 
@@ -502,15 +528,24 @@
             stateMod.addDiceRoll(p.diceLog[i], true);
           }
         }
+        var addedChatCount = 0;
+        var latestAddedChat = null;
         if (Array.isArray(p.chatLog)) {
           for (var ci = 0; ci < p.chatLog.length; ci++) {
-            if (canReceiveChatMessage(p.chatLog[ci])) {
-              stateMod.addChatMessage(p.chatLog[ci], true);
+            var fcm = p.chatLog[ci];
+            if (canReceiveChatMessage(fcm) && stateMod.addChatMessage(fcm, true)) {
+              addedChatCount += 1;
+              if (!latestAddedChat || (fcm.ts || 0) >= (latestAddedChat.ts || 0)) {
+                latestAddedChat = fcm;
+              }
             }
           }
         }
         stateMod.save();
         stateMod.emit('change', { source: 'remote_full_sync' });
+        if (addedChatCount > 0) {
+          stateMod.emit('chat_history', { count: addedChatCount, latest: latestAddedChat });
+        }
       }
       return;
     }
@@ -843,10 +878,9 @@
 
     if (msg.type === 'chat_msg' && p.chat) {
       if (canReceiveChatMessage(p.chat)) {
-        var addedChat = stateMod.addChatMessage(p.chat);
-        if (addedChat && p.chat.target && p.chat.target !== 'all') {
-          utils.showToast('Sussurro de ' + (p.chat.senderName || 'Mesa') + ': ' + String(p.chat.text || '').slice(0, 60));
-        }
+        var incomingChat = utils.deepClone(p.chat);
+        incomingChat.isRemote = true;
+        stateMod.addChatMessage(incomingChat);
       }
     }
   }
@@ -1009,6 +1043,7 @@
     buildSanitizedMap: buildSanitizedMap,
     buildSanitizedWorldTime: buildSanitizedWorldTime,
     buildSanitizedClocks: buildSanitizedClocks,
+    buildPublicChatLog: buildPublicChatLog,
     publishCharacterUpdate: publishCharacterUpdate,
     publishCharacterAdd: publishCharacterAdd,
     publishCharacterDelete: publishCharacterDelete,

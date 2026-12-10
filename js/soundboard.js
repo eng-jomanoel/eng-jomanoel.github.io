@@ -144,6 +144,9 @@
         };
         src.start(now);
         playTone(110, now, 0.3, 'sine', 0.25, 45);
+      } else if (kind === 'chat') {
+        playTone(660, now, 0.08, 'sine', 0.14);
+        playTone(880, now + 0.085, 0.08, 'sine', 0.14);
       } else if (kind === 'alert') {
         playTone(220, now, 0.16, 'sawtooth', 0.16, 175);
         playTone(196, now + 0.18, 0.2, 'sawtooth', 0.16, 150);

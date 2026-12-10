@@ -88,6 +88,13 @@
   color: var(--accent-primary);
 }
 
+.dice-toggle-btn.has-chat-unread {
+  border-color: var(--accent-danger);
+  background-color: var(--accent-danger-bg);
+  color: var(--text-main);
+  box-shadow: 0 0 0 2px var(--accent-danger);
+}
+
 .pill-btn {
   display: inline-flex;
   align-items: center;
@@ -709,6 +716,27 @@
   text-align: center;
 }
 
+.chat-notif-toast {
+  pointer-events: auto;
+  cursor: pointer;
+  border-color: var(--accent-danger);
+  border-left: 4px solid var(--accent-danger);
+  box-shadow: var(--shadow-modal);
+  max-width: 92vw;
+  text-align: left;
+  padding: 10px 14px;
+}
+
+.chat-notif-toast:active {
+  opacity: 0.85;
+}
+
+.chat-notif-hint {
+  color: var(--accent-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 /* Compêndio Open5e, Notas Privadas de Monstros & Espólio Revelado */
 .modal-box-wide {
   max-width: 760px;
@@ -922,6 +950,33 @@ body.is-tv-mode .app-main {
   white-space: pre-wrap;
   word-break: break-word;
   margin-top: 2px;
+}
+
+.chat-unread-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-danger);
+  margin: 8px 0;
+}
+
+.chat-unread-divider::before,
+.chat-unread-divider::after {
+  content: '';
+  flex: 1 1 auto;
+  border-bottom: 1px solid var(--accent-danger);
+}
+
+.chat-unread-divider::before {
+  margin-right: 8px;
+}
+
+.chat-unread-divider::after {
+  margin-left: 8px;
 }
 
 .chat-form {

@@ -249,11 +249,13 @@
 
   // Intercepta MqttClient antes de carregar sync.js para capturar envelopes sem rede real
   var publishedPackets = [];
+  var lastMockMqttClient = null;
   var OrigMqttClient = global.DND.MqttLite.MqttClient;
   global.DND.MqttLite.MqttClient = function MockMqttClient(opts) {
     this.opts = opts || {};
     this.isConnected = false;
     this.subscribedTopics = [];
+    lastMockMqttClient = this;
   };
   global.DND.MqttLite.MqttClient.prototype.subscribe = function (topic) {
     this.subscribedTopics.push(topic);
@@ -963,6 +965,91 @@
   }
   assert.ok(weaponCount >= 12, 'Assistente deve ter pelo menos 12 armas iniciais validas (encontradas: ' + weaponCount + ')');
   recordPass('Regressoes da revisao profunda verificadas (5-5, 2d20kh1, exaustao na iniciativa, activeIndex -1, publishMapTokenAura, damage SFX e ' + weaponCount + ' armas do Assistente)');
+
+  // Regressoes do chat (ordenacao cronologica, dedup, buildPublicChatLog, chat_history DM/Player, SFX chat)
+  stateMod.data.chatLog = [];
+  assert.strictEqual(stateMod.addChatMessage({ id: 'ch_3', ts: 3000, senderName: 'Lyra', text: 'Terceira', target: 'all' }, true), true);
+  assert.strictEqual(stateMod.addChatMessage({ id: 'ch_1', ts: 1000, senderName: 'Mestre', text: 'Primeira', target: 'all' }, true), true);
+  assert.strictEqual(stateMod.addChatMessage({ id: 'ch_2', ts: 2000, senderName: 'Kaelen', text: 'Segunda', target: 'all' }, true), true);
+  assert.strictEqual(stateMod.addChatMessage({ id: 'ch_2', ts: 2000, senderName: 'Kaelen', text: 'Duplicada', target: 'all' }, true), false, 'addChatMessage deve deduplicar por id');
+  assert.strictEqual(stateMod.data.chatLog.length, 3);
+  assert.deepStrictEqual(
+    stateMod.data.chatLog.map(function (m) { return m.id; }),
+    ['ch_1', 'ch_2', 'ch_3'],
+    'addChatMessage deve ordenar cronologicamente por ts ascendente'
+  );
+
+  // buildPublicChatLog remove sussurros e mantem publicas
+  stateMod.addChatMessage({ id: 'ch_whisp', ts: 2500, senderName: 'Mestre', text: 'Sussurro privado', target: 'char_rt_1' }, true);
+  assert.strictEqual(typeof syncMod.buildPublicChatLog, 'function', 'DND.sync.buildPublicChatLog deve estar exportado');
+  var pubChat = syncMod.buildPublicChatLog();
+  assert.strictEqual(pubChat.length, 3, 'buildPublicChatLog deve filtrar sussurros');
+  assert.strictEqual(JSON.stringify(pubChat).indexOf('Sussurro privado'), -1, 'Sussurro nao pode aparecer em buildPublicChatLog');
+
+  // chat_history incoming sync para DM e para Jogador
+  var histEvents = [];
+  stateMod.on('chat_history', function (info) {
+    histEvents.push(info);
+  });
+  assert.ok(lastMockMqttClient && lastMockMqttClient.opts && typeof lastMockMqttClient.opts.onMessage === 'function', 'MockMqttClient deve expor onMessage');
+
+  // 1) Papel DM recebe chat_history de peer com mensagens anteriores (incl. duplicata)
+  stateMod.data.settings.role = 'dm';
+  stateMod.data.chatLog = [{ id: 'ch_now', ts: 5000, senderName: 'Mestre', text: 'Voltei', target: 'all' }];
+  histEvents = [];
+  lastMockMqttClient.opts.onMessage('dnd55/TEST99', JSON.stringify({
+    v: 1,
+    type: 'chat_history',
+    senderId: 'peer_player_1',
+    senderName: 'Lyra',
+    senderRole: 'player',
+    payload: {
+      chatLog: [
+        { id: 'ch_old_2', ts: 4000, senderName: 'Lyra', text: 'Mensagem 2', target: 'all' },
+        { id: 'ch_old_1', ts: 3000, senderName: 'Kaelen', text: 'Mensagem 1', target: 'all' },
+        { id: 'ch_now', ts: 5000, senderName: 'Mestre', text: 'Voltei', target: 'all' }
+      ]
+    }
+  }));
+  assert.strictEqual(histEvents.length, 1, 'DM deve emitir chat_history ao mesclar mensagens perdidas');
+  assert.strictEqual(histEvents[0].count, 2, 'DM deve contar exatamente 2 mensagens novas');
+  assert.deepStrictEqual(
+    stateMod.data.chatLog.map(function (m) { return m.id; }),
+    ['ch_old_1', 'ch_old_2', 'ch_now'],
+    'Historico mesclado no DM deve ficar em ordem cronologica'
+  );
+
+  // 2) Papel Jogador recebe chat_history (filtra sussurro de outro personagem)
+  stateMod.data.settings.role = 'player';
+  stateMod.data.settings.myCharId = 'char_rt_1';
+  stateMod.data.chatLog = [];
+  histEvents = [];
+  lastMockMqttClient.opts.onMessage('dnd55/TEST99', JSON.stringify({
+    v: 1,
+    type: 'chat_history',
+    senderId: 'peer_dm_1',
+    senderName: 'Mestre',
+    senderRole: 'dm',
+    payload: {
+      chatLog: [
+        { id: 'ch_p2', ts: 2200, senderName: 'Mestre', text: 'Bem-vindo', target: 'all' },
+        { id: 'ch_p1', ts: 1200, senderName: 'Lyra', text: 'Antes de entrar', target: 'all' },
+        { id: 'ch_other_w', ts: 1500, senderName: 'Mestre', text: 'SEGREDO_OUTRO_PJ', target: 'char_other_999' }
+      ]
+    }
+  }));
+  assert.strictEqual(histEvents.length, 1, 'Jogador deve emitir chat_history ao mesclar mensagens perdidas');
+  assert.strictEqual(histEvents[0].count, 2, 'Jogador deve receber apenas as 2 mensagens permitidas');
+  assert.deepStrictEqual(
+    stateMod.data.chatLog.map(function (m) { return m.id; }),
+    ['ch_p1', 'ch_p2'],
+    'Historico mesclado no Jogador deve ficar em ordem cronologica e sem sussurro alheio'
+  );
+
+  // SFX chat em soundboard.js
+  DND.sound.playSfx('chat');
+  assert.ok(soundSrc.indexOf("'chat'") !== -1, 'soundboard.js deve implementar efeito sonoro chat');
+  recordPass('Regressoes do chat verificadas (ordenacao cronologica, dedup, buildPublicChatLog, chat_history bidirecional DM/Jogador e SFX chat)');
 
   console.log('\n=== RESUMO DA AUDITORIA ===');
   console.log('Verificacoes aprovadas: ' + passedChecks);
