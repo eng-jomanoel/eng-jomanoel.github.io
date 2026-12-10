@@ -36,9 +36,11 @@
   }
 
   function clampNum(val, min, max) {
-    if (val < min) return min;
-    if (val > max) return max;
-    return val;
+    var n = typeof val === 'number' ? val : parseFloat(val);
+    if (isNaN(n)) return min;
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
   }
 
   function mod(score) {
@@ -86,23 +88,47 @@
     if (typeof document === 'undefined') return false;
     var ta = document.createElement('textarea');
     ta.value = text;
-    ta.setAttribute('readonly', '');
+    ta.contentEditable = true;
+    ta.readOnly = false;
     ta.style.position = 'fixed';
-    ta.style.top = '-9999px';
-    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.opacity = '0';
+    ta.style.fontSize = '16px';
     document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    if (ta.setSelectionRange) {
-      ta.setSelectionRange(0, text.length);
-    }
+
     var ok = false;
     try {
+      ta.focus();
+      if (typeof document.createRange === 'function' && typeof window !== 'undefined' && window.getSelection) {
+        var range = document.createRange();
+        range.selectNodeContents(ta);
+        var sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      } else {
+        ta.select();
+      }
+      if (ta.setSelectionRange) {
+        ta.setSelectionRange(0, text.length);
+      }
       ok = document.execCommand('copy');
+      if (typeof window !== 'undefined' && window.getSelection) {
+        var selAfter = window.getSelection();
+        if (selAfter && selAfter.removeAllRanges) {
+          selAfter.removeAllRanges();
+        }
+      }
     } catch (e) {
       ok = false;
     }
-    document.body.removeChild(ta);
+    if (ta.parentNode) {
+      ta.parentNode.removeChild(ta);
+    }
     return ok;
   }
 

@@ -128,13 +128,16 @@
   function MqttClient(options) {
     var opts = options || {};
     this.brokers = opts.brokers || DEFAULT_BROKERS;
-    this.brokerIndex = utils.toInt(opts.brokerIndex, 0) % this.brokers.length;
+    var brokerCount = this.brokers.length || 1;
+    var rawIdx = utils.toInt(opts.brokerIndex, 0);
+    this.brokerIndex = ((rawIdx % brokerCount) + brokerCount) % brokerCount;
     this.clientId = opts.clientId || ('dnd_' + Math.random().toString(36).slice(2, 10));
     this.keepAliveSec = 30;
     this.ws = null;
     this.rxBuffer = new Uint8Array(0);
     this.packetSeq = 1;
     this.pingTimer = null;
+    this.pingTimeoutTimer = null;
     this.reconnectTimer = null;
     this.connectTimeoutTimer = null;
     this.manualClose = false;
@@ -148,10 +151,6 @@
 
   MqttClient.prototype.getBrokerInfo = function () {
     return this.brokers[this.brokerIndex] || this.brokers[0];
-  };
-
-  MqttClient.prototype.setBrokerIndex = function (idx) {
-    this.brokerIndex = Math.abs(utils.toInt(idx, 0)) % this.brokers.length;
   };
 
   MqttClient.prototype.connect = function () {
@@ -183,7 +182,7 @@
     };
 
     this.ws.onmessage = function (ev) {
-      if (!ev || !ev.data) return;
+      if (!ev || !(ev.data instanceof ArrayBuffer)) return;
       var chunk = new Uint8Array(ev.data);
       self.rxBuffer = concatUint8(self.rxBuffer, chunk);
       self._drainBuffer();
@@ -236,7 +235,10 @@
 
   MqttClient.prototype._sendRaw = function (u8) {
     if (this.ws && this.ws.readyState === 1) {
-      this.ws.send(u8.buffer);
+      var payload = (u8.byteOffset === 0 && u8.byteLength === u8.buffer.byteLength)
+        ? u8.buffer
+        : u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+      this.ws.send(payload);
     }
   };
 
@@ -263,7 +265,11 @@
       }
 
       var body = this.rxBuffer.subarray(lenInfo.nextOffset, totalPacketLen);
-      this.rxBuffer = this.rxBuffer.subarray(totalPacketLen);
+      if (totalPacketLen === this.rxBuffer.length) {
+        this.rxBuffer = new Uint8Array(0);
+      } else {
+        this.rxBuffer = this.rxBuffer.subarray(totalPacketLen);
+      }
       this._handlePacket(packetType, flags, body);
     }
   };
@@ -280,7 +286,21 @@
           this.connectTimeoutTimer = null;
         }
         this.pingTimer = setInterval(function () {
+          if (!self.isConnected) return;
+          if (self.pingTimeoutTimer) {
+            clearTimeout(self.pingTimeoutTimer);
+            self.pingTimeoutTimer = null;
+          }
           self._sendRaw(new Uint8Array([0xc0, 0x00]));
+          self.pingTimeoutTimer = setTimeout(function () {
+            self.pingTimeoutTimer = null;
+            if (self.isConnected && !self.manualClose) {
+              self.isConnected = false;
+              self._clearTimers();
+              self._cleanupSocket();
+              self._handleDisconnect(false);
+            }
+          }, 10000);
         }, 22000);
 
         for (var i = 0; i < this.subscriptions.length; i++) {
@@ -298,8 +318,13 @@
       if (msg) {
         this.onMessage(msg.topic, msg.payload);
       }
+    } else if (packetType === 13) {
+      // PINGRESP
+      if (this.pingTimeoutTimer) {
+        clearTimeout(this.pingTimeoutTimer);
+        this.pingTimeoutTimer = null;
+      }
     }
-    // SUBACK (9) e PINGRESP (13) não precisam de ação extra
   };
 
   MqttClient.prototype._handleDisconnect = function (switchBroker) {
@@ -322,6 +347,10 @@
     if (this.pingTimer) {
       clearInterval(this.pingTimer);
       this.pingTimer = null;
+    }
+    if (this.pingTimeoutTimer) {
+      clearTimeout(this.pingTimeoutTimer);
+      this.pingTimeoutTimer = null;
     }
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
@@ -346,10 +375,6 @@
 
   DND.MqttLite = {
     DEFAULT_BROKERS: DEFAULT_BROKERS,
-    MqttClient: MqttClient,
-    encodeVarInt: encodeVarInt,
-    decodeVarInt: decodeVarInt,
-    buildPublishPacket: buildPublishPacket,
-    parsePublishPacket: parsePublishPacket
+    MqttClient: MqttClient
   };
 })(typeof window !== 'undefined' ? window : global);

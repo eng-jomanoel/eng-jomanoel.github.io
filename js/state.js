@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Modelo de Estado D&D 5.5e (2024) + Custom/Homebrew, Persistência & Eventos
+   Modelo de Estado D&D 5.5e (2024) + Personalizado, Persistência & Eventos
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -107,17 +107,39 @@
 
   function createDefaultCharacter(overrides) {
     var o = overrides || {};
+    var abKeys = ['for', 'des', 'con', 'int', 'sab', 'car'];
+    var abilitiesMap = { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 };
+    var savesMap = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
+    for (var ai = 0; ai < abKeys.length; ai++) {
+      var ak = abKeys[ai];
+      if (o.abilities && o.abilities[ak] !== undefined) {
+        abilitiesMap[ak] = utils.toInt(o.abilities[ak], 10);
+      }
+      if (o.saves && o.saves[ak] !== undefined) {
+        savesMap[ak] = utils.toInt(o.saves[ak], 0);
+      }
+    }
+
     var skillsMap = {};
     for (var i = 0; i < SKILLS.length; i++) {
-      skillsMap[SKILLS[i].key] = 0;
+      var skKey = SKILLS[i].key;
+      skillsMap[skKey] = (o.skills && o.skills[skKey] !== undefined) ? utils.toInt(o.skills[skKey], 0) : 0;
     }
+
+    var currencyMap = o.currency ? {
+      pc: o.currency.pc !== undefined ? Math.max(0, utils.toInt(o.currency.pc, 0)) : 0,
+      pp: o.currency.pp !== undefined ? Math.max(0, utils.toInt(o.currency.pp, 0)) : 0,
+      pe: o.currency.pe !== undefined ? Math.max(0, utils.toInt(o.currency.pe, 0)) : 0,
+      po: o.currency.po !== undefined ? Math.max(0, utils.toInt(o.currency.po, 0)) : 0,
+      pl: o.currency.pl !== undefined ? Math.max(0, utils.toInt(o.currency.pl, 0)) : 0
+    } : { pc: 0, pp: 0, pe: 0, po: 15, pl: 0 };
 
     var base = {
       id: o.id || utils.uid('char'),
       name: o.name || 'Novo Personagem',
       playerName: o.playerName || '',
       avatar: o.avatar || '',
-      className: o.className || 'Aventureiro (Custom)',
+      className: o.className || 'Aventureiro (Personalizado)',
       species: o.species || 'Humano',
       background: o.background || '',
       level: utils.toInt(o.level, 1),
@@ -134,7 +156,10 @@
       speed: o.speed || '9 m',
       hitDice: o.hitDice || '1d10',
       hitDiceUsed: Math.max(0, utils.toInt(o.hitDiceUsed, 0)),
-      deathSaves: o.deathSaves || { ok: 0, fail: 0 },
+      deathSaves: o.deathSaves ? {
+        ok: utils.clampNum(utils.toInt(o.deathSaves.ok, 0), 0, 3),
+        fail: utils.clampNum(utils.toInt(o.deathSaves.fail, 0), 0, 3)
+      } : { ok: 0, fail: 0 },
       exhaustion: o.exhaustion || 0,
       conditions: o.conditions ? o.conditions.slice() : [],
       concentration: o.concentration ? {
@@ -142,18 +167,14 @@
         spell: o.concentration.spell || ''
       } : { active: false, spell: '' },
 
-      abilities: o.abilities || {
-        for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10
-      },
-      saves: o.saves || {
-        for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0
-      },
-      skills: o.skills || skillsMap,
+      abilities: abilitiesMap,
+      saves: savesMap,
+      skills: skillsMap,
 
       attacks: o.attacks || [],
       spellSlots: o.spellSlots || createEmptySpellSlots(),
       features: o.features || [],
-      currency: o.currency || { pc: 0, pp: 0, pe: 0, po: 15, pl: 0 },
+      currency: currencyMap,
       inventory: o.inventory || [],
       proficiencies: o.proficiencies || '',
       languages: o.languages !== undefined ? String(o.languages) : 'Comum',
@@ -225,7 +246,7 @@
         { id: utils.uid('inv'), name: 'Cota de Malha + Escudo', qty: 1, tag: 'Armadura', attuned: false, notes: 'CA 18 total' },
         { id: utils.uid('inv'), name: 'Poção de Cura', qty: 2, tag: 'Consumível', attuned: false, notes: '2d4+2 PV' }
       ],
-      notes: 'Exemplo pronto — edite livremente ou adicione itens e habilidades customizadas!',
+      notes: 'Exemplo pronto — edite livremente ou adicione itens e habilidades personalizadas!',
       xp: 900,
       proficiencies: 'Todas as armaduras, Escudos, Armas Simples e Marciais',
       languages: 'Comum, Anão'
@@ -283,7 +304,7 @@
       ],
       inventory: [
         { id: utils.uid('inv'), name: 'Grimório Prateado', qty: 1, tag: 'Foco Arcano', attuned: false, notes: '' },
-        { id: utils.uid('inv'), name: 'Amuleto da Névoa (Homebrew)', qty: 1, tag: 'Mágico Custom', attuned: true, notes: '1x/dia: Passos Nebulosos' }
+        { id: utils.uid('inv'), name: 'Amuleto da Névoa (Personalizado)', qty: 1, tag: 'Mágico Personalizado', attuned: true, notes: '1x/dia: Passos Nebulosos' }
       ],
       notes: 'Ficha de exemplo para testes.',
       xp: 900,
@@ -384,6 +405,7 @@
           hpMax: Math.max(1, utils.toInt(e && e.hpMax, 10)),
           ac: Math.max(1, utils.toInt(e && e.ac, 12)),
           initBonus: utils.toInt(e && e.initBonus, 0),
+          cr: (e && e.cr !== undefined && e.cr !== null) ? String(e.cr).trim() : '',
           notes: (e && e.notes) || '',
           showHpToPlayers: Boolean(e && e.showHpToPlayers)
         };
@@ -396,7 +418,7 @@
     return {
       id: o.id || utils.uid('hb'),
       category: o.category || 'items', // 'creatures' | 'spells' | 'weapons' | 'items'
-      name: o.name || 'Criação Custom',
+      name: o.name || 'Criação Personalizada',
       stats: o.stats || {},
       notes: o.notes || '',
       updatedAt: o.updatedAt || Date.now()
@@ -434,9 +456,9 @@
         id: 'preset_exemplo_1',
         name: 'Emboscada Goblin (Exemplo)',
         entries: [
-          { name: 'Chefe Goblin', hpMax: 21, ac: 15, initBonus: 2, notes: 'CIM: +4 (1d6+2) | Liderança', showHpToPlayers: false },
-          { name: 'Goblin Arqueiro 1', hpMax: 10, ac: 13, initBonus: 2, notes: 'Arco Curto: +4 (1d6+2)', showHpToPlayers: false },
-          { name: 'Goblin Arqueiro 2', hpMax: 10, ac: 13, initBonus: 2, notes: 'Arco Curto: +4 (1d6+2)', showHpToPlayers: false }
+          { name: 'Chefe Goblin', hpMax: 21, ac: 15, initBonus: 2, cr: '1', notes: 'Cimitarra: +4 (1d6+2) | Liderança', showHpToPlayers: false },
+          { name: 'Goblin Arqueiro 1', hpMax: 10, ac: 13, initBonus: 2, cr: '1/4', notes: 'Arco Curto: +4 (1d6+2)', showHpToPlayers: false },
+          { name: 'Goblin Arqueiro 2', hpMax: 10, ac: 13, initBonus: 2, cr: '1/4', notes: 'Arco Curto: +4 (1d6+2)', showHpToPlayers: false }
         ]
       })
     ];
@@ -447,14 +469,14 @@
       createDefaultHomebrew({
         id: 'hb_exemplo_1',
         category: 'items',
-        name: 'Elixir da Brasa (Custom)',
-        stats: { tag: 'Consumível Custom' },
+        name: 'Elixir da Brasa (Personalizado)',
+        stats: { tag: 'Consumível Personalizado' },
         notes: 'Ação Bônus: recupera 2d4+2 PV e causa +1d4 de fogo no próximo ataque.'
       }),
       createDefaultHomebrew({
         id: 'hb_exemplo_2',
         category: 'creatures',
-        name: 'Lobo das Cinzas (Custom)',
+        name: 'Lobo das Cinzas (Personalizado)',
         stats: { hpMax: 26, ac: 14, initBonus: 3, cr: '1' },
         notes: 'Mordida Flamejante: +5 para acertar, 2d6+3 (1d6 perf + 1d6 fogo) e derruba (CD 12 FOR).'
       })
@@ -522,8 +544,8 @@
       },
       {
         id: 'dm_note_custom',
-        title: 'Itens & Regras Custom',
-        content: 'Espaço para listar homebrew da campanha (armas, bênçãos, regras da casa 5.5e).'
+        title: 'Itens & Regras Personalizadas',
+        content: 'Espaço para listar criações personalizadas da campanha (armas, bênçãos, regras da casa 5.5e).'
       }
     ];
   }
@@ -637,7 +659,8 @@
 
   function getInitiativeTotal(charObj) {
     var desScore = charObj.abilities && charObj.abilities.des !== undefined ? charObj.abilities.des : 10;
-    return utils.mod(desScore) + utils.toInt(charObj.initBonus, 0);
+    var exh = utils.toInt(charObj.exhaustion, 0) * -2; // Regra 5.5e: Iniciativa é um teste d20 de Destreza
+    return utils.mod(desScore) + utils.toInt(charObj.initBonus, 0) + exh;
   }
 
   function getPassivePerception(charObj) {
@@ -724,8 +747,10 @@
 
   function deleteScene(sceneId) {
     if (!Array.isArray(state.mapScenes) || state.mapScenes.length <= 1) return false;
-    state.mapScenes = state.mapScenes.filter(function (s) { return s.id !== sceneId; });
-    if (state.activeSceneId === sceneId || !getActiveScene()) {
+    var nextScenes = state.mapScenes.filter(function (s) { return s.id !== sceneId; });
+    if (nextScenes.length === state.mapScenes.length) return false;
+    state.mapScenes = nextScenes;
+    if (state.activeSceneId === sceneId) {
       state.activeSceneId = state.mapScenes[0].id;
       state.map = state.mapScenes[0];
     }
@@ -962,16 +987,39 @@
       var k;
       for (k in defSlots) {
         if (Object.prototype.hasOwnProperty.call(defSlots, k) && raw.spellSlots[k]) {
-          defSlots[k] = {
+          var slotObj = {
             used: utils.toInt(raw.spellSlots[k].used, 0),
-            max: utils.toInt(raw.spellSlots[k].max, 0),
-            level: raw.spellSlots[k].level !== undefined ? utils.toInt(raw.spellSlots[k].level, 1) : undefined
+            max: utils.toInt(raw.spellSlots[k].max, 0)
           };
+          if (k === 'pact') {
+            slotObj.level = utils.clampNum(utils.toInt(raw.spellSlots[k].level, 1), 1, 9);
+          }
+          defSlots[k] = slotObj;
         }
       }
       c.spellSlots = defSlots;
     }
     return c;
+  }
+
+  function normalizeCombat(rawCombat) {
+    var c = rawCombat && typeof rawCombat === 'object' ? rawCombat : {};
+    var entries = Array.isArray(c.entries) ? c.entries : [];
+    var rawIdx = utils.toInt(c.activeIndex, 0);
+    var activeIndex = 0;
+    if (entries.length === 0) {
+      activeIndex = 0;
+    } else if (rawIdx === -1) {
+      activeIndex = -1;
+    } else {
+      activeIndex = utils.clampNum(rawIdx, 0, entries.length - 1);
+    }
+    return {
+      round: Math.max(1, utils.toInt(c.round, 1)),
+      activeIndex: activeIndex,
+      entries: entries,
+      timers: Array.isArray(c.timers) ? c.timers : []
+    };
   }
 
   function save() {
@@ -1009,12 +1057,7 @@
           state.characters = parsed.characters.map(normalizeCharacter);
         }
         if (parsed && parsed.combat && Array.isArray(parsed.combat.entries)) {
-          state.combat = {
-            round: utils.toInt(parsed.combat.round, 1),
-            activeIndex: utils.toInt(parsed.combat.activeIndex, 0),
-            entries: parsed.combat.entries,
-            timers: Array.isArray(parsed.combat.timers) ? parsed.combat.timers : []
-          };
+          state.combat = normalizeCombat(parsed.combat);
         }
         if (parsed && Array.isArray(parsed.diceLog)) {
           state.diceLog = parsed.diceLog.slice(0, 40);
@@ -1142,7 +1185,7 @@
     }
   }
 
-  function addDiceRoll(rollObj) {
+  function addDiceRoll(rollObj, silent) {
     if (!rollObj || !rollObj.id) return false;
     for (var i = 0; i < state.diceLog.length; i++) {
       if (state.diceLog[i].id === rollObj.id) {
@@ -1153,12 +1196,14 @@
     if (state.diceLog.length > 40) {
       state.diceLog = state.diceLog.slice(0, 40);
     }
-    save();
-    emit('dice', rollObj);
+    if (!silent) {
+      save();
+      emit('dice', rollObj);
+    }
     return true;
   }
 
-  function addChatMessage(msgObj) {
+  function addChatMessage(msgObj, silent) {
     if (!msgObj || !msgObj.id) return false;
     for (var i = 0; i < state.chatLog.length; i++) {
       if (state.chatLog[i].id === msgObj.id) {
@@ -1178,8 +1223,10 @@
     if (state.chatLog.length > 80) {
       state.chatLog = state.chatLog.slice(state.chatLog.length - 80);
     }
-    save();
-    emit('chat', msgObj);
+    if (!silent) {
+      save();
+      emit('chat', msgObj);
+    }
     return true;
   }
 
@@ -1235,18 +1282,17 @@
 
   function importJson(jsonStr) {
     var parsed = JSON.parse(jsonStr);
-    if (!parsed || !Array.isArray(parsed.characters)) {
-      throw new Error('Arquivo JSON inválido (sem lista de personagens).');
+    if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) {
+      throw new Error('Arquivo JSON inválido (lista de personagens ausente ou vazia).');
     }
     state.characters = parsed.characters.map(normalizeCharacter);
     if (parsed.combat && Array.isArray(parsed.combat.entries)) {
-      state.combat = {
-        round: utils.toInt(parsed.combat.round, 1),
-        activeIndex: utils.toInt(parsed.combat.activeIndex, 0),
-        entries: parsed.combat.entries,
-        timers: Array.isArray(parsed.combat.timers) ? parsed.combat.timers : []
-      };
+      state.combat = normalizeCombat(parsed.combat);
+    } else {
+      state.combat = { round: 1, activeIndex: 0, entries: [], timers: [] };
     }
+    state.diceLog = Array.isArray(parsed.diceLog) ? parsed.diceLog.slice(0, 40) : [];
+    state.chatLog = Array.isArray(parsed.chatLog) ? parsed.chatLog.slice(-80) : [];
     if (Array.isArray(parsed.lootChests)) {
       state.lootChests = parsed.lootChests.map(normalizeChest);
     }
@@ -1288,6 +1334,9 @@
     if (state.settings.activeTab !== 'dm' && state.settings.activeTab !== 'map' && !getCharacterById(state.settings.activeTab)) {
       state.settings.activeTab = state.settings.role === 'dm' ? 'dm' : (state.characters[0] ? state.characters[0].id : '');
     }
+    if (!state.settings.myCharId || !getCharacterById(state.settings.myCharId)) {
+      state.settings.myCharId = state.characters[0] ? state.characters[0].id : '';
+    }
     save();
     emit('change', { source: 'import' });
   }
@@ -1325,6 +1374,7 @@
     data: state,
     createDefaultCharacter: createDefaultCharacter,
     normalizeCharacter: normalizeCharacter,
+    normalizeCombat: normalizeCombat,
     createDefaultChest: createDefaultChest,
     normalizeChest: normalizeChest,
     createDefaultShop: createDefaultShop,

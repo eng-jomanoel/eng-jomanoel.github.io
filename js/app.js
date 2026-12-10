@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Inicialização do App, Navegação por Abas, Tema & Modal da Sala P2P
+   Inicialização do App, Navegação por Abas, Tema & Modal da Sala Online
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -11,13 +11,23 @@
 
   var roomModalOpen = false;
   var pendingInviteCode = '';
+  var _initialized = false;
+  var debouncedSaveDisplayName = utils.debounce(function () {
+    stateMod.save();
+  }, 300);
 
   function getQueryParam(name) {
     var search = window.location.search || '';
     if (!search) return '';
     var re = new RegExp('[?&]' + name + '=([^&#]*)', 'i');
     var m = re.exec(search);
-    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+    if (!m) return '';
+    var rawVal = m[1].replace(/\+/g, ' ');
+    try {
+      return decodeURIComponent(rawVal);
+    } catch (e) {
+      return rawVal;
+    }
   }
 
   function applyTheme(theme) {
@@ -29,7 +39,7 @@
     }
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', t === 'dark' ? '#141210' : '#F4ECD8');
+      metaTheme.setAttribute('content', t === 'dark' ? '#1E1B18' : '#F4ECD8');
     }
   }
 
@@ -50,7 +60,7 @@
 
     if (settings.role === 'dm') {
       var dmActive = settings.activeTab === 'dm' ? ' is-active' : '';
-      html += '<button type="button" class="tab-btn tab-btn-dm' + dmActive + '" data-tab-id="dm">&#128737; DM</button>';
+      html += '<button type="button" class="tab-btn tab-btn-dm' + dmActive + '" data-tab-id="dm">&#128737; Mestre</button>';
     }
 
     var mapActive = settings.activeTab === 'map' ? ' is-active' : '';
@@ -58,8 +68,8 @@
 
     var activeCombatCharId = '';
     var combat = stateMod.data.combat;
-    if (combat && Array.isArray(combat.entries) && combat.entries.length > 0) {
-      var curTurn = combat.entries[combat.activeIndex || 0];
+    if (combat && Array.isArray(combat.entries) && combat.entries.length > 0 && combat.activeIndex >= 0 && combat.activeIndex < combat.entries.length) {
+      var curTurn = combat.entries[combat.activeIndex];
       if (curTurn && curTurn.charId) activeCombatCharId = curTurn.charId;
     }
 
@@ -85,6 +95,9 @@
       var act = document.activeElement;
       if (main && act && main.contains(act) && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA' || act.tagName === 'SELECT')) {
         return; // não interrompe digitação no iPad/celular
+      }
+      if (stateMod.data.settings.activeTab === 'map' && DND.uiMap && DND.uiMap.isInteracting && DND.uiMap.isInteracting()) {
+        return; // não interrompe arraste ou desenho ativo no mapa
       }
     }
 
@@ -113,11 +126,15 @@
     } else if (info.status === 'reconnecting') {
       label.textContent = 'Reconectando...';
     } else {
-      label.textContent = info.roomCode ? (info.roomCode + ' (Off)') : 'Sala / Sync';
+      label.textContent = info.roomCode ? (info.roomCode + ' (Desconectado)') : 'Sala Online';
     }
 
     if (roomModalOpen) {
-      renderRoomModal();
+      var act = document.activeElement;
+      var isTypingInRoomModal = act && (act.id === 'modal-display-name' || act.id === 'modal-join-code');
+      if (!isTypingInRoomModal) {
+        renderRoomModal();
+      }
     }
   }
 
@@ -150,7 +167,7 @@
     } else {
       for (var p = 0; p < info.peers.length; p++) {
         var peer = info.peers[p];
-        peersHtml += '<span class="badge">' + utils.escapeHtml(peer.name) + ' (' + (peer.role === 'dm' ? 'DM' : 'Jogador') + ')</span> ';
+        peersHtml += '<span class="badge">' + utils.escapeHtml(peer.name) + ' (' + (peer.role === 'dm' ? 'Mestre' : 'Jogador') + ')</span> ';
       }
     }
 
@@ -163,16 +180,16 @@
 
     var html = '' +
       '<div class="modal-backdrop" id="room-modal-backdrop">' +
-        '<div class="modal-box" role="dialog" aria-modal="true" aria-label="Sala em Tempo Real">' +
+        '<div class="modal-box" role="dialog" aria-modal="true" aria-label="Sala Online">' +
           '<div class="modal-header">' +
-            '<h3 class="card-title">&#127760; Sala em Tempo Real (P2P)</h3>' +
+            '<h3 class="card-title">&#127760; Sala Online</h3>' +
             '<button type="button" class="btn btn-xs btn-ghost" data-modal-action="close">&#10005;</button>' +
           '</div>' +
 
           '<div class="field-group">' +
             '<span class="field-label">Seu Papel nesta Aba</span>' +
             '<div class="row-wrap">' +
-              '<button type="button" class="btn btn-sm btn-ghost ' + (settings.role === 'dm' ? 'is-active' : '') + '" data-modal-role="dm">&#128737; Sou o Mestre (DM)</button>' +
+              '<button type="button" class="btn btn-sm btn-ghost ' + (settings.role === 'dm' ? 'is-active' : '') + '" data-modal-role="dm">&#128737; Sou o Mestre</button>' +
               '<button type="button" class="btn btn-sm btn-ghost ' + (settings.role === 'player' ? 'is-active' : '') + '" data-modal-role="player">&#129497; Sou Jogador</button>' +
             '</div>' +
           '</div>' +
@@ -207,7 +224,7 @@
       html += '' +
         '<div class="card" style="background-color:var(--bg-elevated);">' +
           '<div class="field-group">' +
-            '<strong style="display:block; margin-bottom:6px;">Para o Mestre (DM):</strong>' +
+            '<strong style="display:block; margin-bottom:6px;">Para o Mestre:</strong>' +
             '<button type="button" class="btn btn-primary" style="width:100%;" data-modal-action="create-room">Criar Nova Sala e Gerar Código</button>' +
           '</div>' +
           '<div style="border-top:1px solid var(--border-color); padding-top:10px; margin-top:10px;">' +
@@ -222,10 +239,10 @@
 
     html += '' +
           '<div class="field-group">' +
-            '<label class="field-label">Servidor Relay WebSocket (caso algum esteja lento)</label>' +
+            '<label class="field-label">Servidor da Sala (caso algum esteja lento)</label>' +
             '<select id="modal-broker-select">' + brokerOpts + '</select>' +
           '</div>' +
-          '<p class="muted" style="font-size:12px;">Nota: A sincronização usa brokers MQTT públicos gratuitos via WSS sem servidor próprio. Evite colocar senhas ou dados pessoais reais nas fichas.</p>' +
+          '<p class="muted" style="font-size:12px;">Nota: A sincronização usa servidores públicos gratuitos para conectar a mesa sem precisar de servidor próprio. Evite colocar senhas ou dados pessoais reais nas fichas.</p>' +
         '</div>' +
       '</div>';
 
@@ -358,6 +375,9 @@
             stateMod.data.settings.activeTab = stateMod.data.characters[0] ? stateMod.data.characters[0].id : '';
           }
           stateMod.save();
+          if (sync.sendPresence) {
+            sync.sendPresence();
+          }
           renderTabs();
           renderMainView(false);
           renderRoomModal();
@@ -407,14 +427,14 @@
       modalRoot.addEventListener('change', function (ev) {
         if (ev.target && ev.target.id === 'modal-broker-select') {
           sync.switchBroker(ev.target.value);
-          utils.showToast('Trocando servidor relay...');
+          utils.showToast('Trocando servidor da sala...');
         }
       });
 
       modalRoot.addEventListener('input', function (ev) {
         if (ev.target && ev.target.id === 'modal-display-name') {
           stateMod.data.settings.displayName = ev.target.value;
-          stateMod.save();
+          debouncedSaveDisplayName();
         }
       });
     }
@@ -443,6 +463,9 @@
   }
 
   function init() {
+    if (_initialized) return;
+    _initialized = true;
+
     stateMod.load();
     applyTheme(stateMod.data.settings.theme);
 
@@ -463,9 +486,25 @@
     renderMainView(false);
     updateRoomStatusPill();
 
-    // Suporte a link direto ?sala=CODIGO
+    // Suporte a link direto ?sala=CODIGO e Modo TV (?tv=1)
     var salaParam = sync.cleanRoomCode(getQueryParam('sala'));
-    if (salaParam) {
+    var isTvMode = getQueryParam('tv') === '1';
+
+    if (isTvMode && DND.uiMap) {
+      stateMod.data.settings.activeTab = 'map';
+      if (salaParam) {
+        stateMod.data.settings.role = 'player';
+        if (!stateMod.data.settings.displayName || stateMod.data.settings.displayName === 'Mestre') {
+          stateMod.data.settings.displayName = 'TV da Mesa';
+        }
+        stateMod.save();
+        sync.connectRoom(salaParam);
+      } else if (stateMod.data.settings.roomCode) {
+        sync.connectRoom(stateMod.data.settings.roomCode);
+      }
+      renderTabs();
+      DND.uiMap.setTvMode(true);
+    } else if (salaParam) {
       pendingInviteCode = salaParam;
       if (stateMod.data.settings.roomCode === salaParam) {
         sync.connectRoom(salaParam);
@@ -481,12 +520,6 @@
       }
     } else if (stateMod.data.settings.roomCode) {
       sync.connectRoom(stateMod.data.settings.roomCode);
-    }
-
-    if (getQueryParam('tv') === '1' && DND.uiMap) {
-      stateMod.data.settings.activeTab = 'map';
-      renderTabs();
-      DND.uiMap.setTvMode(true);
     }
   }
 

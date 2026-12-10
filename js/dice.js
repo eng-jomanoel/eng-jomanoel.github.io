@@ -30,8 +30,10 @@
     var tokenRe = /([+-])((\d*)d(\d+)(kh\d+|kl\d+)?|(\d+))/g;
     var match;
     var consumed = 0;
+    var tokenCount = 0;
     var total = 0;
     var rolls = [];
+    var d20KeptValues = [];
     var isCrit = false;
     var isFumble = false;
 
@@ -40,6 +42,7 @@
         return { error: 'Fórmula inválida: ' + formulaInput };
       }
       consumed += match[0].length;
+      tokenCount += 1;
       var sign = match[1] === '-' ? -1 : 1;
 
       if (match[6] !== undefined) {
@@ -68,8 +71,7 @@
             values: [r1, r2],
             kept: [chosen]
           });
-          if (chosen === 20) isCrit = true;
-          if (chosen === 1) isFumble = true;
+          d20KeptValues.push(chosen);
           continue;
         }
 
@@ -104,15 +106,19 @@
           kept: kept
         });
 
-        if (count === 1 && sides === 20 && sign === 1) {
-          if (kept[0] === 20) isCrit = true;
-          if (kept[0] === 1) isFumble = true;
+        if (kept.length === 1 && sides === 20 && sign === 1) {
+          d20KeptValues.push(kept[0]);
         }
       }
     }
 
-    if (consumed !== raw.length || rolls.length === 0 && total === 0 && !/^[+-]\d+$/.test(raw)) {
+    if (consumed !== raw.length || tokenCount === 0 || (rolls.length === 0 && !/^([+-]\d+)+$/.test(raw))) {
       return { error: 'Fórmula inválida: ' + formulaInput };
+    }
+
+    if (d20KeptValues.length === 1) {
+      isCrit = d20KeptValues[0] === 20;
+      isFumble = d20KeptValues[0] === 1;
     }
 
     var cleanFormula = raw.charAt(0) === '+' ? raw.slice(1) : raw;

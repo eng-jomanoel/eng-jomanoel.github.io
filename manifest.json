@@ -1,7 +1,7 @@
 {
   "name": "Grimório da Mesa — D&D 5.5e",
   "short_name": "Mesa D&D",
-  "description": "Painel do DM e fichas de jogadores em tempo real para D&D 5.5e, leve e compatível com iPad Air 1.",
+  "description": "Painel do Mestre e fichas de jogadores em tempo real para D&D 5.5e, leve e compatível com iPad Air 1.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#141210",

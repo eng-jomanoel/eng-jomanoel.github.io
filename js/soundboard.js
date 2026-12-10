@@ -8,10 +8,14 @@
   var DND = root.DND = root.DND || {};
   var utils = DND.utils;
 
+  var SOUND_ENABLED_KEY = 'dnd55_sound_enabled_v1';
+  var SOUND_VOL_KEY = 'dnd55_sound_volume_v1';
+
   var ctx = null;
   var masterGain = null;
-  var volume = 0.45;
-  var soundEnabled = false;
+  var savedVol = parseFloat(utils.lsGet(SOUND_VOL_KEY, ''));
+  var volume = isNaN(savedVol) ? 0.45 : utils.clampNum(savedVol, 0, 1);
+  var soundEnabled = utils.lsGet(SOUND_ENABLED_KEY, '') === '1';
   var activeAmbients = {}; // { rain: { stop: fn }, fire: ..., dungeon: ... }
 
   function ensureContext() {
@@ -36,7 +40,10 @@
   }
 
   function setVolume(v) {
-    volume = utils.clampNum(parseFloat(v), 0, 1);
+    var parsed = parseFloat(v);
+    if (isNaN(parsed)) return;
+    volume = utils.clampNum(parsed, 0, 1);
+    utils.lsSet(SOUND_VOL_KEY, String(volume));
     if (masterGain && ctx) {
       try {
         masterGain.gain.setValueAtTime(volume, ctx.currentTime);
@@ -56,6 +63,7 @@
 
   function setSoundEnabled(val) {
     soundEnabled = Boolean(val);
+    utils.lsSet(SOUND_ENABLED_KEY, soundEnabled ? '1' : '0');
     if (soundEnabled) ensureContext();
   }
 
@@ -73,6 +81,9 @@
     g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
     osc.connect(g);
     g.connect(masterGain);
+    osc.onended = function () {
+      try { osc.disconnect(); g.disconnect(); } catch (e) {}
+    };
     osc.start(startTime);
     osc.stop(startTime + duration + 0.02);
   }
@@ -109,6 +120,9 @@
         playTone(440, now, 0.22, 'sine', 0.18);
         playTone(554.37, now + 0.1, 0.22, 'sine', 0.18);
         playTone(659.25, now + 0.2, 0.36, 'sine', 0.22);
+      } else if (kind === 'damage') {
+        playTone(150, now, 0.14, 'sawtooth', 0.24, 52);
+        playTone(92, now + 0.03, 0.18, 'triangle', 0.26, 38);
       } else if (kind === 'sword') {
         playTone(900, now, 0.12, 'sawtooth', 0.18, 220);
         playTone(320, now + 0.05, 0.14, 'square', 0.14, 110);
@@ -125,6 +139,9 @@
         src.connect(filt);
         filt.connect(g);
         g.connect(masterGain);
+        src.onended = function () {
+          try { src.disconnect(); filt.disconnect(); g.disconnect(); } catch (e) {}
+        };
         src.start(now);
         playTone(110, now, 0.3, 'sine', 0.25, 45);
       } else if (kind === 'alert') {
@@ -136,6 +153,8 @@
 
   function playAuto(kind) {
     if (!soundEnabled) return;
+    var c = ensureContext();
+    if (!c || c.state === 'suspended') return;
     playSfx(kind);
   }
 
@@ -203,7 +222,7 @@
       return false;
     }
     startAmbient(kind);
-    return true;
+    return isAmbientActive(kind);
   }
 
   function isAmbientActive(kind) {

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sincronização em Tempo Real por Código de Sala (P2P / Host DM via MQTT WSS)
+   Sincronização em Tempo Real por Código de Sala (Sala Online via MQTT WSS)
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -49,11 +49,11 @@
   function buildSanitizedCombat() {
     var combat = stateMod.data.combat || { round: 1, activeIndex: 0, entries: [] };
     var entries = combat.entries || [];
-    var activeEntry = entries[combat.activeIndex] || null;
+    var activeEntry = (combat.activeIndex >= 0 && combat.activeIndex < entries.length) ? entries[combat.activeIndex] : null;
     var activeId = activeEntry ? activeEntry.id : null;
 
     var visible = [];
-    var newActiveIdx = 0;
+    var newActiveIdx = -1;
     for (var i = 0; i < entries.length; i++) {
       var e = entries[i];
       if (e.visibleToPlayers === false) {
@@ -75,10 +75,14 @@
         copy.hpMax = e.hpMax;
         copy.ac = e.ac;
       }
-      if (e.id === activeId) {
+      if (activeId !== null && e.id === activeId) {
         newActiveIdx = visible.length;
       }
       visible.push(copy);
+    }
+
+    if (visible.length === 0) {
+      newActiveIdx = 0;
     }
 
     return {
@@ -237,15 +241,29 @@
     });
   }
 
-  var _debouncedCharPublish = utils.debounce(function (charId) {
-    var ch = stateMod.getCharacterById(charId);
-    if (ch) {
-      sendPacket('char_update', { character: ch });
+  var _charTimers = {};
+
+  function _debouncedCharPublish(charId) {
+    if (!charId) return;
+    if (_charTimers[charId]) {
+      clearTimeout(_charTimers[charId]);
     }
-  }, 260);
+    _charTimers[charId] = setTimeout(function () {
+      delete _charTimers[charId];
+      var ch = stateMod.getCharacterById(charId);
+      if (ch) {
+        sendPacket('char_update', { character: ch });
+      }
+    }, 260);
+  }
 
   function publishCharacterUpdate(charId, immediate) {
+    if (!charId) return;
     if (immediate) {
+      if (_charTimers[charId]) {
+        clearTimeout(_charTimers[charId]);
+        delete _charTimers[charId];
+      }
       var ch = stateMod.getCharacterById(charId);
       if (ch) {
         sendPacket('char_update', { character: ch });
@@ -323,6 +341,14 @@
 
   function publishMapTokenAvatar(tokenId, charId, avatar) {
     sendPacket('map_token_avatar', { tokenId: tokenId || '', charId: charId || '', avatar: avatar || '' });
+  }
+
+  function publishMapTokenAura(tokenId, auraMeters) {
+    if (!tokenId) return;
+    sendPacket('map_token_aura', {
+      tokenId: tokenId,
+      auraMeters: Math.max(0, utils.toInt(auraMeters, 0))
+    });
   }
 
   function publishMapStrokeAdd(stroke) {
@@ -428,16 +454,21 @@
     }
 
     if (msg.type === 'full_sync') {
-      // Jogadores aceitam o estado da mesa vindo do DM
+      // Jogadores aceitam o estado da mesa vindo do Mestre
       if (stateMod.data.settings.role !== 'dm') {
         if (Array.isArray(p.characters) && p.characters.length > 0) {
           stateMod.data.characters = p.characters.map(stateMod.normalizeCharacter);
-          if (stateMod.data.settings.activeTab !== 'dm' && !stateMod.getCharacterById(stateMod.data.settings.activeTab)) {
+          if (stateMod.data.settings.activeTab !== 'dm' &&
+              stateMod.data.settings.activeTab !== 'map' &&
+              !stateMod.getCharacterById(stateMod.data.settings.activeTab)) {
             stateMod.data.settings.activeTab = stateMod.data.characters[0].id;
+          }
+          if (!stateMod.data.settings.myCharId || !stateMod.getCharacterById(stateMod.data.settings.myCharId)) {
+            stateMod.data.settings.myCharId = stateMod.data.characters[0].id;
           }
         }
         if (p.combat) {
-          stateMod.data.combat = p.combat;
+          stateMod.data.combat = stateMod.normalizeCombat ? stateMod.normalizeCombat(p.combat) : p.combat;
         }
         if (Array.isArray(p.lootChests)) {
           stateMod.data.lootChests = p.lootChests.map(stateMod.normalizeChest);
@@ -468,13 +499,13 @@
         }
         if (Array.isArray(p.diceLog)) {
           for (var i = p.diceLog.length - 1; i >= 0; i--) {
-            stateMod.addDiceRoll(p.diceLog[i]);
+            stateMod.addDiceRoll(p.diceLog[i], true);
           }
         }
         if (Array.isArray(p.chatLog)) {
           for (var ci = 0; ci < p.chatLog.length; ci++) {
             if (canReceiveChatMessage(p.chatLog[ci])) {
-              stateMod.addChatMessage(p.chatLog[ci]);
+              stateMod.addChatMessage(p.chatLog[ci], true);
             }
           }
         }
@@ -487,21 +518,26 @@
     if (msg.type === 'char_update' && p.character && p.character.id) {
       var incoming = stateMod.normalizeCharacter(p.character);
       var existing = stateMod.getCharacterById(incoming.id);
+      var accepted = false;
       if (!existing) {
         stateMod.data.characters.push(incoming);
+        accepted = true;
       } else if ((incoming.updatedAt || 0) >= (existing.updatedAt || 0)) {
         for (var idx = 0; idx < stateMod.data.characters.length; idx++) {
           if (stateMod.data.characters[idx].id === incoming.id) {
             stateMod.data.characters[idx] = incoming;
+            accepted = true;
             break;
           }
         }
       }
-      if (stateMod.syncCharacterHpWithCombat) {
-        stateMod.syncCharacterHpWithCombat(incoming.id, incoming.hp, incoming.hpMax);
+      if (accepted) {
+        if (stateMod.syncCharacterHpWithCombat) {
+          stateMod.syncCharacterHpWithCombat(incoming.id, incoming.hp, incoming.hpMax);
+        }
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_char', charId: incoming.id });
       }
-      stateMod.save();
-      stateMod.emit('change', { source: 'remote_char', charId: incoming.id });
       return;
     }
 
@@ -536,7 +572,7 @@
 
     if (msg.type === 'combat_update' && p.combat) {
       if (stateMod.data.settings.role !== 'dm') {
-        stateMod.data.combat = p.combat;
+        stateMod.data.combat = stateMod.normalizeCombat ? stateMod.normalizeCombat(p.combat) : p.combat;
         stateMod.save();
         stateMod.emit('change', { source: 'remote_combat' });
       }
@@ -704,6 +740,27 @@
       return;
     }
 
+    if (msg.type === 'map_token_aura' && p.tokenId) {
+      var mAura = stateMod.data.map;
+      if (mAura && Array.isArray(mAura.tokens)) {
+        for (var aui = 0; aui < mAura.tokens.length; aui++) {
+          if (mAura.tokens[aui].id === p.tokenId) {
+            var nextAura = Math.max(0, utils.toInt(p.auraMeters, 0));
+            if (mAura.tokens[aui].auraMeters !== nextAura) {
+              mAura.tokens[aui].auraMeters = nextAura;
+              stateMod.save();
+              stateMod.emit('map_redraw', { source: 'remote_map_aura' });
+              if (stateMod.data.settings.role === 'dm' && msg.senderRole !== 'dm') {
+                publishMapTokenAura(p.tokenId, nextAura);
+              }
+            }
+            break;
+          }
+        }
+      }
+      return;
+    }
+
     if (msg.type === 'map_stroke_add' && p.stroke && p.stroke.id) {
       var mSt = stateMod.data.map;
       if (mSt) {
@@ -740,9 +797,18 @@
       var mAoe = stateMod.data.map;
       if (mAoe) {
         if (!Array.isArray(mAoe.aoeTemplates)) mAoe.aoeTemplates = [];
-        mAoe.aoeTemplates.push(p.aoe);
-        stateMod.save();
-        stateMod.emit('map_redraw', { source: 'remote_map_aoe' });
+        var existsAoe = false;
+        for (var aoi = 0; aoi < mAoe.aoeTemplates.length; aoi++) {
+          if (mAoe.aoeTemplates[aoi] && mAoe.aoeTemplates[aoi].id === p.aoe.id) {
+            existsAoe = true;
+            break;
+          }
+        }
+        if (!existsAoe) {
+          mAoe.aoeTemplates.push(p.aoe);
+          stateMod.save();
+          stateMod.emit('map_redraw', { source: 'remote_map_aoe' });
+        }
       }
       return;
     }
@@ -860,6 +926,12 @@
       clearInterval(presenceTimer);
       presenceTimer = null;
     }
+    for (var ck in _charTimers) {
+      if (Object.prototype.hasOwnProperty.call(_charTimers, ck)) {
+        clearTimeout(_charTimers[ck]);
+        delete _charTimers[ck];
+      }
+    }
     if (client && client.isConnected) {
       sendPacket('bye', {});
     }
@@ -872,6 +944,15 @@
     stateMod.data.settings.roomCode = '';
     stateMod.save();
     stateMod.emit('sync_status', getStatusInfo());
+  }
+
+  function sendPresence() {
+    if (client && client.isConnected) {
+      sendPacket('presence', {});
+      if (stateMod.data.settings.role === 'dm') {
+        broadcastFullSync();
+      }
+    }
   }
 
   function switchBroker(brokerIndex) {
@@ -900,14 +981,14 @@
   // Reconexão automática ao acordar o iPad do modo repouso
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && stateMod.data.settings.roomCode && client && !client.isConnected) {
+      if (!document.hidden && stateMod.data.settings.roomCode && client && !client.isConnected && status !== 'connecting') {
         client.connect();
       }
     });
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('online', function () {
-      if (stateMod.data.settings.roomCode && client && !client.isConnected) {
+      if (stateMod.data.settings.roomCode && client && !client.isConnected && status !== 'connecting') {
         client.connect();
       }
     });
@@ -919,6 +1000,7 @@
     connectRoom: connectRoom,
     leaveRoom: leaveRoom,
     switchBroker: switchBroker,
+    sendPresence: sendPresence,
     broadcastFullSync: broadcastFullSync,
     buildSanitizedCombat: buildSanitizedCombat,
     buildSanitizedLoot: buildSanitizedLoot,
@@ -942,6 +1024,7 @@
     publishMapFull: publishMapFull,
     publishMapTokenMove: publishMapTokenMove,
     publishMapTokenAvatar: publishMapTokenAvatar,
+    publishMapTokenAura: publishMapTokenAura,
     publishMapStrokeAdd: publishMapStrokeAdd,
     publishMapStrokeRemove: publishMapStrokeRemove,
     publishMapPing: publishMapPing,
