@@ -274,48 +274,6 @@
       });
     }
 
-    var searchBtn = document.getElementById('btn-search');
-    if (searchBtn) {
-      searchBtn.addEventListener('click', function () {
-        if (DND.uiSearch) DND.uiSearch.open();
-      });
-    }
-
-    var partyHudBtn = document.getElementById('btn-party-hud');
-    if (partyHudBtn) {
-      partyHudBtn.addEventListener('click', function () {
-        if (DND.uiPartyHud) DND.uiPartyHud.open();
-      });
-    }
-
-    var tablesBtn = document.getElementById('btn-tables');
-    if (tablesBtn) {
-      tablesBtn.addEventListener('click', function () {
-        if (DND.uiTables) DND.uiTables.open();
-      });
-    }
-
-    var monstersBtn = document.getElementById('btn-monsters');
-    if (monstersBtn) {
-      monstersBtn.addEventListener('click', function () {
-        if (DND.uiMonsterBuilder) DND.uiMonsterBuilder.open();
-      });
-    }
-
-    var macrosBtn = document.getElementById('btn-macros');
-    if (macrosBtn) {
-      macrosBtn.addEventListener('click', function () {
-        if (DND.uiMacros) DND.uiMacros.open();
-      });
-    }
-
-    var recapBtn = document.getElementById('btn-recap');
-    if (recapBtn) {
-      recapBtn.addEventListener('click', function () {
-        if (DND.uiSessionRecap) DND.uiSessionRecap.open();
-      });
-    }
-
     var compBtn = document.getElementById('btn-compendium');
     if (compBtn) {
       compBtn.addEventListener('click', function () {
@@ -479,17 +437,6 @@
         if (DND.uiSound) DND.uiSound.close();
         if (DND.uiLevelUp) DND.uiLevelUp.close();
         if (DND.uiCharWizard) DND.uiCharWizard.close();
-        if (DND.uiTables) DND.uiTables.close();
-        if (DND.uiSearch) DND.uiSearch.close();
-        if (DND.uiPartyHud) DND.uiPartyHud.close();
-        if (DND.uiMonsterBuilder) DND.uiMonsterBuilder.close();
-        if (DND.uiSessionRecap) DND.uiSessionRecap.close();
-        if (DND.uiMacros) DND.uiMacros.close();
-        if (DND.uiSpellbook) DND.uiSpellbook.close();
-        if (DND.uiPrint) DND.uiPrint.close();
-        if (DND.uiMapPresets) DND.uiMapPresets.close();
-        if (DND.uiConditions) DND.uiConditions.close();
-        if (DND.uiCampaigns) DND.uiCampaigns.close();
         if (DND.uiDmTools) DND.uiDmTools.closeHandoutPopup();
       }
     });
@@ -506,17 +453,6 @@
     if (DND.uiSound) DND.uiSound.bindEvents();
     if (DND.uiLevelUp) DND.uiLevelUp.bindEvents();
     if (DND.uiCharWizard) DND.uiCharWizard.bindEvents();
-    if (DND.uiTables) DND.uiTables.bindEvents();
-    if (DND.uiSearch) DND.uiSearch.bindEvents();
-    if (DND.uiPartyHud) DND.uiPartyHud.bindEvents();
-    if (DND.uiMonsterBuilder) DND.uiMonsterBuilder.bindEvents();
-    if (DND.uiSessionRecap) DND.uiSessionRecap.bindEvents();
-    if (DND.uiMacros) DND.uiMacros.bindEvents();
-    if (DND.uiSpellbook) DND.uiSpellbook.bindEvents();
-    if (DND.uiPrint) DND.uiPrint.bindEvents();
-    if (DND.uiMapPresets) DND.uiMapPresets.bindEvents();
-    if (DND.uiConditions) DND.uiConditions.bindEvents();
-    if (DND.uiCampaigns) DND.uiCampaigns.bindEvents();
     if (DND.uiDmTools) DND.uiDmTools.bindEvents();
     if (DND.uiMap) DND.uiMap.bindEvents();
     DND.uiSheet.bindEvents();

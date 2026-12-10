@@ -88,7 +88,6 @@
           '<h3 class="card-title">&#128737; Visão Geral do Grupo</h3>' +
           '<div class="row-wrap">' +
             '<button type="button" class="btn btn-sm btn-primary" data-dm-action="sync-all">&#128260; Sincronizar Mesa</button>' +
-            '<button type="button" class="btn btn-sm" data-dm-action="open-print">&#128424; Imprimir Folha do DM</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="add-char">+ Personagem</button>' +
           '</div>' +
         '</div>' +
@@ -201,7 +200,6 @@
             '<button type="button" class="btn btn-sm" data-dm-action="pull-party">+ Puxar Grupo</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="add-npc">+ Monstro/NPC</button>' +
             '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="search-monster">&#128214; Buscar Monstro (API)</button>' +
-            '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="open-bestiary">&#128009; Bestiário Custom</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="sort-combat">Ordenar</button>' +
             '<button type="button" class="btn btn-sm btn-primary" data-dm-action="next-turn">Próximo Turno &rarr;</button>' +
             '<button type="button" class="btn btn-sm btn-danger" data-dm-action="clear-combat">Limpar</button>' +
@@ -257,7 +255,6 @@
           '<p class="muted">Salve um arquivo JSON de backup antes ou depois da sessão, ou restaure em outro dispositivo.</p>' +
           '<div class="row-wrap" style="margin-top:8px;">' +
             '<button type="button" class="btn btn-sm btn-primary" data-dm-action="export-json">Exportar Campanha (.json)</button>' +
-            '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="open-campaigns">&#128450; Campanhas &amp; Snapshots</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="trigger-import">Importar JSON</button>' +
             '<input id="dm-import-file" type="file" accept=".json,application/json" class="hidden">' +
             '<button type="button" class="btn btn-sm btn-danger" data-dm-action="reset-examples">Restaurar Exemplos</button>' +
@@ -522,18 +519,6 @@
     } else if (action === 'search-monster') {
       if (DND.uiCompendium) {
         DND.uiCompendium.open({ category: 'creatures' });
-      }
-    } else if (action === 'open-bestiary') {
-      if (DND.uiMonsterBuilder) {
-        DND.uiMonsterBuilder.open();
-      }
-    } else if (action === 'open-campaigns') {
-      if (DND.uiCampaigns) {
-        DND.uiCampaigns.open();
-      }
-    } else if (action === 'open-print') {
-      if (DND.uiPrint) {
-        DND.uiPrint.open();
       }
     } else if (action === 'sort-combat') {
       stateMod.data.combat.entries.sort(function (a, b) {

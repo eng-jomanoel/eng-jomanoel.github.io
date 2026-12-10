@@ -4,7 +4,7 @@
      1. Integridade de Assets, Scripts e Sintaxe JS (index.html + vm.Script)
      2. Auditoria Estatica Safari 12.1 / ES2017 (todos js/*.js e css/*.css)
      3. Round-Trip de Persistencia de Campanha e Personagem (export/import JSON)
-     4. Privacidade por Papel e Sanitizacao (DND.sync, uiSearch, uiSessionRecap)
+     4. Privacidade por Papel e Sanitizacao (DND.sync)
      5. Auditoria de Escape XSS e Resiliencia a Payloads Hostis
    Execucao: node tests/integration-audit.test.js
    ========================================================================== */
@@ -138,11 +138,13 @@
   }
   recordPass('Todos os ' + cssRefs.length + ' <link rel="stylesheet"> e manifest.json existem e sao validos');
 
-  // Valida sintaxe via vm.Script para TODOS os js/*.js do repositorio
+  // Valida sintaxe via vm.Script para TODOS os js/*.js do repositorio e garante zero scripts orfaos
   var jsFiles = fs.readdirSync(JS_DIR).filter(function (f) { return /\.js$/i.test(f); }).sort();
-  assert.ok(jsFiles.length >= 20, 'Diretorio js/ deve conter os arquivos da aplicacao');
+  assert.strictEqual(jsFiles.length, 22, 'Diretorio js/ deve conter exatamente os 22 modulos core enxutos');
+  assert.strictEqual(scriptRefs.length, jsFiles.length, 'Cada arquivo em js/*.js deve estar carregado em index.html (sem orfaos)');
   for (var jfi = 0; jfi < jsFiles.length; jfi++) {
     var jfName = jsFiles[jfi];
+    assert.strictEqual(seenScripts['js/' + jfName], true, 'Script orfao em js/ nao referenciado em index.html: js/' + jfName);
     var jfPath = path.join(JS_DIR, jfName);
     var jfCode = fs.readFileSync(jfPath, 'utf8');
     try {
@@ -151,7 +153,7 @@
       assert.fail('Erro de sintaxe em js/' + jfName + ': ' + syntaxErr.message);
     }
   }
-  recordPass('Sintaxe validada via vm.Script em todos os ' + jsFiles.length + ' arquivos js/*.js');
+  recordPass('Sintaxe validada via vm.Script e zero scripts orfaos em todos os ' + jsFiles.length + ' arquivos js/*.js');
 
   // =========================================================================
   // 2. AUDITORIA ESTATICA SAFARI 12.1 / ES2017 (JS & CSS)
@@ -554,7 +556,7 @@
   // =========================================================================
   // 4. AUDITORIA DE PRIVACIDADE POR PAPEL & SANITIZACAO
   // =========================================================================
-  console.log('\n[4/5] Privacidade por Papel & Sanitizacao (DND.sync, uiSearch, uiSessionRecap)');
+  console.log('\n[4/5] Privacidade por Papel & Sanitizacao (DND.sync)');
 
   // Prepara estado DM rico em segredos
   stateMod.data.settings.role = 'dm';
@@ -817,71 +819,6 @@
 
   recordPass('DND.sync sanitizacao (combat, loot, shops, handouts, map, worldTime, clocks, full_sync, role guards) verificada');
 
-  // 4C. Auditoria de Privacidade em DND.uiSearch e DND.uiSessionRecap
-  require(path.join(JS_DIR, 'ui-search.js'));
-  require(path.join(JS_DIR, 'ui-session-recap.js'));
-
-  var uiSearch = DND.uiSearch;
-  var uiRecap = DND.uiSessionRecap;
-
-  var secretSentinels = [
-    'SEGREDO_BAU_OCULTO',
-    'SEGREDO_RELIQUIA_OCULTA',
-    'SEGREDO_MERCADO_NEGRO',
-    'SEGREDO_VENENO_LOJA',
-    'SEGREDO_CARTA_TRAIDOR',
-    'SEGREDO_TEXTO_HANDOUT',
-    'SEGREDO_RELOGIO_CULTO',
-    'SEGREDO_NOTA_RELOGIO_VISIVEL',
-    'SEGREDO_TOKEN_INVISIVEL',
-    'SEGREDO_CENA_CHEFE_FINAL',
-    'SEGREDO_LICH_INATIVO',
-    'SEGREDO_TITULO_NOTA_DM',
-    'SEGREDO_CONTEUDO_NOTA_DM',
-    'SEGREDO_PRESET_EMBOSCADA',
-    'SEGREDO_MONSTRO_PRESET'
-  ];
-
-  for (var ssi = 0; ssi < secretSentinels.length; ssi++) {
-    var sentinel = secretSentinels[ssi];
-    var playerHits = uiSearch.searchAll(sentinel, 'player', stateMod.data);
-    assert.strictEqual(
-      playerHits.length,
-      0,
-      'VAZAMENTO em uiSearch.searchAll(role=player) para segredo: ' + sentinel
-    );
-    var dmHits = uiSearch.searchAll(sentinel, 'dm', stateMod.data);
-    assert.ok(
-      dmHits.length >= 1,
-      'uiSearch.searchAll(role=dm) deve encontrar item privado do DM: ' + sentinel
-    );
-  }
-  assert.ok(uiSearch.searchAll('Thalion', 'player', stateMod.data).length >= 1, 'Jogador deve encontrar personagem publico');
-  assert.ok(uiSearch.searchAll('Bau Publico', 'player', stateMod.data).length >= 1, 'Jogador deve encontrar bau revelado');
-  recordPass('DND.uiSearch.searchAll bloqueia 100% dos ' + secretSentinels.length + ' segredos do DM no modo player');
-
-  var playerStats = uiRecap.computeDiceStats(stateMod.data.diceLog, 'player');
-  assert.strictEqual(playerStats.totalRolls, 1, 'computeDiceStats(player) deve ignorar rolagem secreta');
-  assert.strictEqual(playerStats.totalCrits, 0, 'Critico secreto nao pode aparecer em computeDiceStats(player)');
-  assert.strictEqual(JSON.stringify(playerStats).indexOf('SEGREDO_'), -1, 'computeDiceStats(player) nao pode vazar texto de rolagem secreta');
-
-  var dmStats = uiRecap.computeDiceStats(stateMod.data.diceLog, 'dm');
-  assert.strictEqual(dmStats.totalRolls, 2, 'computeDiceStats(dm) deve incluir todas as rolagens');
-  assert.strictEqual(dmStats.totalCrits, 1);
-
-  var playerMd = uiRecap.buildSessionMarkdown(stateMod.data, 'player');
-  assert.strictEqual(playerMd.indexOf('SEGREDO_'), -1, 'buildSessionMarkdown(player) nao pode vazar nenhum segredo do DM');
-  assert.ok(playerMd.indexOf('Thalion Escudoverde') !== -1, 'buildSessionMarkdown(player) deve incluir personagens');
-  assert.ok(playerMd.indexOf('Bau Publico') !== -1, 'buildSessionMarkdown(player) deve incluir bau revelado');
-  assert.ok(playerMd.indexOf('Alarme da Fortaleza') !== -1, 'buildSessionMarkdown(player) deve incluir relogio visivel');
-
-  var dmMd = uiRecap.buildSessionMarkdown(stateMod.data, 'dm');
-  assert.ok(dmMd.indexOf('SEGREDO_BAU_OCULTO') !== -1, 'buildSessionMarkdown(dm) deve incluir bau oculto para o DM');
-  assert.ok(dmMd.indexOf('SEGREDO_RELOGIO_CULTO') !== -1, 'buildSessionMarkdown(dm) deve incluir relogio oculto para o DM');
-  assert.ok(dmMd.indexOf('SEGREDO_NOTA_RELOGIO_VISIVEL') !== -1, 'buildSessionMarkdown(dm) deve incluir nota de relogio para o DM');
-  assert.ok(dmMd.indexOf('SEGREDO_ROLADOR_DM') !== -1, 'buildSessionMarkdown(dm) deve incluir rolagem secreta para o DM');
-  recordPass('DND.uiSessionRecap.computeDiceStats e buildSessionMarkdown bloqueiam 100% dos segredos no modo player');
-
   // =========================================================================
   // 5. AUDITORIA DE ESCAPE XSS & RESILIENCIA A PAYLOADS HOSTIS
   // =========================================================================
@@ -903,89 +840,26 @@
   assert.strictEqual(utils.escapeHtml(false), 'false');
   recordPass('utils.escapeHtml escapa corretamente <script>, ", \', &, > e trata null/undefined/numeros');
 
-  // Payloads hostis em busca global, recap e renderizacao HTML de modais
+  // Smoke check e auditoria de escape XSS na renderizacao HTML dos modulos core
+  require(path.join(JS_DIR, 'compendium.js'));
+  require(path.join(JS_DIR, 'soundboard.js'));
+  require(path.join(JS_DIR, 'map-engine.js'));
+  require(path.join(JS_DIR, 'ui-dm-tools.js'));
+  require(path.join(JS_DIR, 'ui-loot.js'));
+  require(path.join(JS_DIR, 'ui-shops.js'));
+  require(path.join(JS_DIR, 'ui-reference.js'));
+  require(path.join(JS_DIR, 'ui-journal.js'));
+
+  assert.strictEqual(typeof DND.compendium.search, 'function', 'DND.compendium deve carregar sem erros');
+  assert.strictEqual(typeof DND.sound.playSfx, 'function', 'DND.sound deve carregar sem erros');
+  assert.strictEqual(typeof DND.mapEngine.renderMap, 'function', 'DND.mapEngine deve carregar sem erros');
+  assert.strictEqual(typeof DND.uiDmTools.renderPlayerWorldAndClocksBar, 'function', 'DND.uiDmTools deve carregar sem erros');
+  assert.strictEqual(typeof DND.uiLoot.renderDmLootSection, 'function', 'DND.uiLoot deve carregar sem erros');
+  assert.strictEqual(typeof DND.uiShops.renderDmShopsSection, 'function', 'DND.uiShops deve carregar sem erros');
+  assert.strictEqual(typeof DND.uiReference.open, 'function', 'DND.uiReference deve carregar sem erros');
+  assert.strictEqual(typeof DND.uiJournal.open, 'function', 'DND.uiJournal deve carregar sem erros');
+
   var xssPayload = '<script>alert("xss")</script><img src=x onerror=\'alert(1)\'> " onmouseover="pwn()';
-  var xssPipePayload = 'Heroi | <script>evil()</script>\nLinha2';
-
-  var hostileState = {
-    settings: { role: 'dm', activeTab: 'dm', myCharId: 'char_xss' },
-    worldTime: {
-      day: 2,
-      hour: 12,
-      minute: 0,
-      weather: xssPayload,
-      location: xssPayload,
-      moonPhase: xssPayload
-    },
-    characters: [
-      stateMod.createDefaultCharacter({
-        id: 'char_xss',
-        name: xssPipePayload,
-        className: xssPayload,
-        species: xssPayload,
-        notes: xssPayload,
-        attacks: [{ id: 'a1', name: xssPayload, notes: xssPayload }],
-        features: [{ id: 'f1', name: xssPayload, description: xssPayload }],
-        inventory: [{ id: 'i1', name: xssPayload, notes: xssPayload, tag: xssPayload }]
-      })
-    ],
-    journal: [
-      { id: 'j1', title: xssPayload, text: xssPayload, category: xssPayload, author: xssPayload }
-    ],
-    homebrew: [
-      { id: 'h1', name: xssPayload, category: 'items', notes: xssPayload }
-    ],
-    lootChests: [
-      { id: 'l1', name: xssPayload, revealed: true, coins: { po: 10 }, items: [{ id: 'li1', name: xssPayload, qty: 1, claimedBy: xssPayload }] }
-    ],
-    shops: [
-      { id: 's1', name: xssPayload, revealed: true, items: [{ id: 'si1', name: xssPayload, qty: 1 }] }
-    ],
-    handouts: [
-      { id: 'ho1', title: xssPayload, text: xssPayload, shown: true }
-    ],
-    clocks: [
-      { id: 'cl1', title: xssPayload, segments: 6, filled: 2, visibleToPlayers: true, notes: xssPayload }
-    ],
-    mapScenes: [
-      { id: 'ms1', name: xssPayload, tokens: [{ id: 't1', name: xssPayload, visibleToPlayers: true }] }
-    ],
-    activeSceneId: 'ms1',
-    dmNotes: [
-      { id: 'dn1', title: xssPayload, content: xssPayload }
-    ],
-    encounterPresets: [
-      { id: 'ep1', name: xssPayload, entries: [{ name: xssPayload, notes: xssPayload }] }
-    ],
-    diceLog: [
-      {
-        id: 'dr1',
-        roller: xssPipePayload,
-        label: xssPayload,
-        formula: '1d20+3',
-        rolls: [{ expr: '1d20', sides: 20, sign: 1, values: [18], kept: [18] }],
-        total: 21,
-        isCrit: false,
-        isFumble: false,
-        secret: false
-      }
-    ]
-  };
-
-  // Nao deve lancar excecoes com payloads hostis
-  var xssSearchResults = uiSearch.searchAll('script', 'dm', hostileState);
-  assert.ok(xssSearchResults.length >= 5, 'uiSearch.searchAll deve operar sem excecao com payloads XSS');
-
-  var xssRecapStats = uiRecap.computeDiceStats(hostileState.diceLog, 'dm');
-  assert.strictEqual(xssRecapStats.totalRolls, 1);
-
-  var xssMd = uiRecap.buildSessionMarkdown(hostileState, 'dm');
-  assert.strictEqual(typeof xssMd, 'string');
-  assert.ok(xssMd.length > 50, 'buildSessionMarkdown deve gerar Markdown sem lancar erro');
-  // Verifica sanitizacao de pipes/newlines em celulas da tabela Markdown
-  assert.strictEqual(xssMd.indexOf('| Heroi | <script>'), -1, 'Pipes na tabela Markdown devem ser sanitizados');
-
-  // Verifica escape HTML na renderizacao DOM de uiSearch e uiSessionRecap com stub minimo
   var fakeRoot = {
     attrs: {},
     innerHTML: '',
@@ -1002,58 +876,46 @@
     addEventListener: function () {}
   };
 
-  var savedDataRef = stateMod.data;
-  stateMod.data.characters = hostileState.characters;
-  stateMod.data.journal = hostileState.journal;
-  stateMod.data.diceLog = hostileState.diceLog;
-  stateMod.data.worldTime = hostileState.worldTime;
+  stateMod.data.worldTime = {
+    day: 2,
+    hour: 12,
+    minute: 0,
+    weather: xssPayload,
+    location: xssPayload,
+    moonPhase: xssPayload
+  };
+  stateMod.data.clocks = [
+    { id: 'cl1', title: xssPayload, segments: 6, filled: 2, visibleToPlayers: true, notes: xssPayload }
+  ];
+  stateMod.data.journal = [
+    { id: 'j1', title: xssPayload, text: xssPayload, category: 'missao', author: xssPayload, updatedAt: Date.now() }
+  ];
 
   try {
-    uiSearch.open('script');
-    assert.strictEqual(fakeRoot.getAttribute('data-owner'), 'search');
-    assert.strictEqual(fakeRoot.innerHTML.indexOf('<script>'), -1, 'DOM do uiSearch nao pode conter tag <script> crua');
-    assert.strictEqual(fakeRoot.innerHTML.indexOf('<img src=x onerror='), -1, 'DOM do uiSearch nao pode conter <img onerror> cru');
-    assert.ok(fakeRoot.innerHTML.indexOf('&lt;script&gt;') !== -1, 'DOM do uiSearch deve conter payload escapado');
-    uiSearch.close();
+    var worldBarHtml = DND.uiDmTools.renderPlayerWorldAndClocksBar();
+    assert.strictEqual(worldBarHtml.indexOf('<script>'), -1, 'renderPlayerWorldAndClocksBar nao pode conter <script> cru');
+    assert.strictEqual(worldBarHtml.indexOf('<img src=x onerror='), -1, 'renderPlayerWorldAndClocksBar nao pode conter <img onerror> cru');
+    assert.ok(worldBarHtml.indexOf('&lt;script&gt;') !== -1, 'renderPlayerWorldAndClocksBar deve escapar payload XSS');
 
-    uiRecap.open('stats');
-    assert.strictEqual(fakeRoot.getAttribute('data-owner'), 'recap');
-    assert.strictEqual(fakeRoot.innerHTML.indexOf('<script>'), -1, 'DOM do uiSessionRecap (stats) nao pode conter <script> cru');
-    assert.strictEqual(fakeRoot.innerHTML.indexOf('<img src=x onerror='), -1, 'DOM do uiSessionRecap (stats) nao pode conter <img onerror> cru');
-
-    uiRecap.open('markdown');
-    assert.strictEqual(fakeRoot.innerHTML.indexOf('<script>'), -1, 'DOM do uiSessionRecap (markdown) nao pode conter <script> cru');
-    assert.strictEqual(fakeRoot.innerHTML.indexOf('<img src=x onerror='), -1, 'DOM do uiSessionRecap (markdown) nao pode conter <img onerror> cru');
-    uiRecap.close();
+    DND.uiJournal.open();
+    assert.strictEqual(fakeRoot.innerHTML.indexOf('<script>'), -1, 'DOM do uiJournal nao pode conter <script> cru');
+    assert.strictEqual(fakeRoot.innerHTML.indexOf('<img src=x onerror='), -1, 'DOM do uiJournal nao pode conter <img onerror> cru');
+    assert.ok(fakeRoot.innerHTML.indexOf('&lt;script&gt;') !== -1, 'DOM do uiJournal deve escapar payload XSS');
+    DND.uiJournal.close();
   } finally {
     global.document = prevDocument;
-    void savedDataRef;
   }
 
-  recordPass('DND.uiSearch e DND.uiSessionRecap tratam payloads XSS hostis com seguranca (sem excecoes e com HTML escapado)');
+  recordPass('Modulos core (uiDmTools, uiJournal) escapam payloads XSS hostis com seguranca na renderizacao HTML');
 
   // Verificacao estatica de seguranca em js/ui-dm.js para ch.id escapado em atributos HTML
   var uiDmSrc = fs.readFileSync(path.join(JS_DIR, 'ui-dm.js'), 'utf8');
   assert.strictEqual(
-    /data-char-id="\'\s*\+\s*ch\.id\s*\+\s*\'"/.test(uiDmSrc) || /id="dm-party-hp-\'\s*\+\s*ch\.id\s*\+\s*\'"/.test(uiDmSrc),
+    /data-char-id="'\s*\+\s*ch\.id\s*\+\s*'"/.test(uiDmSrc) || /id="dm-party-hp-'\s*\+\s*ch\.id\s*\+\s*'"/.test(uiDmSrc),
     false,
     'js/ui-dm.js nao pode interpolar ch.id sem escapeHtml em atributos HTML'
   );
-
-  // Smoke check de carregamento dos demais modulos Wave 1 / Wave 2 / Wave 3 em Node
-  require(path.join(JS_DIR, 'ui-tables.js'));
-  require(path.join(JS_DIR, 'ui-party-hud.js'));
-  require(path.join(JS_DIR, 'ui-monster-builder.js'));
-  require(path.join(JS_DIR, 'ui-macros.js'));
-  require(path.join(JS_DIR, 'ui-spellbook.js'));
-  require(path.join(JS_DIR, 'ui-print.js'));
-  assert.strictEqual(typeof DND.uiTables.rollTable, 'function', 'DND.uiTables deve carregar sem erros');
-  assert.strictEqual(typeof DND.uiPartyHud.getPartySummary, 'function', 'DND.uiPartyHud deve carregar sem erros');
-  assert.strictEqual(typeof DND.uiMonsterBuilder.estimateStatsForCr, 'function', 'DND.uiMonsterBuilder deve carregar sem erros');
-  assert.strictEqual(typeof DND.uiMacros.resolveMacroFormula, 'function', 'DND.uiMacros deve carregar sem erros');
-  assert.strictEqual(typeof DND.uiSpellbook.computeUpcastFormula, 'function', 'DND.uiSpellbook deve carregar sem erros');
-  assert.strictEqual(typeof DND.uiPrint.buildPrintableSheetHtml, 'function', 'DND.uiPrint deve carregar sem erros');
-  recordPass('Smoke integration check: ui-tables, ui-party-hud, ui-monster-builder, ui-macros, ui-spellbook e ui-print carregam e exportam APIs em Node');
+  recordPass('Smoke integration check: modulos core (compendium, soundboard, map-engine, ui-dm-tools, ui-loot, ui-shops, ui-reference, ui-journal) carregam e exportam APIs em Node');
 
   console.log('\n=== RESUMO DA AUDITORIA ===');
   console.log('Verificacoes aprovadas: ' + passedChecks);

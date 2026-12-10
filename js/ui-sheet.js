@@ -152,7 +152,6 @@
           '</div>' +
           '<div class="row-wrap">' +
             '<button type="button" class="btn btn-xs btn-ghost" data-sheet-action="export-char">&#128229; Exportar Ficha</button>' +
-            '<button type="button" class="btn btn-xs btn-ghost" data-sheet-action="open-print">&#128424; Imprimir / PDF</button>' +
             '<button type="button" class="btn btn-xs btn-ghost" data-sheet-action="trigger-import-char">&#128228; Importar Ficha</button>' +
             '<input id="sheet-import-char-file" type="file" accept=".json,application/json" class="hidden">' +
           '</div>' +
@@ -292,7 +291,6 @@
             '<div class="row-wrap">' +
               '<input id="sheet-custom-cond" type="text" placeholder="Condição custom..." style="width:150px; padding:3px 8px; min-height:30px;">' +
               '<button type="button" class="btn btn-xs" data-sheet-action="add-custom-cond">+ Add</button>' +
-              '<button type="button" class="btn btn-xs btn-arcane" data-sheet-action="open-conditions">&#9889; Guia Condições</button>' +
             '</div>' +
           '</div>' +
           '<div class="row-wrap">' + condHtml + '</div>' +
@@ -504,12 +502,7 @@
       '</div>' +
       '<div class="grid-2">' +
         '<div class="card">' +
-          '<div class="card-header">' +
-            '<h3 class="card-title">Espaços de Magia</h3>' +
-            '<div class="row-wrap">' +
-              '<button type="button" class="btn btn-xs btn-arcane" data-sheet-action="open-spellbook">&#128214; Grimório Offline 5.5e</button>' +
-            '</div>' +
-          '</div>' +
+          '<div class="card-header"><h3 class="card-title">Espaços de Magia</h3><span class="muted">Toque nos quadrados para gastar</span></div>' +
           '<div class="spell-stats-strip row-between" style="flex-wrap:wrap;">' +
             '<div class="row-wrap">' +
               '<span class="muted">Atributo:</span>' +
@@ -1006,12 +999,6 @@
     } else if (action === 'trigger-import-char') {
       var impFileInp = document.getElementById('sheet-import-char-file');
       if (impFileInp) impFileInp.click();
-    } else if (action === 'open-print') {
-      if (DND.uiPrint) DND.uiPrint.open(ch.id);
-    } else if (action === 'open-conditions') {
-      if (DND.uiConditions) DND.uiConditions.open(ch.id);
-    } else if (action === 'open-spellbook') {
-      if (DND.uiSpellbook) DND.uiSpellbook.open(ch.id);
     } else if (action === 'toggle-feat-mode') {
       featCardMode = !featCardMode;
       render();
