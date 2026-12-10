@@ -14,6 +14,10 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
 - **Escudo do DM (`🛡️ Regras`), Diário (`📘 Diário`) & Compêndio (`📖 Compêndio`)**:
   - Referência rápida 5.5e (condições, ações, CDs, cobertura e preços), diário compartilhado de missões/NPCs, busca na API Open5e e aba **⭐ Meu Homebrew** para salvar e reutilizar suas próprias criações.
   - Alerta automático de **Teste de Concentração** (`CON CD max(10, dano/2)`) ao sofrer dano na ficha.
+- **Busca Global (`🔍 Buscar` / `Ctrl+K`), Grupo & Viagem (`⛺ Grupo`) e Tabelas Aleatórias (`🎲 Tabelas`)**:
+  - **🔍 Busca Global (`Ctrl+K` / `Cmd+K`)**: pesquise instantaneamente personagens, diário, homebrew, baús, lojas, handouts, relógios, cenas do mapa, notas do DM e modelos de encontro — com filtragem automática de privacidade entre **DM** e **Jogador** e navegação por teclado (`↑`/`↓`/`Enter`).
+  - **⛺ Grupo, Marcha, Vigília & Moedas**: painel consolidado com Percepção/Investigação/Intuição Passivas (destacando o maior do grupo), capacidade de carga 5.5e (`FOR × 7,5 kg`), ordem de marcha (Vanguarda/Centro/Retaguarda), ritmo de viagem, fonte de luz, turnos de vigília com rolagem rápida de Percepção e **Divisor Automático de Moedas** (`PL`/`PO`/`PE`/`PP`/`PC`) direto nas fichas.
+  - **🎲 Gerador de Tabelas Aleatórias 5.5e**: 8 tabelas prontas em PT-BR (encontros aleatórios de Floresta, Masmorra, Estrada e Urbano com ND/CR, eventos de viagem, bugigangas, críticos/falhas e nomes por espécie 5.5e) + criação de tabelas personalizadas do DM, com envio direto para o **Combate**, **Chat da Mesa** ou **Notas do DM**.
 - **Mapa Tático em Tempo Real (`🗺️ Mapa`)**:
   - **Gerador Procedural + Fundo Próprio + Múltiplas Cenas + Zoom (`75%`–`150%`)**: alterne entre cenas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa* ou foto própria).
   - **Tokens, Auras, Barras de PV & Controle**: cada jogador importa sua foto circular, move com arrasto ou setas do teclado (`Arrow Keys`) e ajusta aura/luz; tokens exibem **mini barras de PV**, pontos de concentração/condições, e o DM ajusta PV direto pelo inspetor do mapa.
@@ -64,6 +68,9 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
     ├── ui-sound.js     # Modal da mesa de som e ambiência
     ├── ui-levelup.js   # Assistente de subida de nível e descanso com dados de vida
     ├── ui-char-wizard.js # Assistente 5.5e de criação de personagens
+    ├── ui-tables.js    # Gerador de tabelas aleatórias 5.5e e tabelas customizadas
+    ├── ui-search.js    # Busca global (Ctrl+K) com controle de privacidade DM/Jogador
+    ├── ui-party-hud.js # Painel do grupo (passivas, carga, marcha, vigília e moedas)
     ├── ui-loot.js      # Gerenciador de loot do DM e coleta dos jogadores
     ├── ui-shops.js     # Lojas customizadas e compra com moedas
     ├── ui-dm-tools.js  # Modelos de encontro, handouts e geradores

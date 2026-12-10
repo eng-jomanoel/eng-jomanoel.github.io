@@ -14,6 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   padding: 8px 12px;
   background-color: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
@@ -22,6 +23,8 @@
 .brand-wrap {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+  margin-right: 10px;
 }
 
 .brand-emblem {
@@ -45,23 +48,34 @@
 .header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0;
 }
 
 .header-actions > * {
-  margin-left: 6px;
+  margin-left: 5px;
+  flex-shrink: 0;
+}
+
+.header-actions > *:first-child {
+  margin-left: 0;
 }
 
 .icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
+  min-width: 38px;
   min-height: 38px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 8px;
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
   font-weight: 600;
+  font-size: 13px;
 }
 
 .icon-btn > span + span {
@@ -110,9 +124,19 @@
   background-color: var(--accent-danger);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 980px) {
   .btn-label-hide-sm {
     display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .top-header {
+    padding: 6px 8px;
+  }
+  .header-actions {
+    width: 100%;
+    margin-top: 6px;
   }
 }
 
@@ -998,4 +1022,11 @@ body.is-tv-mode .app-main {
 
 .btn-level-ready {
   box-shadow: 0 0 0 2px #FFD166;
+}
+
+/* Botões interativos de resultado (Busca Global / Tabelas) */
+button.entry-card:hover,
+button.entry-card:focus {
+  border-color: var(--accent-primary);
+  outline: none;
 }

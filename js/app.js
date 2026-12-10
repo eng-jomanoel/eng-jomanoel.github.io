@@ -274,6 +274,27 @@
       });
     }
 
+    var searchBtn = document.getElementById('btn-search');
+    if (searchBtn) {
+      searchBtn.addEventListener('click', function () {
+        if (DND.uiSearch) DND.uiSearch.open();
+      });
+    }
+
+    var partyHudBtn = document.getElementById('btn-party-hud');
+    if (partyHudBtn) {
+      partyHudBtn.addEventListener('click', function () {
+        if (DND.uiPartyHud) DND.uiPartyHud.open();
+      });
+    }
+
+    var tablesBtn = document.getElementById('btn-tables');
+    if (tablesBtn) {
+      tablesBtn.addEventListener('click', function () {
+        if (DND.uiTables) DND.uiTables.open();
+      });
+    }
+
     var compBtn = document.getElementById('btn-compendium');
     if (compBtn) {
       compBtn.addEventListener('click', function () {
@@ -437,6 +458,9 @@
         if (DND.uiSound) DND.uiSound.close();
         if (DND.uiLevelUp) DND.uiLevelUp.close();
         if (DND.uiCharWizard) DND.uiCharWizard.close();
+        if (DND.uiTables) DND.uiTables.close();
+        if (DND.uiSearch) DND.uiSearch.close();
+        if (DND.uiPartyHud) DND.uiPartyHud.close();
         if (DND.uiDmTools) DND.uiDmTools.closeHandoutPopup();
       }
     });
@@ -453,6 +477,9 @@
     if (DND.uiSound) DND.uiSound.bindEvents();
     if (DND.uiLevelUp) DND.uiLevelUp.bindEvents();
     if (DND.uiCharWizard) DND.uiCharWizard.bindEvents();
+    if (DND.uiTables) DND.uiTables.bindEvents();
+    if (DND.uiSearch) DND.uiSearch.bindEvents();
+    if (DND.uiPartyHud) DND.uiPartyHud.bindEvents();
     if (DND.uiDmTools) DND.uiDmTools.bindEvents();
     if (DND.uiMap) DND.uiMap.bindEvents();
     DND.uiSheet.bindEvents();
