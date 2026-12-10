@@ -742,3 +742,61 @@
     display: none;
   }
 }
+
+/* Mapa Tático & Avatar do Personagem */
+.map-canvas-wrap {
+  background-color: #141210;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 6px;
+  text-align: center;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#battle-map-canvas {
+  display: block;
+  margin: 0 auto;
+  border-radius: 6px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.map-subbar {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  padding: 0;
+}
+
+.color-swatch.is-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--accent-primary);
+}
+
+.char-avatar-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent-primary);
+}
+
+.char-avatar-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg-elevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}

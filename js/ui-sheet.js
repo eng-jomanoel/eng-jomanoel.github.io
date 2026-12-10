@@ -119,8 +119,16 @@
 
   function renderHeaderCard(ch) {
     var prof = stateMod.getProfBonus(ch);
+    var avHtml = ch.avatar
+      ? '<img class="char-avatar-img" src="' + utils.escapeHtml(ch.avatar) + '" alt="Avatar">'
+      : '<span class="char-avatar-placeholder">&#129497;</span>';
     return '' +
       '<div class="card">' +
+        '<div class="row-wrap" style="margin-bottom:8px;">' +
+          avHtml +
+          '<button type="button" class="btn btn-xs" data-sheet-action="upload-avatar">&#128247; Foto do Token</button>' +
+          '<input id="sheet-avatar-file" type="file" accept="image/*" class="hidden">' +
+        '</div>' +
         '<div class="grid-3">' +
           '<div class="field-group">' +
             '<label class="field-label">Personagem</label>' +
@@ -841,6 +849,9 @@
       touchChar(ch, true);
       utils.showToast('Descanso Longo aplicado para ' + ch.name);
       render();
+    } else if (action === 'upload-avatar') {
+      var avFileInp = document.getElementById('sheet-avatar-file');
+      if (avFileInp) avFileInp.click();
     } else if (action === 'add-attack') {
       ch.attacks.push({ id: utils.uid('atk'), name: 'Novo Ataque', bonus: '+3', damage: '1d6+1', mastery: '', notes: '' });
       touchChar(ch, true);
@@ -972,13 +983,33 @@
     var main = document.getElementById('app-main');
     if (!main) return;
     main.addEventListener('click', function (ev) {
-      if (stateMod.data.settings.activeTab !== 'dm') {
+      var tab = stateMod.data.settings.activeTab;
+      if (tab !== 'dm' && tab !== 'map') {
         handleMainClick(ev);
       }
     });
     main.addEventListener('input', function (ev) {
-      if (stateMod.data.settings.activeTab !== 'dm') {
+      var tab = stateMod.data.settings.activeTab;
+      if (tab !== 'dm' && tab !== 'map') {
         handleMainInput(ev);
+      }
+    });
+    main.addEventListener('change', function (ev) {
+      var tab = stateMod.data.settings.activeTab;
+      if (tab === 'dm' || tab === 'map') return;
+      if (ev.target && ev.target.id === 'sheet-avatar-file' && ev.target.files && ev.target.files[0]) {
+        var ch = getActiveCharacter();
+        var file = ev.target.files[0];
+        ev.target.value = '';
+        if (ch && DND.mapEngine && DND.uiMap) {
+          DND.mapEngine.compressImageFile(file, 96, 0.72, true).then(function (dataUrl) {
+            DND.uiMap.applyAvatarToCharacterAndTokens(ch.id, '', dataUrl);
+            utils.showToast('Foto atualizada na ficha e no mapa!');
+            render();
+          }).catch(function (err) {
+            utils.showToast('Erro na imagem: ' + err.message);
+          });
+        }
       }
     });
   }

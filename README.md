@@ -13,6 +13,10 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
 - **Escudo do DM (`🛡️ Regras`), Diário (`📘 Diário`) & Compêndio (`📖 Compêndio`)**:
   - Referência rápida 5.5e (condições, ações, CDs, cobertura e preços), diário compartilhado de missões/NPCs, busca na API Open5e e aba **⭐ Meu Homebrew** para salvar e reutilizar suas próprias criações.
   - Alerta automático de **Teste de Concentração** (`CON CD max(10, dano/2)`) ao sofrer dano na ficha.
+- **Mapa Tático em Tempo Real (`🗺️ Mapa`)**:
+  - Geração procedural de mapas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa*) ou envio de imagem de fundo própria.
+  - Tokens de personagens e NPCs sincronizados — cada jogador importa sua foto circular e só pode mover o token do seu próprio personagem.
+  - Ferramentas de **📍 Pingar local**, **✏️ Desenho livre** (com desfazer), **📏 Régua de distância** (`1,5 m / 5 pés` por quadrado) e **🌫️ Névoa de Guerra** controlada pelo DM.
 - **Abas dos Jogadores (Fichas 5.5e + Custom/Homebrew)**:
   - Campos livres para classe, subclasse, espécie, antecedente e bônus de proficiência customizado.
   - Atributos, salvaguardas, 18 perícias em PT-BR (com alternância Nenhum / ● Proficiente / ◈ Especialista), Percepção Passiva e Exaustão 5.5e (`-2` por nível).
@@ -56,6 +60,8 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
     ├── ui-loot.js      # Gerenciador de loot do DM e coleta dos jogadores
     ├── ui-shops.js     # Lojas customizadas e compra com moedas
     ├── ui-dm-tools.js  # Modelos de encontro, handouts e geradores
+    ├── map-engine.js   # Renderização Canvas 2D, geração procedural e compressão
+    ├── ui-map.js       # Aba do Mapa Tático (touch/mouse, pings, desenho, névoa)
     ├── ui-sheet.js     # Ficha do personagem e concentração
     ├── ui-dm.js        # Painel do DM com sub-abas e timers
     └── app.js          # Bootstrap, abas, tema e modal de sala

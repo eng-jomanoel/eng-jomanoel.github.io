@@ -53,6 +53,9 @@
       html += '<button type="button" class="tab-btn tab-btn-dm' + dmActive + '" data-tab-id="dm">&#128737; DM</button>';
     }
 
+    var mapActive = settings.activeTab === 'map' ? ' is-active' : '';
+    html += '<button type="button" class="tab-btn' + mapActive + '" data-tab-id="map">&#128506; Mapa</button>';
+
     for (var i = 0; i < chars.length; i++) {
       var ch = chars[i];
       var isAct = settings.activeTab === ch.id ? ' is-active' : '';
@@ -78,6 +81,8 @@
 
     if (stateMod.data.settings.activeTab === 'dm' && stateMod.data.settings.role === 'dm') {
       DND.uiDm.render();
+    } else if (stateMod.data.settings.activeTab === 'map') {
+      if (DND.uiMap) DND.uiMap.render();
     } else {
       DND.uiSheet.render();
     }
@@ -419,6 +424,7 @@
     if (DND.uiReference) DND.uiReference.bindEvents();
     if (DND.uiJournal) DND.uiJournal.bindEvents();
     if (DND.uiDmTools) DND.uiDmTools.bindEvents();
+    if (DND.uiMap) DND.uiMap.bindEvents();
     DND.uiSheet.bindEvents();
     DND.uiDm.bindEvents();
     bindGlobalEvents();

@@ -77,6 +77,7 @@
       id: o.id || utils.uid('char'),
       name: o.name || 'Novo Personagem',
       playerName: o.playerName || '',
+      avatar: o.avatar || '',
       className: o.className || 'Aventureiro (Custom)',
       species: o.species || 'Humano',
       background: o.background || '',
@@ -409,6 +410,40 @@
     ];
   }
 
+  function createDefaultMap(overrides) {
+    var o = overrides || {};
+    var cols = utils.clampNum(utils.toInt(o.cols, 18), 8, 36);
+    var rows = utils.clampNum(utils.toInt(o.rows, 12), 6, 26);
+    return {
+      cols: cols,
+      rows: rows,
+      theme: o.theme || 'dungeon', // 'dungeon' | 'forest' | 'tavern' | 'grid'
+      seed: o.seed !== undefined ? utils.toInt(o.seed, 4219) : 4219,
+      bgUrl: o.bgUrl || '',
+      allowPlayerDraw: o.allowPlayerDraw !== false,
+      tokens: Array.isArray(o.tokens) ? o.tokens.map(function (t) {
+        return {
+          id: (t && t.id) || utils.uid('tok'),
+          name: (t && t.name) || 'Token',
+          charId: (t && t.charId) || '',
+          type: (t && t.type) === 'pc' ? 'pc' : 'npc',
+          x: utils.clampNum(utils.toInt(t && t.x, 1), 0, cols - 1),
+          y: utils.clampNum(utils.toInt(t && t.y, 1), 0, rows - 1),
+          size: utils.clampNum(utils.toInt(t && t.size, 1), 1, 3),
+          color: (t && t.color) || '#C89B3C',
+          avatar: (t && t.avatar) || '',
+          visibleToPlayers: !t || t.visibleToPlayers !== false
+        };
+      }) : [],
+      strokes: Array.isArray(o.strokes) ? o.strokes.slice() : [],
+      fogCells: Array.isArray(o.fogCells) ? o.fogCells.slice() : []
+    };
+  }
+
+  function normalizeMap(raw) {
+    return createDefaultMap(raw);
+  }
+
   function createDefaultDmNotes() {
     return [
       {
@@ -445,11 +480,13 @@
     homebrew: [],
     handouts: [],
     journal: [],
+    map: createDefaultMap(),
     dmNotes: [],
     settings: {
       theme: 'dark',
       role: 'dm',
       activeTab: 'dm',
+      myCharId: '',
       roomCode: '',
       displayName: 'Mestre',
       brokerIndex: 0
@@ -544,6 +581,12 @@
       }
     }
     return null;
+  }
+
+  function canControlToken(token) {
+    if (!token) return false;
+    if (state.settings.role === 'dm') return true;
+    return Boolean(token.charId && state.settings.myCharId && token.charId === state.settings.myCharId);
   }
 
   function getConcentrationDc(damage) {
@@ -657,6 +700,7 @@
       homebrew: state.homebrew,
       handouts: state.handouts,
       journal: state.journal,
+      map: state.map,
       settings: state.settings
     };
     utils.lsSet(STORAGE_KEY, JSON.stringify(payload));
@@ -715,11 +759,17 @@
         } else {
           state.journal = [];
         }
+        if (parsed && parsed.map) {
+          state.map = normalizeMap(parsed.map);
+        } else {
+          state.map = createDefaultMap();
+        }
         if (parsed && parsed.settings) {
           var s = parsed.settings;
           state.settings.theme = s.theme === 'light' ? 'light' : 'dark';
           state.settings.role = s.role === 'player' ? 'player' : 'dm';
           state.settings.activeTab = s.activeTab || (state.settings.role === 'dm' ? 'dm' : '');
+          state.settings.myCharId = s.myCharId || '';
           state.settings.roomCode = s.roomCode || '';
           state.settings.displayName = s.displayName || (state.settings.role === 'dm' ? 'Mestre' : 'Jogador');
           state.settings.brokerIndex = utils.toInt(s.brokerIndex, 0);
@@ -761,8 +811,11 @@
     if (state.settings.role === 'player' && state.settings.activeTab === 'dm') {
       state.settings.activeTab = state.characters[0] ? state.characters[0].id : '';
     }
-    if (state.settings.activeTab !== 'dm' && !getCharacterById(state.settings.activeTab)) {
+    if (state.settings.activeTab !== 'dm' && state.settings.activeTab !== 'map' && !getCharacterById(state.settings.activeTab)) {
       state.settings.activeTab = state.settings.role === 'dm' ? 'dm' : (state.characters[0] ? state.characters[0].id : '');
+    }
+    if (!state.settings.myCharId || !getCharacterById(state.settings.myCharId)) {
+      state.settings.myCharId = state.characters[0] ? state.characters[0].id : '';
     }
   }
 
@@ -794,6 +847,7 @@
       homebrew: state.homebrew,
       handouts: state.handouts,
       journal: state.journal,
+      map: state.map,
       dmNotes: state.dmNotes
     }, null, 2);
   }
@@ -830,11 +884,14 @@
     if (Array.isArray(parsed.journal)) {
       state.journal = parsed.journal.map(createDefaultJournalEntry);
     }
+    if (parsed.map) {
+      state.map = normalizeMap(parsed.map);
+    }
     if (Array.isArray(parsed.dmNotes) && parsed.dmNotes.length > 0) {
       state.dmNotes = parsed.dmNotes;
       saveDmNotes();
     }
-    if (state.settings.activeTab !== 'dm' && !getCharacterById(state.settings.activeTab)) {
+    if (state.settings.activeTab !== 'dm' && state.settings.activeTab !== 'map' && !getCharacterById(state.settings.activeTab)) {
       state.settings.activeTab = state.settings.role === 'dm' ? 'dm' : (state.characters[0] ? state.characters[0].id : '');
     }
     save();
@@ -851,7 +908,8 @@
     state.homebrew = createSeedHomebrew();
     state.handouts = [];
     state.journal = [];
-    if (state.settings.activeTab !== 'dm') {
+    state.map = createDefaultMap();
+    if (state.settings.activeTab !== 'dm' && state.settings.activeTab !== 'map') {
       state.settings.activeTab = state.characters[0].id;
     }
     save();
@@ -873,6 +931,9 @@
     createDefaultHomebrew: createDefaultHomebrew,
     createDefaultHandout: createDefaultHandout,
     createDefaultJournalEntry: createDefaultJournalEntry,
+    createDefaultMap: createDefaultMap,
+    normalizeMap: normalizeMap,
+    canControlToken: canControlToken,
     getProfBonus: getProfBonus,
     getSaveTotal: getSaveTotal,
     getSkillTotal: getSkillTotal,

@@ -131,6 +131,23 @@
     return out;
   }
 
+  /**
+   * Remove tokens ocultos pelo DM antes de enviar o mapa aos jogadores.
+   */
+  function buildSanitizedMap() {
+    var m = stateMod.data.map || stateMod.createDefaultMap();
+    var copy = utils.deepClone(m);
+    var visibleTokens = [];
+    var toks = copy.tokens || [];
+    for (var i = 0; i < toks.length; i++) {
+      if (toks[i] && toks[i].visibleToPlayers !== false) {
+        visibleTokens.push(toks[i]);
+      }
+    }
+    copy.tokens = visibleTokens;
+    return copy;
+  }
+
   function sendPacket(type, payload) {
     var code = cleanRoomCode(stateMod.data.settings.roomCode);
     if (!code || !client || !client.isConnected) return false;
@@ -162,6 +179,7 @@
       handouts: buildSanitizedHandouts(),
       journal: stateMod.data.journal || [],
       homebrew: stateMod.data.homebrew || [],
+      map: buildSanitizedMap(),
       diceLog: publicRolls.slice(0, 30)
     });
   }
@@ -239,6 +257,34 @@
 
   function publishHomebrewSync() {
     sendPacket('homebrew_sync', { homebrew: stateMod.data.homebrew || [] });
+  }
+
+  function publishMapFull() {
+    if (stateMod.data.settings.role !== 'dm') return;
+    sendPacket('map_full', { map: buildSanitizedMap() });
+  }
+
+  function publishMapTokenMove(tokenId, x, y) {
+    sendPacket('map_token_move', { tokenId: tokenId, x: x, y: y });
+  }
+
+  function publishMapTokenAvatar(tokenId, charId, avatar) {
+    sendPacket('map_token_avatar', { tokenId: tokenId || '', charId: charId || '', avatar: avatar || '' });
+  }
+
+  function publishMapStrokeAdd(stroke) {
+    if (!stroke) return;
+    sendPacket('map_stroke_add', { stroke: stroke });
+  }
+
+  function publishMapStrokeRemove(strokeId) {
+    if (!strokeId) return;
+    sendPacket('map_stroke_remove', { strokeId: strokeId });
+  }
+
+  function publishMapPing(pingObj) {
+    if (!pingObj) return;
+    sendPacket('map_ping', { ping: pingObj });
   }
 
   function publishDiceRoll(rollObj) {
@@ -328,6 +374,9 @@
         }
         if (Array.isArray(p.homebrew)) {
           stateMod.data.homebrew = p.homebrew.map(stateMod.createDefaultHomebrew);
+        }
+        if (p.map) {
+          stateMod.data.map = stateMod.normalizeMap(p.map);
         }
         if (Array.isArray(p.diceLog)) {
           for (var i = p.diceLog.length - 1; i >= 0; i--) {
@@ -502,6 +551,86 @@
       stateMod.data.homebrew = p.homebrew.map(stateMod.createDefaultHomebrew);
       stateMod.save();
       stateMod.emit('change', { source: 'remote_homebrew' });
+      return;
+    }
+
+    if (msg.type === 'map_full' && p.map) {
+      if (stateMod.data.settings.role !== 'dm') {
+        stateMod.data.map = stateMod.normalizeMap(p.map);
+        stateMod.save();
+        stateMod.emit('map_redraw', { source: 'remote_map_full' });
+      }
+      return;
+    }
+
+    if (msg.type === 'map_token_move' && p.tokenId) {
+      var m = stateMod.data.map;
+      if (m && Array.isArray(m.tokens)) {
+        for (var ti = 0; ti < m.tokens.length; ti++) {
+          if (m.tokens[ti].id === p.tokenId) {
+            m.tokens[ti].x = utils.clampNum(utils.toInt(p.x, m.tokens[ti].x), 0, Math.max(0, m.cols - 1));
+            m.tokens[ti].y = utils.clampNum(utils.toInt(p.y, m.tokens[ti].y), 0, Math.max(0, m.rows - 1));
+            stateMod.save();
+            stateMod.emit('map_redraw', { source: 'remote_map_move' });
+            break;
+          }
+        }
+      }
+      return;
+    }
+
+    if (msg.type === 'map_token_avatar') {
+      var mapObj = stateMod.data.map;
+      if (mapObj && Array.isArray(mapObj.tokens)) {
+        for (var ai = 0; ai < mapObj.tokens.length; ai++) {
+          var tok = mapObj.tokens[ai];
+          if ((p.tokenId && tok.id === p.tokenId) || (p.charId && tok.charId === p.charId)) {
+            tok.avatar = p.avatar || '';
+          }
+        }
+      }
+      if (p.charId) {
+        var avChar = stateMod.getCharacterById(p.charId);
+        if (avChar) {
+          avChar.avatar = p.avatar || '';
+          avChar.updatedAt = Date.now();
+        }
+      }
+      stateMod.save();
+      stateMod.emit('map_redraw', { source: 'remote_map_avatar' });
+      stateMod.emit('change', { source: 'remote_avatar' });
+      return;
+    }
+
+    if (msg.type === 'map_stroke_add' && p.stroke && p.stroke.id) {
+      var mSt = stateMod.data.map;
+      if (mSt) {
+        if (!Array.isArray(mSt.strokes)) mSt.strokes = [];
+        var existsSt = false;
+        for (var si2 = 0; si2 < mSt.strokes.length; si2++) {
+          if (mSt.strokes[si2].id === p.stroke.id) { existsSt = true; break; }
+        }
+        if (!existsSt) {
+          mSt.strokes.push(p.stroke);
+          stateMod.save();
+          stateMod.emit('map_redraw', { source: 'remote_map_stroke' });
+        }
+      }
+      return;
+    }
+
+    if (msg.type === 'map_stroke_remove' && p.strokeId) {
+      var mRm = stateMod.data.map;
+      if (mRm && Array.isArray(mRm.strokes)) {
+        mRm.strokes = mRm.strokes.filter(function (s) { return s.id !== p.strokeId; });
+        stateMod.save();
+        stateMod.emit('map_redraw', { source: 'remote_map_stroke_rm' });
+      }
+      return;
+    }
+
+    if (msg.type === 'map_ping' && p.ping) {
+      stateMod.emit('map_ping', p.ping);
     }
   }
 
@@ -643,6 +772,7 @@
     buildSanitizedLoot: buildSanitizedLoot,
     buildSanitizedShops: buildSanitizedShops,
     buildSanitizedHandouts: buildSanitizedHandouts,
+    buildSanitizedMap: buildSanitizedMap,
     publishCharacterUpdate: publishCharacterUpdate,
     publishCharacterAdd: publishCharacterAdd,
     publishCharacterDelete: publishCharacterDelete,
@@ -655,6 +785,12 @@
     publishHandoutHide: publishHandoutHide,
     publishJournalSync: publishJournalSync,
     publishHomebrewSync: publishHomebrewSync,
+    publishMapFull: publishMapFull,
+    publishMapTokenMove: publishMapTokenMove,
+    publishMapTokenAvatar: publishMapTokenAvatar,
+    publishMapStrokeAdd: publishMapStrokeAdd,
+    publishMapStrokeRemove: publishMapStrokeRemove,
+    publishMapPing: publishMapPing,
     publishDiceRoll: publishDiceRoll,
     getStatusInfo: getStatusInfo,
     cleanRoomCode: cleanRoomCode
