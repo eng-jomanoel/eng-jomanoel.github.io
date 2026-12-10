@@ -36,6 +36,180 @@
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  function pad2(n) {
+    var v = utils.toInt(n, 0);
+    return v < 10 ? '0' + v : String(v);
+  }
+
+  function formatWorldClockStr(wt) {
+    var t = wt || stateMod.data.worldTime || stateMod.createDefaultWorldTime();
+    return pad2(t.hour) + ':' + pad2(t.minute);
+  }
+
+  function getTimeOfDayEmoji(hour) {
+    var h = utils.toInt(hour, 9);
+    if (h >= 6 && h < 12) return '&#127749;'; // Amanhecer/Manhã
+    if (h >= 12 && h < 18) return '&#9728;'; // Tarde
+    if (h >= 18 && h < 21) return '&#127751;'; // Entardecer
+    return '&#127769;'; // Noite
+  }
+
+  function advanceWorldMinutes(deltaMin) {
+    if (!stateMod.data.worldTime) {
+      stateMod.data.worldTime = stateMod.createDefaultWorldTime();
+    }
+    var wt = stateMod.data.worldTime;
+    var totalMin = wt.hour * 60 + wt.minute + utils.toInt(deltaMin, 0);
+    while (totalMin < 0) {
+      totalMin += 1440;
+      if (wt.day > 1) wt.day -= 1;
+    }
+    while (totalMin >= 1440) {
+      totalMin -= 1440;
+      wt.day += 1;
+    }
+    wt.hour = Math.floor(totalMin / 60);
+    wt.minute = totalMin % 60;
+    stateMod.save();
+    if (DND.sync) DND.sync.publishWorldUpdate();
+  }
+
+  var WEATHER_PRESETS = ['Céu limpo', 'Nublado', 'Chuva leve', 'Tempestade', 'Nevoeiro denso', 'Frio intenso', 'Calor seco', 'Neve'];
+  var MOON_PHASES = ['Nova', 'Crescente', 'Quarto Crescente', 'Cheia', 'Minguante'];
+
+  function renderWorldAndClocksSection() {
+    var wt = stateMod.data.worldTime || stateMod.createDefaultWorldTime();
+    var clocks = stateMod.data.clocks || [];
+
+    var weatherOpts = '';
+    for (var w = 0; w < WEATHER_PRESETS.length; w++) {
+      weatherOpts += '<option value="' + utils.escapeHtml(WEATHER_PRESETS[w]) + '"' + (wt.weather === WEATHER_PRESETS[w] ? ' selected' : '') + '>' + utils.escapeHtml(WEATHER_PRESETS[w]) + '</option>';
+    }
+    var moonOpts = '';
+    for (var mp = 0; mp < MOON_PHASES.length; mp++) {
+      moonOpts += '<option value="' + utils.escapeHtml(MOON_PHASES[mp]) + '"' + (wt.moonPhase === MOON_PHASES[mp] ? ' selected' : '') + '>' + utils.escapeHtml(MOON_PHASES[mp]) + '</option>';
+    }
+
+    var clocksHtml = '';
+    if (clocks.length === 0) {
+      clocksHtml = '<p class="muted">Nenhum relógio criado. Use "+ Novo Relógio" para controlar perigos, rituais ou favores de facção.</p>';
+    } else {
+      for (var i = 0; i < clocks.length; i++) {
+        var clk = clocks[i];
+        var pips = '';
+        for (var p = 0; p < clk.segments; p++) {
+          var isFilled = p < clk.filled;
+          pips += '<button type="button" class="clock-seg-btn' + (isFilled ? ' is-filled' : '') + (clk.kind === 'opportunity' ? ' is-opp' : ' is-threat') + '" data-clock-set-idx="' + i + '" data-clock-val="' + (p + 1) + '" title="' + (p + 1) + '/' + clk.segments + '"></button>';
+        }
+        clocksHtml += '' +
+          '<div class="entry-card">' +
+            '<div class="row-between" style="flex-wrap:wrap;">' +
+              '<div class="row-wrap" style="flex:1 1 210px;">' +
+                '<input type="text" data-clock-idx="' + i + '" data-clock-field="title" value="' + utils.escapeHtml(clk.title) + '" style="flex:1 1 150px; min-width:130px; font-weight:700;">' +
+                '<select data-clock-idx="' + i + '" data-clock-field="kind" style="width:128px;">' +
+                  '<option value="threat"' + (clk.kind !== 'opportunity' ? ' selected' : '') + '>&#9888; Ameaça</option>' +
+                  '<option value="opportunity"' + (clk.kind === 'opportunity' ? ' selected' : '') + '>&#10024; Oportunidade</option>' +
+                '</select>' +
+                '<select data-clock-idx="' + i + '" data-clock-field="segments" style="width:86px;">' +
+                  '<option value="4"' + (clk.segments === 4 ? ' selected' : '') + '>4 fat.</option>' +
+                  '<option value="6"' + (clk.segments === 6 ? ' selected' : '') + '>6 fat.</option>' +
+                  '<option value="8"' + (clk.segments === 8 ? ' selected' : '') + '>8 fat.</option>' +
+                  '<option value="10"' + (clk.segments === 10 ? ' selected' : '') + '>10 fat.</option>' +
+                  '<option value="12"' + (clk.segments === 12 ? ' selected' : '') + '>12 fat.</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="row-wrap">' +
+                '<button type="button" class="btn btn-xs btn-ghost ' + (clk.visibleToPlayers !== false ? 'is-active' : '') + '" data-clock-toggle-vis="' + i + '">' +
+                  (clk.visibleToPlayers !== false ? '&#128065; Visível' : '&#128274; Só DM') +
+                '</button>' +
+                '<button type="button" class="btn btn-xs btn-danger" data-clock-del="' + i + '">&#10005;</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="row-between" style="margin-top:8px; flex-wrap:wrap;">' +
+              '<div class="clock-bar-wrap">' + pips + '</div>' +
+              '<div class="row-wrap">' +
+                '<span class="badge">' + clk.filled + '/' + clk.segments + '</span>' +
+                '<button type="button" class="btn btn-xs" data-clock-delta="-1" data-clock-idx="' + i + '">-1</button>' +
+                '<button type="button" class="btn btn-xs btn-primary" data-clock-delta="1" data-clock-idx="' + i + '">+1</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+    }
+
+    return '' +
+      '<div class="grid-2" style="margin-bottom:16px;">' +
+        '<div class="card">' +
+          '<div class="card-header">' +
+            '<h3 class="card-title">' + getTimeOfDayEmoji(wt.hour) + ' Tempo do Mundo &amp; Clima</h3>' +
+            '<span class="badge badge-gold">Dia ' + wt.day + ' &bull; ' + formatWorldClockStr(wt) + '</span>' +
+          '</div>' +
+          '<div class="grid-3">' +
+            '<div class="field-group"><label class="field-label">Dia</label><input id="world-day-input" type="number" min="1" value="' + wt.day + '"></div>' +
+            '<div class="field-group"><label class="field-label">Hora</label><input id="world-hour-input" type="number" min="0" max="23" value="' + wt.hour + '"></div>' +
+            '<div class="field-group"><label class="field-label">Minuto</label><input id="world-min-input" type="number" min="0" max="59" value="' + wt.minute + '"></div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field-group"><label class="field-label">Clima</label><select id="world-weather-select">' + weatherOpts + '</select></div>' +
+            '<div class="field-group"><label class="field-label">Lua</label><select id="world-moon-select">' + moonOpts + '</select></div>' +
+          '</div>' +
+          '<div class="field-group">' +
+            '<label class="field-label">Região / Local Atual</label>' +
+            '<input id="world-location-input" type="text" value="' + utils.escapeHtml(wt.location || '') + '" placeholder="Ex: Taverna do Javali, Estrada da Costa">' +
+          '</div>' +
+          '<div class="row-wrap">' +
+            '<button type="button" class="btn btn-xs" data-tools-action="time-adv" data-mins="15">+15 min</button>' +
+            '<button type="button" class="btn btn-xs" data-tools-action="time-adv" data-mins="60">+1 hora</button>' +
+            '<button type="button" class="btn btn-xs" data-tools-action="time-adv" data-mins="480">+8h (Descanso)</button>' +
+            '<button type="button" class="btn btn-xs btn-primary" data-tools-action="time-dawn">&#127749; Amanhecer (+1 Dia)</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-header">' +
+            '<h3 class="card-title">&#9203; Relógios de Progresso</h3>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-tools-action="add-clock">+ Novo Relógio</button>' +
+          '</div>' +
+          '<p class="muted" style="margin-bottom:8px;">Acompanhe tensões, rituais, perseguições ou favores de facção em segmentos visuais.</p>' +
+          clocksHtml +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderPlayerWorldAndClocksBar() {
+    var wt = stateMod.data.worldTime || stateMod.createDefaultWorldTime();
+    var allClocks = stateMod.data.clocks || [];
+    var visClocks = [];
+    for (var i = 0; i < allClocks.length; i++) {
+      if (allClocks[i] && allClocks[i].visibleToPlayers !== false) {
+        visClocks.push(allClocks[i]);
+      }
+    }
+    var clocksHtml = '';
+    for (var j = 0; j < visClocks.length; j++) {
+      var clk = visClocks[j];
+      var dots = '';
+      for (var d = 0; d < clk.segments; d++) {
+        dots += '<span class="clock-mini-pip' + (d < clk.filled ? ' is-filled' : '') + (clk.kind === 'opportunity' ? ' is-opp' : ' is-threat') + '"></span>';
+      }
+      clocksHtml += '' +
+        '<span class="world-clock-chip">' +
+          '<strong>' + utils.escapeHtml(clk.title) + '</strong> ' +
+          '<span class="clock-mini-track">' + dots + '</span> ' +
+          '<span>' + clk.filled + '/' + clk.segments + '</span>' +
+        '</span>';
+    }
+    return '' +
+      '<div class="world-player-bar">' +
+        '<div class="row-wrap">' +
+          '<span>' + getTimeOfDayEmoji(wt.hour) + ' <strong>Dia ' + wt.day + ' &bull; ' + formatWorldClockStr(wt) + '</strong></span>' +
+          '<span class="badge">' + utils.escapeHtml(wt.weather || 'Céu limpo') + '</span>' +
+          (wt.location ? '<span class="muted">&#128205; ' + utils.escapeHtml(wt.location) + '</span>' : '') +
+          (wt.moonPhase ? '<span class="muted">&#127769; Lua ' + utils.escapeHtml(wt.moonPhase) + '</span>' : '') +
+        '</div>' +
+        (clocksHtml ? '<div class="row-wrap" style="margin-top:6px;">' + clocksHtml + '</div>' : '') +
+      '</div>';
+  }
+
   function renderEncounterPresetsSection() {
     var presets = stateMod.data.encounterPresets || [];
     var rows = '';
@@ -365,8 +539,93 @@
       return true;
     }
 
+    if (action === 'time-adv') {
+      advanceWorldMinutes(utils.toInt(target.getAttribute('data-mins'), 15));
+      DND.uiDm.render();
+      return true;
+    }
+    if (action === 'time-dawn') {
+      if (!stateMod.data.worldTime) stateMod.data.worldTime = stateMod.createDefaultWorldTime();
+      stateMod.data.worldTime.day += 1;
+      stateMod.data.worldTime.hour = 7;
+      stateMod.data.worldTime.minute = 0;
+      stateMod.save();
+      if (DND.sync) DND.sync.publishWorldUpdate();
+      DND.uiDm.render();
+      return true;
+    }
+    if (action === 'add-clock') {
+      if (!Array.isArray(stateMod.data.clocks)) stateMod.data.clocks = [];
+      stateMod.data.clocks.push(stateMod.createDefaultClock({ title: 'Relógio ' + (stateMod.data.clocks.length + 1), segments: 6, filled: 0 }));
+      stateMod.save();
+      if (DND.sync) DND.sync.publishClocksUpdate();
+      DND.uiDm.render();
+      return true;
+    }
+
+    var clkDelta = target.getAttribute('data-clock-delta');
+    if (clkDelta !== null) {
+      var ci = utils.toInt(target.getAttribute('data-clock-idx'), -1);
+      var clkD = stateMod.data.clocks && stateMod.data.clocks[ci];
+      if (clkD) {
+        clkD.filled = utils.clampNum(utils.toInt(clkD.filled, 0) + utils.toInt(clkDelta, 0), 0, clkD.segments);
+        stateMod.save();
+        if (DND.sync) DND.sync.publishClocksUpdate();
+        DND.uiDm.render();
+      }
+      return true;
+    }
+
+    var clkSetIdx = target.getAttribute('data-clock-set-idx');
+    if (clkSetIdx !== null) {
+      var csi = utils.toInt(clkSetIdx, -1);
+      var val = utils.toInt(target.getAttribute('data-clock-val'), 1);
+      var clkS = stateMod.data.clocks && stateMod.data.clocks[csi];
+      if (clkS) {
+        clkS.filled = clkS.filled === val ? val - 1 : val;
+        clkS.filled = utils.clampNum(clkS.filled, 0, clkS.segments);
+        stateMod.save();
+        if (DND.sync) DND.sync.publishClocksUpdate();
+        DND.uiDm.render();
+      }
+      return true;
+    }
+
+    var clkVisIdx = target.getAttribute('data-clock-toggle-vis');
+    if (clkVisIdx !== null) {
+      var cvi = utils.toInt(clkVisIdx, -1);
+      var clkV = stateMod.data.clocks && stateMod.data.clocks[cvi];
+      if (clkV) {
+        clkV.visibleToPlayers = clkV.visibleToPlayers === false;
+        stateMod.save();
+        if (DND.sync) DND.sync.publishClocksUpdate();
+        DND.uiDm.render();
+      }
+      return true;
+    }
+
+    var clkDelIdx = target.getAttribute('data-clock-del');
+    if (clkDelIdx !== null) {
+      var cdi = utils.toInt(clkDelIdx, -1);
+      if (cdi >= 0 && Array.isArray(stateMod.data.clocks)) {
+        stateMod.data.clocks.splice(cdi, 1);
+        stateMod.save();
+        if (DND.sync) DND.sync.publishClocksUpdate();
+        DND.uiDm.render();
+      }
+      return true;
+    }
+
     return false;
   }
+
+  var debouncedWorldSync = utils.debounce(function () {
+    if (DND.sync) DND.sync.publishWorldUpdate();
+  }, 350);
+
+  var debouncedClockSync = utils.debounce(function () {
+    if (DND.sync) DND.sync.publishClocksUpdate();
+  }, 350);
 
   function handleDmToolsInput(el) {
     if (!el) return false;
@@ -377,6 +636,62 @@
       if (h) {
         h[field] = el.value;
         stateMod.save();
+      }
+      return true;
+    }
+
+    if (el.id === 'world-day-input' || el.id === 'world-hour-input' || el.id === 'world-min-input' || el.id === 'world-location-input') {
+      if (!stateMod.data.worldTime) stateMod.data.worldTime = stateMod.createDefaultWorldTime();
+      var wt = stateMod.data.worldTime;
+      if (el.id === 'world-day-input') wt.day = Math.max(1, utils.toInt(el.value, 1));
+      else if (el.id === 'world-hour-input') wt.hour = utils.clampNum(utils.toInt(el.value, 9), 0, 23);
+      else if (el.id === 'world-min-input') wt.minute = utils.clampNum(utils.toInt(el.value, 0), 0, 59);
+      else if (el.id === 'world-location-input') wt.location = el.value;
+      stateMod.save();
+      debouncedWorldSync();
+      return true;
+    }
+
+    var clkField = el.getAttribute('data-clock-field');
+    if (clkField === 'title') {
+      var cIdx = utils.toInt(el.getAttribute('data-clock-idx'), -1);
+      var clk = stateMod.data.clocks && stateMod.data.clocks[cIdx];
+      if (clk) {
+        clk.title = el.value;
+        stateMod.save();
+        debouncedClockSync();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function handleDmToolsChange(el) {
+    if (!el) return false;
+    if (el.id === 'world-weather-select' || el.id === 'world-moon-select') {
+      if (!stateMod.data.worldTime) stateMod.data.worldTime = stateMod.createDefaultWorldTime();
+      if (el.id === 'world-weather-select') stateMod.data.worldTime.weather = el.value;
+      else stateMod.data.worldTime.moonPhase = el.value;
+      stateMod.save();
+      if (DND.sync) DND.sync.publishWorldUpdate();
+      DND.uiDm.render();
+      return true;
+    }
+
+    var clkField = el.getAttribute('data-clock-field');
+    if (clkField === 'kind' || clkField === 'segments') {
+      var cIdx = utils.toInt(el.getAttribute('data-clock-idx'), -1);
+      var clk = stateMod.data.clocks && stateMod.data.clocks[cIdx];
+      if (clk) {
+        if (clkField === 'kind') {
+          clk.kind = el.value === 'opportunity' ? 'opportunity' : 'threat';
+        } else {
+          clk.segments = utils.clampNum(utils.toInt(el.value, 6), 2, 12);
+          clk.filled = utils.clampNum(clk.filled, 0, clk.segments);
+        }
+        stateMod.save();
+        if (DND.sync) DND.sync.publishClocksUpdate();
+        DND.uiDm.render();
       }
       return true;
     }
@@ -428,11 +743,14 @@
     renderEncounterPresetsSection: renderEncounterPresetsSection,
     renderHandoutsSection: renderHandoutsSection,
     renderGeneratorsSection: renderGeneratorsSection,
+    renderWorldAndClocksSection: renderWorldAndClocksSection,
+    renderPlayerWorldAndClocksBar: renderPlayerWorldAndClocksBar,
     renderPlayerHandoutChips: renderPlayerHandoutChips,
     openHandoutPopup: openHandoutPopup,
     closeHandoutPopup: closeHandoutPopup,
     handleDmToolsClick: handleDmToolsClick,
     handleDmToolsInput: handleDmToolsInput,
+    handleDmToolsChange: handleDmToolsChange,
     handlePlayerHandoutClick: handlePlayerHandoutClick,
     bindEvents: bindEvents
   };

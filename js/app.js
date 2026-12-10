@@ -242,7 +242,7 @@
     renderRoomModal();
   }
 
-  function addNewCharacter() {
+  function createBlankCharacter() {
     var ch = stateMod.createDefaultCharacter({
       name: 'Personagem ' + (stateMod.data.characters.length + 1)
     });
@@ -251,6 +251,14 @@
     stateMod.save();
     sync.publishCharacterAdd(ch);
     stateMod.emit('change', { source: 'char_add' });
+  }
+
+  function addNewCharacter() {
+    if (DND.uiCharWizard && DND.uiCharWizard.open) {
+      DND.uiCharWizard.open();
+      return;
+    }
+    createBlankCharacter();
   }
 
   function bindGlobalEvents() {
@@ -428,6 +436,7 @@
         if (DND.uiJournal) DND.uiJournal.close();
         if (DND.uiSound) DND.uiSound.close();
         if (DND.uiLevelUp) DND.uiLevelUp.close();
+        if (DND.uiCharWizard) DND.uiCharWizard.close();
         if (DND.uiDmTools) DND.uiDmTools.closeHandoutPopup();
       }
     });
@@ -443,6 +452,7 @@
     if (DND.uiJournal) DND.uiJournal.bindEvents();
     if (DND.uiSound) DND.uiSound.bindEvents();
     if (DND.uiLevelUp) DND.uiLevelUp.bindEvents();
+    if (DND.uiCharWizard) DND.uiCharWizard.bindEvents();
     if (DND.uiDmTools) DND.uiDmTools.bindEvents();
     if (DND.uiMap) DND.uiMap.bindEvents();
     DND.uiSheet.bindEvents();
@@ -483,6 +493,7 @@
   DND.app = {
     init: init,
     addNewCharacter: addNewCharacter,
+    createBlankCharacter: createBlankCharacter,
     openRoomModal: openRoomModal
   };
 

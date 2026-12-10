@@ -294,6 +294,7 @@
       ac: Math.max(1, utils.toInt(m.armor_class, 12)),
       type: 'npc',
       charId: '',
+      cr: m.challenge_rating !== undefined && m.challenge_rating !== null ? String(m.challenge_rating) : '',
       visibleToPlayers: true,
       showHpToPlayers: false,
       conditions: [],

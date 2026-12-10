@@ -94,6 +94,31 @@
       '</div>';
   }
 
+  function buildEncounterStripHtml(entries) {
+    var info = stateMod.calculateEncounterDifficulty(entries, stateMod.data.characters);
+    var diffCls = 'badge';
+    if (info.difficulty === 'Baixo') diffCls = 'badge badge-heal';
+    else if (info.difficulty === 'Moderado') diffCls = 'badge badge-gold';
+    else if (info.difficulty === 'Alto' || info.difficulty === 'Mortal') diffCls = 'badge badge-danger';
+
+    return '' +
+      '<div class="encounter-xp-strip row-between" style="flex-wrap:wrap;">' +
+        '<div class="row-wrap">' +
+          '<span class="' + diffCls + '">Dificuldade 5.5e: ' + utils.escapeHtml(info.difficulty) + '</span>' +
+          '<span class="muted">Total: <strong>' + info.totalXp + ' XP</strong> &bull; Por PJ (' + info.pcCount + '): <strong>' + info.xpPerPc + ' XP</strong></span>' +
+          '<span class="muted">(Orçamentos: Baixo ' + info.lowBudget + ' / Mod ' + info.moderateBudget + ' / Alto ' + info.highBudget + ')</span>' +
+        '</div>' +
+        '<button type="button" class="btn btn-xs btn-primary" data-dm-action="award-xp" data-xp-amount="' + info.xpPerPc + '"' + (info.xpPerPc <= 0 ? ' disabled' : '') + '>&#127942; Dar XP ao Grupo (+' + info.xpPerPc + ')</button>' +
+      '</div>';
+  }
+
+  function refreshEncounterStripDom() {
+    var el = document.getElementById('encounter-xp-strip');
+    if (el) {
+      el.innerHTML = buildEncounterStripHtml((stateMod.data.combat && stateMod.data.combat.entries) || []);
+    }
+  }
+
   function renderCombatTrackerSection() {
     var combat = stateMod.data.combat || { round: 1, activeIndex: 0, entries: [] };
     var entries = combat.entries || [];
@@ -124,6 +149,10 @@
                 '<button type="button" class="btn btn-xs btn-heal" data-cmb-hp="1" data-idx="' + i + '">+1</button>' +
                 '<span class="muted">CA</span>' +
                 '<input type="number" data-cmb-idx="' + i + '" data-cmb-int="ac" value="' + e.ac + '" style="width:52px; text-align:center;">' +
+                (e.type !== 'pc' ? (
+                  '<span class="muted">ND</span>' +
+                  '<input type="text" data-cmb-idx="' + i + '" data-cmb-field="cr" value="' + utils.escapeHtml(e.cr || '') + '" placeholder="1/4" style="width:48px; text-align:center;">'
+                ) : '') +
               '</div>' +
             '</div>' +
             '<div class="row-between" style="margin-top:6px; flex-wrap:wrap;">' +
@@ -175,6 +204,7 @@
             '<button type="button" class="btn btn-sm btn-danger" data-dm-action="clear-combat">Limpar</button>' +
           '</div>' +
         '</div>' +
+        '<div id="encounter-xp-strip">' + buildEncounterStripHtml(entries) + '</div>' +
         rowsHtml +
         '<div class="combat-timers-box">' +
           '<div class="row-between" style="flex-wrap:wrap; margin-bottom:6px;">' +
@@ -256,7 +286,8 @@
       content = (DND.uiLoot ? DND.uiLoot.renderDmLootSection() : '') +
         (DND.uiShops ? DND.uiShops.renderDmShopsSection() : '');
     } else {
-      content = renderPrivateNotesAndToolsSection() +
+      content = (DND.uiDmTools ? DND.uiDmTools.renderWorldAndClocksSection() : '') +
+        renderPrivateNotesAndToolsSection() +
         (DND.uiDmTools ? (DND.uiDmTools.renderHandoutsSection() + DND.uiDmTools.renderGeneratorsSection()) : '');
     }
 
@@ -422,6 +453,23 @@
       }
     } else if (action === 'add-char') {
       if (DND.app && DND.app.addNewCharacter) DND.app.addNewCharacter();
+    } else if (action === 'award-xp') {
+      var xpEach = utils.toInt(target.getAttribute('data-xp-amount'), 0);
+      if (xpEach <= 0) return;
+      var party = stateMod.data.characters || [];
+      var readyList = [];
+      for (var xi = 0; xi < party.length; xi++) {
+        var pch = party[xi];
+        pch.xp = Math.max(0, utils.toInt(pch.xp, 0)) + xpEach;
+        pch.updatedAt = Date.now();
+        if (DND.sync) DND.sync.publishCharacterUpdate(pch.id, true);
+        if (pch.level < 20 && pch.xp >= stateMod.getNextLevelXp(pch.level)) {
+          readyList.push(pch.name);
+        }
+      }
+      stateMod.save();
+      utils.showToast('+' + xpEach + ' XP distribuído para ' + party.length + ' personagem(ns)!' + (readyList.length ? ' Prontos para subir: ' + readyList.join(', ') : ''));
+      render();
     } else if (action === 'pull-party') {
       var entries = stateMod.data.combat.entries;
       var chars = stateMod.data.characters;
@@ -584,6 +632,9 @@
       var intProp = el.getAttribute('data-cmb-int');
       if (prop) entry[prop] = el.value;
       if (intProp) entry[intProp] = utils.toInt(el.value, 0);
+      if (prop === 'cr') {
+        refreshEncounterStripDom();
+      }
       syncCombatOut();
       return;
     }
@@ -616,6 +667,9 @@
     });
 
     main.addEventListener('change', function (ev) {
+      if (stateMod.data.settings.activeTab === 'dm' && DND.uiDmTools && DND.uiDmTools.handleDmToolsChange) {
+        if (DND.uiDmTools.handleDmToolsChange(ev.target)) return;
+      }
       if (ev.target && ev.target.id === 'dm-import-file' && ev.target.files && ev.target.files[0]) {
         var reader = new FileReader();
         reader.onload = function (loadEv) {

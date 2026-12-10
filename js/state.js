@@ -57,6 +57,45 @@
     'Surdo'
   ];
 
+  var XP_THRESHOLDS = {
+    1: 0, 2: 300, 3: 900, 4: 2700, 5: 6500,
+    6: 14000, 7: 23000, 8: 34000, 9: 48000, 10: 64000,
+    11: 85000, 12: 100000, 13: 120000, 14: 140000, 15: 165000,
+    16: 195000, 17: 225000, 18: 265000, 19: 305000, 20: 355000
+  };
+
+  var ENCOUNTER_BUDGETS_55E = {
+    1: { low: 50, mod: 75, high: 100 },
+    2: { low: 100, mod: 150, high: 200 },
+    3: { low: 150, mod: 225, high: 400 },
+    4: { low: 250, mod: 375, high: 500 },
+    5: { low: 500, mod: 750, high: 1100 },
+    6: { low: 600, mod: 1000, high: 1400 },
+    7: { low: 750, mod: 1300, high: 1700 },
+    8: { low: 1000, mod: 1700, high: 2100 },
+    9: { low: 1300, mod: 2000, high: 2600 },
+    10: { low: 1600, mod: 2300, high: 3100 },
+    11: { low: 1900, mod: 2900, high: 4100 },
+    12: { low: 2200, mod: 3700, high: 4700 },
+    13: { low: 2600, mod: 4200, high: 5400 },
+    14: { low: 2900, mod: 4900, high: 6200 },
+    15: { low: 3300, mod: 5400, high: 7800 },
+    16: { low: 3800, mod: 6100, high: 9800 },
+    17: { low: 4500, mod: 7200, high: 11700 },
+    18: { low: 5000, mod: 8700, high: 14200 },
+    19: { low: 5500, mod: 10700, high: 17200 },
+    20: { low: 6400, mod: 13200, high: 22000 }
+  };
+
+  var CR_TO_XP = {
+    '0': 10, '1/8': 25, '0.125': 25, '1/4': 50, '0.25': 50, '1/2': 100, '0.5': 100,
+    '1': 200, '2': 450, '3': 700, '4': 1100, '5': 1800, '6': 2300, '7': 2900,
+    '8': 3900, '9': 5000, '10': 5900, '11': 7200, '12': 8400, '13': 10000,
+    '14': 11500, '15': 13000, '16': 15000, '17': 18000, '18': 20000, '19': 22000,
+    '20': 25000, '21': 33000, '22': 41000, '23': 50000, '24': 62000, '25': 75000,
+    '26': 90000, '27': 105000, '28': 120000, '29': 135000, '30': 155000
+  };
+
   function createEmptySpellSlots() {
     var slots = {};
     for (var i = 1; i <= 9; i++) {
@@ -82,8 +121,10 @@
       species: o.species || 'Humano',
       background: o.background || '',
       level: utils.toInt(o.level, 1),
+      xp: Math.max(0, utils.toInt(o.xp, 0)),
       profOverride: o.profOverride !== undefined ? o.profOverride : null,
       heroicInspiration: Boolean(o.heroicInspiration),
+      spellAbility: (o.spellAbility === 'for' || o.spellAbility === 'des' || o.spellAbility === 'con' || o.spellAbility === 'int' || o.spellAbility === 'sab' || o.spellAbility === 'car') ? o.spellAbility : '',
 
       hp: o.hp !== undefined ? o.hp : 12,
       hpMax: o.hpMax !== undefined ? o.hpMax : 12,
@@ -114,6 +155,8 @@
       features: o.features || [],
       currency: o.currency || { pc: 0, pp: 0, pe: 0, po: 15, pl: 0 },
       inventory: o.inventory || [],
+      proficiencies: o.proficiencies || '',
+      languages: o.languages !== undefined ? String(o.languages) : 'Comum',
       notes: o.notes || '',
       updatedAt: o.updatedAt || Date.now()
     };
@@ -182,7 +225,10 @@
         { id: utils.uid('inv'), name: 'Cota de Malha + Escudo', qty: 1, tag: 'Armadura', attuned: false, notes: 'CA 18 total' },
         { id: utils.uid('inv'), name: 'Poção de Cura', qty: 2, tag: 'Consumível', attuned: false, notes: '2d4+2 PV' }
       ],
-      notes: 'Exemplo pronto — edite livremente ou adicione itens e habilidades customizadas!'
+      notes: 'Exemplo pronto — edite livremente ou adicione itens e habilidades customizadas!',
+      xp: 900,
+      proficiencies: 'Todas as armaduras, Escudos, Armas Simples e Marciais',
+      languages: 'Comum, Anão'
     });
     khel.skills.atletismo = 1;
     khel.skills.intimidacao = 1;
@@ -239,7 +285,11 @@
         { id: utils.uid('inv'), name: 'Grimório Prateado', qty: 1, tag: 'Foco Arcano', attuned: false, notes: '' },
         { id: utils.uid('inv'), name: 'Amuleto da Névoa (Homebrew)', qty: 1, tag: 'Mágico Custom', attuned: true, notes: '1x/dia: Passos Nebulosos' }
       ],
-      notes: 'Ficha de exemplo para testes.'
+      notes: 'Ficha de exemplo para testes.',
+      xp: 900,
+      spellAbility: 'int',
+      proficiencies: 'Adagas, Dardos, Fundas, Bordões, Bestas Leves',
+      languages: 'Comum, Élfico, Dracônico'
     });
     lyra.spellSlots['1'] = { used: 0, max: 4 };
     lyra.spellSlots['2'] = { used: 0, max: 2 };
@@ -478,6 +528,32 @@
     ];
   }
 
+  function createDefaultWorldTime(overrides) {
+    var o = overrides || {};
+    return {
+      day: Math.max(1, utils.toInt(o.day, 1)),
+      hour: utils.clampNum(utils.toInt(o.hour, 9), 0, 23),
+      minute: utils.clampNum(utils.toInt(o.minute, 0), 0, 59),
+      weather: o.weather || 'Céu limpo',
+      location: o.location || 'Estrada da Costa',
+      moonPhase: o.moonPhase || 'Crescente'
+    };
+  }
+
+  function createDefaultClock(overrides) {
+    var o = overrides || {};
+    var segs = utils.clampNum(utils.toInt(o.segments, 6), 2, 12);
+    return {
+      id: o.id || utils.uid('clk'),
+      title: o.title || 'Relógio de Tensão',
+      segments: segs,
+      filled: utils.clampNum(utils.toInt(o.filled, 0), 0, segs),
+      kind: o.kind === 'opportunity' ? 'opportunity' : 'threat',
+      visibleToPlayers: !o || o.visibleToPlayers !== false,
+      notes: o.notes || ''
+    };
+  }
+
   // Estado reativo principal
   var state = {
     characters: [],
@@ -488,12 +564,15 @@
       timers: []
     },
     diceLog: [],
+    chatLog: [],
     lootChests: [],
     shops: [],
     encounterPresets: [],
     homebrew: [],
     handouts: [],
     journal: [],
+    worldTime: createDefaultWorldTime(),
+    clocks: [],
     mapScenes: [],
     activeSceneId: '',
     map: createDefaultMap(),
@@ -691,6 +770,114 @@
     return Math.max(10, Math.floor(Math.abs(utils.toInt(damage, 0)) / 2));
   }
 
+  function getNextLevelXp(level) {
+    var lvl = utils.clampNum(utils.toInt(level, 1), 1, 20);
+    if (lvl >= 20) return XP_THRESHOLDS[20];
+    return XP_THRESHOLDS[lvl + 1] || XP_THRESHOLDS[20];
+  }
+
+  function crToXp(crVal) {
+    if (crVal === null || crVal === undefined || crVal === '') return 0;
+    var key = String(crVal).trim();
+    if (Object.prototype.hasOwnProperty.call(CR_TO_XP, key)) {
+      return CR_TO_XP[key];
+    }
+    var n = parseFloat(key.replace(',', '.'));
+    if (!isNaN(n) && n >= 0) {
+      var k = String(n);
+      if (Object.prototype.hasOwnProperty.call(CR_TO_XP, k)) {
+        return CR_TO_XP[k];
+      }
+    }
+    return 0;
+  }
+
+  function calculateEncounterDifficulty(combatEntries, characters) {
+    var entries = Array.isArray(combatEntries) ? combatEntries : (state.combat && state.combat.entries ? state.combat.entries : []);
+    var pcs = Array.isArray(characters) && characters.length > 0 ? characters : state.characters;
+    var pcCount = Math.max(1, pcs.length);
+
+    var lowBudget = 0;
+    var moderateBudget = 0;
+    var highBudget = 0;
+    for (var i = 0; i < pcs.length; i++) {
+      var lvl = utils.clampNum(utils.toInt(pcs[i] && pcs[i].level, 1), 1, 20);
+      var b = ENCOUNTER_BUDGETS_55E[lvl] || ENCOUNTER_BUDGETS_55E[1];
+      lowBudget += b.low;
+      moderateBudget += b.mod;
+      highBudget += b.high;
+    }
+    if (pcs.length === 0) {
+      lowBudget = ENCOUNTER_BUDGETS_55E[1].low;
+      moderateBudget = ENCOUNTER_BUDGETS_55E[1].mod;
+      highBudget = ENCOUNTER_BUDGETS_55E[1].high;
+    }
+
+    var totalXp = 0;
+    var npcCount = 0;
+    var unknownCrCount = 0;
+    for (var j = 0; j < entries.length; j++) {
+      var e = entries[j];
+      if (!e || e.type === 'pc') continue;
+      npcCount++;
+      var xp = crToXp(e.cr);
+      if (xp > 0 || String(e.cr || '').trim() === '0') {
+        totalXp += xp;
+      } else {
+        unknownCrCount++;
+      }
+    }
+
+    var difficulty = 'Trivial';
+    if (npcCount === 0 || totalXp === 0) {
+      difficulty = npcCount > 0 ? 'Sem ND' : 'Trivial';
+    } else if (totalXp <= lowBudget) {
+      difficulty = 'Baixo';
+    } else if (totalXp <= moderateBudget) {
+      difficulty = 'Moderado';
+    } else if (totalXp <= highBudget) {
+      difficulty = 'Alto';
+    } else {
+      difficulty = 'Mortal';
+    }
+
+    return {
+      totalXp: totalXp,
+      xpPerPc: pcCount > 0 ? Math.floor(totalXp / pcCount) : 0,
+      npcCount: npcCount,
+      unknownCrCount: unknownCrCount,
+      pcCount: pcCount,
+      lowBudget: lowBudget,
+      moderateBudget: moderateBudget,
+      highBudget: highBudget,
+      difficulty: difficulty
+    };
+  }
+
+  function detectDefaultSpellAbility(charObj) {
+    if (charObj && charObj.spellAbility) return charObj.spellAbility;
+    var cls = String(charObj && charObj.className ? charObj.className : '').toLowerCase();
+    if (cls.indexOf('bardo') !== -1 || cls.indexOf('feiticeir') !== -1 || cls.indexOf('brux') !== -1 || cls.indexOf('paladin') !== -1) {
+      return 'car';
+    }
+    if (cls.indexOf('clérig') !== -1 || cls.indexOf('clerig') !== -1 || cls.indexOf('druid') !== -1 || cls.indexOf('patrulh') !== -1 || cls.indexOf('guardi') !== -1 || cls.indexOf('monge') !== -1) {
+      return 'sab';
+    }
+    return 'int';
+  }
+
+  function getSpellSaveDc(charObj, abilityKey) {
+    var ab = abilityKey || detectDefaultSpellAbility(charObj);
+    var score = charObj && charObj.abilities && charObj.abilities[ab] !== undefined ? charObj.abilities[ab] : 10;
+    return 8 + getProfBonus(charObj) + utils.mod(score);
+  }
+
+  function getSpellAttackBonus(charObj, abilityKey) {
+    var ab = abilityKey || detectDefaultSpellAbility(charObj);
+    var score = charObj && charObj.abilities && charObj.abilities[ab] !== undefined ? charObj.abilities[ab] : 10;
+    return getProfBonus(charObj) + utils.mod(score);
+  }
+
   function deductCoinsFromCharacter(charObj, costPo, costPp) {
     if (!charObj) return false;
     var cur = charObj.currency || { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 };
@@ -792,12 +979,15 @@
       characters: state.characters,
       combat: state.combat,
       diceLog: state.diceLog.slice(0, 40),
+      chatLog: state.chatLog.slice(-80),
       lootChests: state.lootChests,
       shops: state.shops,
       encounterPresets: state.encounterPresets,
       homebrew: state.homebrew,
       handouts: state.handouts,
       journal: state.journal,
+      worldTime: state.worldTime,
+      clocks: state.clocks,
       mapScenes: state.mapScenes,
       activeSceneId: state.activeSceneId,
       map: getActiveScene(),
@@ -829,6 +1019,11 @@
         if (parsed && Array.isArray(parsed.diceLog)) {
           state.diceLog = parsed.diceLog.slice(0, 40);
         }
+        if (parsed && Array.isArray(parsed.chatLog)) {
+          state.chatLog = parsed.chatLog.slice(-80);
+        } else {
+          state.chatLog = [];
+        }
         if (parsed && Array.isArray(parsed.lootChests)) {
           state.lootChests = parsed.lootChests.map(normalizeChest);
         } else {
@@ -858,6 +1053,16 @@
           state.journal = parsed.journal.map(createDefaultJournalEntry);
         } else {
           state.journal = [];
+        }
+        if (parsed && parsed.worldTime) {
+          state.worldTime = createDefaultWorldTime(parsed.worldTime);
+        } else {
+          state.worldTime = createDefaultWorldTime();
+        }
+        if (parsed && Array.isArray(parsed.clocks)) {
+          state.clocks = parsed.clocks.map(createDefaultClock);
+        } else {
+          state.clocks = [];
         }
         if (parsed && Array.isArray(parsed.mapScenes) && parsed.mapScenes.length > 0) {
           state.mapScenes = parsed.mapScenes.map(normalizeMap);
@@ -953,9 +1158,63 @@
     return true;
   }
 
+  function addChatMessage(msgObj) {
+    if (!msgObj || !msgObj.id) return false;
+    for (var i = 0; i < state.chatLog.length; i++) {
+      if (state.chatLog[i].id === msgObj.id) {
+        return false;
+      }
+    }
+    state.chatLog.push({
+      id: msgObj.id,
+      ts: msgObj.ts || Date.now(),
+      senderId: msgObj.senderId || '',
+      senderName: msgObj.senderName || 'Jogador',
+      senderRole: msgObj.senderRole || 'player',
+      target: msgObj.target || 'all',
+      targetName: msgObj.targetName || '',
+      text: String(msgObj.text || '')
+    });
+    if (state.chatLog.length > 80) {
+      state.chatLog = state.chatLog.slice(state.chatLog.length - 80);
+    }
+    save();
+    emit('chat', msgObj);
+    return true;
+  }
+
+  function exportCharacterJson(charId) {
+    var ch = getCharacterById(charId);
+    if (!ch) return '';
+    return JSON.stringify({
+      kind: 'dnd55_character',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      character: ch
+    }, null, 2);
+  }
+
+  function importCharacterJson(jsonStr) {
+    var parsed = JSON.parse(jsonStr);
+    var rawChar = parsed && parsed.character ? parsed.character : (parsed && parsed.name && parsed.abilities ? parsed : null);
+    if (!rawChar) {
+      throw new Error('JSON de personagem inválido.');
+    }
+    var ch = normalizeCharacter(rawChar);
+    if (!ch.id || getCharacterById(ch.id)) {
+      ch.id = utils.uid('char');
+    }
+    ch.updatedAt = Date.now();
+    state.characters.push(ch);
+    state.settings.activeTab = ch.id;
+    save();
+    emit('change', { source: 'import_char', charId: ch.id });
+    return ch;
+  }
+
   function exportJson() {
     return JSON.stringify({
-      version: 3,
+      version: 4,
       exportedAt: new Date().toISOString(),
       characters: state.characters,
       combat: state.combat,
@@ -965,6 +1224,8 @@
       homebrew: state.homebrew,
       handouts: state.handouts,
       journal: state.journal,
+      worldTime: state.worldTime,
+      clocks: state.clocks,
       mapScenes: state.mapScenes,
       activeSceneId: state.activeSceneId,
       map: getActiveScene(),
@@ -1004,6 +1265,12 @@
     if (Array.isArray(parsed.journal)) {
       state.journal = parsed.journal.map(createDefaultJournalEntry);
     }
+    if (parsed.worldTime) {
+      state.worldTime = createDefaultWorldTime(parsed.worldTime);
+    }
+    if (Array.isArray(parsed.clocks)) {
+      state.clocks = parsed.clocks.map(createDefaultClock);
+    }
     if (Array.isArray(parsed.mapScenes) && parsed.mapScenes.length > 0) {
       state.mapScenes = parsed.mapScenes.map(normalizeMap);
       state.activeSceneId = parsed.activeSceneId || state.mapScenes[0].id;
@@ -1029,12 +1296,15 @@
     state.characters = createSeedCharacters();
     state.combat = { round: 1, activeIndex: 0, entries: [], timers: [] };
     state.diceLog = [];
+    state.chatLog = [];
     state.lootChests = createSeedChests();
     state.shops = [];
     state.encounterPresets = createSeedPresets();
     state.homebrew = createSeedHomebrew();
     state.handouts = [];
     state.journal = [];
+    state.worldTime = createDefaultWorldTime();
+    state.clocks = [];
     var rstM = createDefaultMap();
     state.mapScenes = [rstM];
     state.activeSceneId = rstM.id;
@@ -1050,6 +1320,8 @@
     ABILITIES: ABILITIES,
     SKILLS: SKILLS,
     CONDITIONS_55E: CONDITIONS_55E,
+    XP_THRESHOLDS: XP_THRESHOLDS,
+    CR_TO_XP: CR_TO_XP,
     data: state,
     createDefaultCharacter: createDefaultCharacter,
     normalizeCharacter: normalizeCharacter,
@@ -1061,6 +1333,8 @@
     createDefaultHomebrew: createDefaultHomebrew,
     createDefaultHandout: createDefaultHandout,
     createDefaultJournalEntry: createDefaultJournalEntry,
+    createDefaultWorldTime: createDefaultWorldTime,
+    createDefaultClock: createDefaultClock,
     createDefaultMap: createDefaultMap,
     normalizeMap: normalizeMap,
     canControlToken: canControlToken,
@@ -1076,6 +1350,12 @@
     getSkillTotal: getSkillTotal,
     getInitiativeTotal: getInitiativeTotal,
     getPassivePerception: getPassivePerception,
+    getNextLevelXp: getNextLevelXp,
+    crToXp: crToXp,
+    calculateEncounterDifficulty: calculateEncounterDifficulty,
+    detectDefaultSpellAbility: detectDefaultSpellAbility,
+    getSpellSaveDc: getSpellSaveDc,
+    getSpellAttackBonus: getSpellAttackBonus,
     getCharacterById: getCharacterById,
     getChestById: getChestById,
     getShopById: getShopById,
@@ -1087,6 +1367,9 @@
     save: save,
     saveDmNotes: saveDmNotes,
     addDiceRoll: addDiceRoll,
+    addChatMessage: addChatMessage,
+    exportCharacterJson: exportCharacterJson,
+    importCharacterJson: importCharacterJson,
     exportJson: exportJson,
     importJson: importJson,
     resetToExamples: resetToExamples,

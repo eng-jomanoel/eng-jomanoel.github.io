@@ -827,3 +827,175 @@ body.is-tv-mode .app-main {
   max-width: 100%;
   padding: 8px;
 }
+
+/* Chat da Mesa & Sussurros */
+.chat-feed {
+  max-height: 46vh;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+.chat-msg {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+}
+
+.chat-msg.is-dm-msg {
+  border-left: 3px solid var(--accent-primary);
+}
+
+.chat-msg.is-whisper {
+  background-color: rgba(139, 92, 246, 0.12);
+  border-color: var(--accent-arcane);
+}
+
+.chat-whisper-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-arcane);
+  margin: 2px 0;
+}
+
+.chat-msg-body {
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-top: 2px;
+}
+
+/* Assistente de Criação de Personagem 5.5e */
+.wizard-ab-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-gap: 8px;
+}
+
+@media (max-width: 680px) {
+  .wizard-ab-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.wizard-ab-cell {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 6px;
+  text-align: center;
+}
+
+.wizard-ab-cell label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.wizard-ab-cell input {
+  text-align: center;
+  font-weight: 700;
+  padding: 4px;
+  margin-bottom: 3px;
+}
+
+/* Calculadora XP / Dificuldade de Encontro */
+.encounter-xp-strip {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+/* Tempo do Mundo & Relógios de Progresso */
+.world-player-bar {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent-gold, #C89B3C);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.world-clock-chip {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12px;
+  margin-right: 6px;
+  margin-bottom: 4px;
+}
+
+.clock-mini-track {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 6px;
+}
+
+.clock-mini-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  border: 1px solid var(--border-strong);
+  margin-right: 2px;
+  background-color: transparent;
+}
+
+.clock-mini-pip.is-filled.is-threat {
+  background-color: #E05246;
+  border-color: #E05246;
+}
+
+.clock-mini-pip.is-filled.is-opp {
+  background-color: #3E8E63;
+  border-color: #3E8E63;
+}
+
+.clock-bar-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.clock-seg-btn {
+  width: 22px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-card);
+  cursor: pointer;
+  margin-right: 4px;
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.clock-seg-btn.is-filled.is-threat {
+  background-color: #E05246;
+  border-color: #E05246;
+}
+
+.clock-seg-btn.is-filled.is-opp {
+  background-color: #3E8E63;
+  border-color: #3E8E63;
+}
+
+/* Magia CD / Ataque Mágico e Level Ready */
+.spell-stats-strip {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+}
+
+.btn-level-ready {
+  box-shadow: 0 0 0 2px #FFD166;
+}

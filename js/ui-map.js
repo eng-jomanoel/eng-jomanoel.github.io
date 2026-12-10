@@ -22,6 +22,7 @@
     propKind: 'door_closed',
     propEraseMode: false,
     tvMode: false,
+    zoomScale: 1,
     selectedTokenId: '',
     dragToken: null,
     dragOffset: { dx: 0, dy: 0 },
@@ -80,6 +81,59 @@
     return document.getElementById('battle-map-canvas');
   }
 
+  function findTokenCombatEntry(tok) {
+    if (!tok || !stateMod.data.combat || !Array.isArray(stateMod.data.combat.entries)) return null;
+    var entries = stateMod.data.combat.entries;
+    var i;
+    if (tok.charId) {
+      for (i = 0; i < entries.length; i++) {
+        if (entries[i].charId === tok.charId) return entries[i];
+      }
+    }
+    var tName = String(tok.name || '').trim().toLowerCase();
+    if (tName) {
+      for (i = 0; i < entries.length; i++) {
+        if (String(entries[i].name || '').trim().toLowerCase() === tName) return entries[i];
+      }
+    }
+    return null;
+  }
+
+  function buildTokenStatsMap(map) {
+    var out = {};
+    var toks = map && Array.isArray(map.tokens) ? map.tokens : [];
+    for (var i = 0; i < toks.length; i++) {
+      var tok = toks[i];
+      if (!tok) continue;
+      var ch = tok.charId ? stateMod.getCharacterById(tok.charId) : null;
+      var cmb = findTokenCombatEntry(tok);
+      if (ch) {
+        var chConds = Array.isArray(ch.conditions) ? ch.conditions.length : 0;
+        var cmbConds = cmb && Array.isArray(cmb.conditions) ? cmb.conditions.length : 0;
+        out[tok.id] = {
+          hp: utils.toInt(ch.hp, 0),
+          hpMax: Math.max(1, utils.toInt(ch.hpMax, 1)),
+          showHp: true,
+          concentrating: Boolean(ch.concentration && ch.concentration.active),
+          conditionsCount: Math.max(chConds, cmbConds)
+        };
+      } else if (cmb) {
+        out[tok.id] = {
+          hp: utils.toInt(cmb.hp, 0),
+          hpMax: Math.max(1, utils.toInt(cmb.hpMax, 1)),
+          showHp: Boolean(cmb.showHpToPlayers || cmb.type === 'pc'),
+          concentrating: false,
+          conditionsCount: Array.isArray(cmb.conditions) ? cmb.conditions.length : 0
+        };
+      }
+    }
+    return out;
+  }
+
+  var debouncedMapSync = utils.debounce(function () {
+    if (DND.sync) DND.sync.publishMapFull();
+  }, 380);
+
   function redraw() {
     var canvas = getCanvas();
     if (!canvas) return;
@@ -91,6 +145,8 @@
       selectedTokenId: uiState.selectedTokenId,
       activeCombatCharId: actTurn.charId,
       activeCombatName: actTurn.name,
+      zoomScale: uiState.zoomScale,
+      tokenStatsMap: buildTokenStatsMap(map),
       dragToken: uiState.dragToken,
       draftStroke: uiState.draftStroke,
       draftAoe: uiState.draftAoe,
@@ -519,6 +575,21 @@
       charOpts += '<option value="' + utils.escapeHtml(chars[i].id) + '"' + (chars[i].id === tok.charId ? ' selected' : '') + '>' + utils.escapeHtml(chars[i].name) + '</option>';
     }
     var dAura = utils.toInt(tok.auraMeters, 0);
+    var liveHpHtml = '';
+    var linkedChar = tok.charId ? stateMod.getCharacterById(tok.charId) : null;
+    var linkedCmb = findTokenCombatEntry(tok);
+    var curHpVal = linkedChar ? linkedChar.hp : (linkedCmb ? linkedCmb.hp : null);
+    var curHpMaxVal = linkedChar ? linkedChar.hpMax : (linkedCmb ? linkedCmb.hpMax : null);
+    if (curHpVal !== null && curHpMaxVal !== null) {
+      liveHpHtml = '' +
+        '<div class="row-wrap" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color);">' +
+          '<span class="badge badge-gold">PV: ' + curHpVal + ' / ' + curHpMaxVal + '</span>' +
+          '<button type="button" class="btn btn-xs btn-danger" data-map-tok-hp="-5">-5</button>' +
+          '<button type="button" class="btn btn-xs btn-danger" data-map-tok-hp="-1">-1</button>' +
+          '<button type="button" class="btn btn-xs btn-heal" data-map-tok-hp="1">+1</button>' +
+          '<button type="button" class="btn btn-xs btn-heal" data-map-tok-hp="5">+5</button>' +
+        '</div>';
+    }
 
     return '' +
       '<div class="row-between" style="flex-wrap:wrap;">' +
@@ -543,7 +614,8 @@
           '</button>' +
         '</div>' +
         '<button type="button" class="btn btn-xs btn-danger" data-map-action="del-tok">Remover Token</button>' +
-      '</div>';
+      '</div>' +
+      liveHpHtml;
   }
 
   function renderInspectorOnly() {
@@ -719,7 +791,15 @@
         sceneBarHtml +
         '<div class="row-between" style="flex-wrap:wrap;">' +
           '<div class="row-wrap">' + toolBtns + '</div>' +
-          '<span class="muted">1 quadrado = 1,5 m (5 pés)</span>' +
+          '<div class="row-wrap">' +
+            '<select id="map-zoom-select" aria-label="Zoom do mapa" style="width:94px;">' +
+              '<option value="0.75"' + (uiState.zoomScale === 0.75 ? ' selected' : '') + '>Zoom 75%</option>' +
+              '<option value="1"' + (uiState.zoomScale === 1 ? ' selected' : '') + '>Zoom 100%</option>' +
+              '<option value="1.25"' + (uiState.zoomScale === 1.25 ? ' selected' : '') + '>Zoom 125%</option>' +
+              '<option value="1.5"' + (uiState.zoomScale === 1.5 ? ' selected' : '') + '>Zoom 150%</option>' +
+            '</select>' +
+            '<span class="muted">1 quad = 1,5 m</span>' +
+          '</div>' +
         '</div>' +
         subToolHtml +
         roleBarHtml +
@@ -1050,6 +1130,38 @@
         if (DND.sync) DND.sync.publishMapFull();
         render();
       }
+      return;
+    }
+
+    var tokHpDelta = target.getAttribute('data-map-tok-hp');
+    if (tokHpDelta !== null && isDm()) {
+      var hpTok = getSelectedToken();
+      if (!hpTok) return;
+      var delta = utils.toInt(tokHpDelta, 0);
+      var lChar = hpTok.charId ? stateMod.getCharacterById(hpTok.charId) : null;
+      var lCmb = findTokenCombatEntry(hpTok);
+      if (lChar) {
+        lChar.hp = utils.clampNum(utils.toInt(lChar.hp, 0) + delta, 0, Math.max(1, utils.toInt(lChar.hpMax, 1)));
+        lChar.updatedAt = Date.now();
+        stateMod.syncCharacterHpWithCombat(lChar.id, lChar.hp, lChar.hpMax);
+        if (delta < 0 && lChar.concentration && lChar.concentration.active) {
+          utils.showToast('Concentração (' + lChar.name + '): CD ' + stateMod.getConcentrationDc(-delta) + '!');
+        }
+        stateMod.save();
+        var tabMini = document.getElementById('tab-hp-' + lChar.id);
+        if (tabMini) tabMini.textContent = lChar.hp + '/' + lChar.hpMax;
+        if (DND.sync) {
+          DND.sync.publishCharacterUpdate(lChar.id, true);
+          if (lCmb) DND.sync.publishCombatUpdate();
+        }
+      } else if (lCmb) {
+        lCmb.hp = utils.clampNum(utils.toInt(lCmb.hp, 0) + delta, 0, Math.max(1, utils.toInt(lCmb.hpMax, 1)));
+        stateMod.save();
+        if (DND.sync) DND.sync.publishCombatUpdate();
+      }
+      if (DND.sound) DND.sound.playAuto(delta > 0 ? 'heal' : 'damage');
+      renderInspectorOnly();
+      redraw();
     }
   }
 
@@ -1068,6 +1180,12 @@
 
     if (el.id === 'map-aoe-meters') {
       uiState.aoeMeters = parseFloat(el.value) || 6;
+      return;
+    }
+
+    if (el.id === 'map-zoom-select') {
+      uiState.zoomScale = parseFloat(el.value) || 1;
+      redraw();
       return;
     }
 
@@ -1179,6 +1297,7 @@
         tok.name = el.value;
         stateMod.save();
         redraw();
+        debouncedMapSync();
       }
       return;
     }
@@ -1188,7 +1307,44 @@
       var opt = document.querySelector('#map-scene-select option[value="' + map.id + '"]');
       if (opt) opt.textContent = el.value || 'Cena';
       stateMod.save();
+      debouncedMapSync();
     }
+  }
+
+  function handleMapKeyDown(ev) {
+    if (stateMod.data.settings.activeTab !== 'map') return;
+    if (!ev || (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown' && ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
+    var active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) {
+      return;
+    }
+
+    var map = getMap();
+    var tok = getSelectedToken();
+    if (!tok && !isDm() && stateMod.data.settings.myCharId) {
+      for (var i = 0; i < map.tokens.length; i++) {
+        if (map.tokens[i].charId === stateMod.data.settings.myCharId) {
+          tok = map.tokens[i];
+          uiState.selectedTokenId = tok.id;
+          break;
+        }
+      }
+    }
+    if (!tok || !stateMod.canControlToken(tok)) return;
+
+    var dx = ev.key === 'ArrowRight' ? 1 : (ev.key === 'ArrowLeft' ? -1 : 0);
+    var dy = ev.key === 'ArrowDown' ? 1 : (ev.key === 'ArrowUp' ? -1 : 0);
+    var sz = utils.clampNum(utils.toInt(tok.size, 1), 1, 3);
+    var nx = utils.clampNum(utils.toInt(tok.x, 0) + dx, 0, Math.max(0, map.cols - sz));
+    var ny = utils.clampNum(utils.toInt(tok.y, 0) + dy, 0, Math.max(0, map.rows - sz));
+    if (nx === tok.x && ny === tok.y) return;
+
+    ev.preventDefault();
+    tok.x = nx;
+    tok.y = ny;
+    stateMod.save();
+    if (DND.sync) DND.sync.publishMapTokenMove(tok.id, nx, ny);
+    redraw();
   }
 
   function bindEvents() {
@@ -1230,6 +1386,10 @@
         }
       }
     });
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('keydown', handleMapKeyDown);
+    }
   }
 
   DND.uiMap = {

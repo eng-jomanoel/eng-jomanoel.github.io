@@ -452,13 +452,15 @@
     var dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
     var targetW = Math.round(logicalW * dpr);
     var targetH = Math.round(logicalH * dpr);
+    var zoomScale = opts.zoomScale ? utils.clampNum(parseFloat(opts.zoomScale) || 1, 0.5, 2) : 1;
+    var cssMaxW = Math.round(logicalW * zoomScale);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
-      canvas.style.width = '100%';
-      canvas.style.maxWidth = logicalW + 'px';
       canvas.style.height = 'auto';
     }
+    canvas.style.width = zoomScale > 1 ? cssMaxW + 'px' : '100%';
+    canvas.style.maxWidth = cssMaxW + 'px';
 
     var ctx = canvas.getContext('2d');
     ctx.save();
@@ -625,6 +627,41 @@
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
+
+      // Mini barra de PV e marcadores de condição / concentração
+      var stat = opts.tokenStatsMap && opts.tokenStatsMap[tok.id] ? opts.tokenStatsMap[tok.id] : null;
+      if (stat && stat.hpMax > 0 && (isDm || stat.showHp)) {
+        var barW = Math.max(22, Math.round(radius * 1.9));
+        var barH = 5;
+        var barX = cx - barW * 0.5;
+        var barY = cy - radius - 8;
+        if (barY < 2) barY = 2;
+        var pct = utils.clampNum(stat.hp / Math.max(1, stat.hpMax), 0, 1);
+        ctx.fillStyle = 'rgba(10, 10, 14, 0.88)';
+        ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
+        ctx.fillStyle = pct > 0.5 ? '#4ADE80' : (pct > 0.25 ? '#F59E0B' : '#EF4444');
+        if (pct > 0) {
+          ctx.fillRect(barX, barY, Math.max(2, Math.round(barW * pct)), barH);
+        }
+      }
+      if (stat && stat.concentrating) {
+        ctx.fillStyle = '#A855F7';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx + radius * 0.72, cy - radius * 0.72, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (stat && stat.conditionsCount > 0) {
+        ctx.fillStyle = '#F97316';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx - radius * 0.72, cy - radius * 0.72, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
 
       // Nome do token
       var label = String(tok.name || '').slice(0, 14);

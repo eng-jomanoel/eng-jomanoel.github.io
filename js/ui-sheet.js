@@ -43,6 +43,18 @@
     if (passEl) {
       passEl.textContent = String(stateMod.getPassivePerception(ch));
     }
+    var lvlBtn = document.getElementById('sheet-levelup-btn');
+    if (lvlBtn) {
+      var nextXp = stateMod.getNextLevelXp(ch.level);
+      var ready = ch.level < 20 && Math.max(0, utils.toInt(ch.xp, 0)) >= nextXp;
+      if (ready) {
+        lvlBtn.classList.add('btn-level-ready');
+        lvlBtn.innerHTML = '&#11014; Subir Nível!';
+      } else {
+        lvlBtn.classList.remove('btn-level-ready');
+        lvlBtn.innerHTML = '&#11014; Subir Nível';
+      }
+    }
 
     for (var i = 0; i < stateMod.ABILITIES.length; i++) {
       var ab = stateMod.ABILITIES[i];
@@ -124,15 +136,25 @@
 
   function renderHeaderCard(ch) {
     var prof = stateMod.getProfBonus(ch);
+    var curXp = Math.max(0, utils.toInt(ch.xp, 0));
+    var nextXp = stateMod.getNextLevelXp(ch.level);
+    var canLevelUp = ch.level < 20 && curXp >= nextXp;
     var avHtml = ch.avatar
       ? '<img class="char-avatar-img" src="' + utils.escapeHtml(ch.avatar) + '" alt="Avatar">'
       : '<span class="char-avatar-placeholder">&#129497;</span>';
     return '' +
       '<div class="card">' +
-        '<div class="row-wrap" style="margin-bottom:8px;">' +
-          avHtml +
-          '<button type="button" class="btn btn-xs" data-sheet-action="upload-avatar">&#128247; Foto do Token</button>' +
-          '<input id="sheet-avatar-file" type="file" accept="image/*" class="hidden">' +
+        '<div class="row-between" style="flex-wrap:wrap; margin-bottom:8px;">' +
+          '<div class="row-wrap">' +
+            avHtml +
+            '<button type="button" class="btn btn-xs" data-sheet-action="upload-avatar">&#128247; Foto do Token</button>' +
+            '<input id="sheet-avatar-file" type="file" accept="image/*" class="hidden">' +
+          '</div>' +
+          '<div class="row-wrap">' +
+            '<button type="button" class="btn btn-xs btn-ghost" data-sheet-action="export-char">&#128229; Exportar Ficha</button>' +
+            '<button type="button" class="btn btn-xs btn-ghost" data-sheet-action="trigger-import-char">&#128228; Importar Ficha</button>' +
+            '<input id="sheet-import-char-file" type="file" accept=".json,application/json" class="hidden">' +
+          '</div>' +
         '</div>' +
         '<div class="grid-3">' +
           '<div class="field-group">' +
@@ -155,13 +177,16 @@
           '<div class="row-wrap">' +
             '<span class="badge">Nível <input type="number" min="1" max="30" data-char-int="level" value="' + ch.level + '" style="width:54px; display:inline-block; padding:2px 6px; margin-left:4px;"></span>' +
             '<span class="badge badge-gold">Prof: <strong id="sheet-prof-val">' + utils.formatMod(prof) + '</strong></span>' +
+            '<span class="badge">XP <input type="number" min="0" data-char-int="xp" value="' + curXp + '" style="width:74px; display:inline-block; padding:2px 6px; margin-left:4px;"> / ' + (ch.level >= 20 ? 'MAX' : nextXp) + '</span>' +
             '<span class="badge">Jogador: <input type="text" data-char-field="playerName" value="' + utils.escapeHtml(ch.playerName) + '" placeholder="Nome" style="width:110px; display:inline-block; padding:2px 6px; margin-left:4px;"></span>' +
             '<button type="button" class="btn btn-sm btn-ghost ' + (ch.heroicInspiration ? 'is-active' : '') + '" data-sheet-action="toggle-inspiration">' +
               (ch.heroicInspiration ? '&#11088; Inspiração Heroica' : '&#9734; Inspiração') +
             '</button>' +
           '</div>' +
           '<div class="row-wrap">' +
-            '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="level-up">&#11014; Subir Nível</button>' +
+            '<button type="button" id="sheet-levelup-btn" class="btn btn-sm btn-primary' + (canLevelUp ? ' btn-level-ready' : '') + '" data-sheet-action="level-up">' +
+              (canLevelUp ? '&#11014; Subir Nível!' : '&#11014; Subir Nível') +
+            '</button>' +
             '<button type="button" class="btn btn-sm btn-heal" data-sheet-action="short-rest">Descanso Curto</button>' +
             '<button type="button" class="btn btn-sm btn-arcane" data-sheet-action="long-rest">Descanso Longo</button>' +
             '<button type="button" class="btn btn-sm btn-danger" data-sheet-action="delete-char" title="Excluir personagem">Excluir</button>' +
@@ -458,6 +483,15 @@
       }
     }
 
+    var spAb = stateMod.detectDefaultSpellAbility(ch);
+    var spDc = stateMod.getSpellSaveDc(ch, spAb);
+    var spAtk = stateMod.getSpellAttackBonus(ch, spAb);
+    var spAbOpts = '';
+    for (var sa = 0; sa < stateMod.ABILITIES.length; sa++) {
+      var abItem = stateMod.ABILITIES[sa];
+      spAbOpts += '<option value="' + abItem.key + '"' + (spAb === abItem.key ? ' selected' : '') + '>' + abItem.label + '</option>';
+    }
+
     return '' +
       '<div class="card">' +
         '<div class="card-header">' +
@@ -469,6 +503,14 @@
       '<div class="grid-2">' +
         '<div class="card">' +
           '<div class="card-header"><h3 class="card-title">Espaços de Magia</h3><span class="muted">Toque nos quadrados para gastar</span></div>' +
+          '<div class="spell-stats-strip row-between" style="flex-wrap:wrap;">' +
+            '<div class="row-wrap">' +
+              '<span class="muted">Atributo:</span>' +
+              '<select data-spell-ability="1" style="width:78px; padding:3px 6px; min-height:30px;">' + spAbOpts + '</select>' +
+              '<span class="badge badge-gold">CD Magia: <strong>' + spDc + '</strong></span>' +
+            '</div>' +
+            '<button type="button" class="btn btn-xs btn-arcane" data-sheet-action="roll-spell-atk">&#127922; Ataque Mágico: ' + utils.formatMod(spAtk) + '</button>' +
+          '</div>' +
           slotsHtml +
         '</div>' +
         '<div class="card">' +
@@ -538,7 +580,18 @@
         '</div>' +
         '<div class="card">' +
           '<div class="card-header"><h3 class="card-title">Anotações do Personagem</h3><span class="muted">Salvo automaticamente</span></div>' +
-          '<textarea data-char-field="notes" placeholder="História, aliados, pistas da sessão, poderes especiais..." style="min-height:240px;">' + utils.escapeHtml(ch.notes) + '</textarea>' +
+          '<textarea data-char-field="notes" placeholder="História, aliados, pistas da sessão, poderes especiais..." style="min-height:180px;">' + utils.escapeHtml(ch.notes) + '</textarea>' +
+          '<div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-color);">' +
+            '<h4 style="font-size:14px; margin-bottom:6px;">Proficiências &amp; Idiomas</h4>' +
+            '<div class="field-group">' +
+              '<label class="field-label">Idiomas</label>' +
+              '<input type="text" data-char-field="languages" value="' + utils.escapeHtml(ch.languages || '') + '" placeholder="Ex: Comum, Élfico, Anão">' +
+            '</div>' +
+            '<div class="field-group" style="margin-bottom:0;">' +
+              '<label class="field-label">Armaduras, Armas &amp; Ferramentas</label>' +
+              '<textarea data-char-field="proficiencies" placeholder="Armaduras leves, escudos, ferramentas de ladrão..." style="min-height:74px;">' + utils.escapeHtml(ch.proficiencies || '') + '</textarea>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</div>';
   }
@@ -553,6 +606,7 @@
     }
 
     var html = '' +
+      (DND.uiDmTools && DND.uiDmTools.renderPlayerWorldAndClocksBar ? DND.uiDmTools.renderPlayerWorldAndClocksBar() : '') +
       renderCombatBanner() +
       (DND.uiDmTools ? DND.uiDmTools.renderPlayerHandoutChips() : '') +
       (DND.uiLoot ? DND.uiLoot.renderPlayerLootBanner(ch) : '') +
@@ -925,6 +979,26 @@
       }
     } else if (action === 'level-up') {
       if (DND.uiLevelUp) DND.uiLevelUp.openLevelUp(ch.id);
+    } else if (action === 'roll-spell-atk') {
+      var atkB = stateMod.getSpellAttackBonus(ch);
+      DND.uiDice.quickRoll('1d20' + (atkB === 0 ? '' : (atkB > 0 ? '+' + atkB : String(atkB))), 'Ataque Mágico', ch.name);
+    } else if (action === 'export-char') {
+      var charJson = stateMod.exportCharacterJson(ch.id);
+      if (!charJson) return;
+      var cBlob = new Blob([charJson], { type: 'application/json' });
+      var cUrl = URL.createObjectURL(cBlob);
+      var cLink = document.createElement('a');
+      cLink.href = cUrl;
+      var slug = String(ch.name || 'ficha').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      cLink.download = 'ficha-' + (slug || 'personagem') + '.json';
+      document.body.appendChild(cLink);
+      cLink.click();
+      document.body.removeChild(cLink);
+      setTimeout(function () { URL.revokeObjectURL(cUrl); }, 1000);
+      utils.showToast('Ficha exportada: ' + ch.name);
+    } else if (action === 'trigger-import-char') {
+      var impFileInp = document.getElementById('sheet-import-char-file');
+      if (impFileInp) impFileInp.click();
     } else if (action === 'toggle-feat-mode') {
       featCardMode = !featCardMode;
       render();
@@ -1123,10 +1197,36 @@
     main.addEventListener('change', function (ev) {
       var tab = stateMod.data.settings.activeTab;
       if (tab === 'dm' || tab === 'map') return;
-      if (ev.target && ev.target.id === 'sheet-avatar-file' && ev.target.files && ev.target.files[0]) {
+      var el = ev.target;
+      if (!el) return;
+      if (el.getAttribute && el.getAttribute('data-spell-ability')) {
+        var chSp = getActiveCharacter();
+        if (chSp) {
+          chSp.spellAbility = el.value;
+          touchChar(chSp, true);
+          render();
+        }
+        return;
+      }
+      if (el.id === 'sheet-import-char-file' && el.files && el.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function (loadEv) {
+          try {
+            var impChar = stateMod.importCharacterJson(loadEv.target.result);
+            if (DND.sync && impChar) DND.sync.publishCharacterAdd(impChar);
+            utils.showToast('Ficha importada: ' + (impChar ? impChar.name : 'Personagem') + '!');
+          } catch (err) {
+            utils.showToast('Erro ao importar ficha: ' + err.message);
+          }
+        };
+        reader.readAsText(el.files[0]);
+        el.value = '';
+        return;
+      }
+      if (el.id === 'sheet-avatar-file' && el.files && el.files[0]) {
         var ch = getActiveCharacter();
-        var file = ev.target.files[0];
-        ev.target.value = '';
+        var file = el.files[0];
+        el.value = '';
         if (ch && DND.mapEngine && DND.uiMap) {
           DND.mapEngine.compressImageFile(file, 96, 0.72, true).then(function (dataUrl) {
             DND.uiMap.applyAvatarToCharacterAndTokens(ch.id, '', dataUrl);

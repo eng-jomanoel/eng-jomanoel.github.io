@@ -11,11 +11,25 @@
 
   var uiState = {
     isOpen: false,
+    subTab: 'dice', // 'dice' | 'chat'
+    unreadChat: 0,
     modValue: 0,
     mode: 'normal', // 'normal' | 'adv' | 'dis'
     secret: false,
-    customFormula: '1d20'
+    customFormula: '1d20',
+    chatTarget: 'all',
+    chatDraft: ''
   };
+
+  function updateToggleBtnBadge() {
+    var btn = document.getElementById('btn-dice-toggle');
+    if (!btn) return;
+    if (uiState.unreadChat > 0 && (!uiState.isOpen || uiState.subTab !== 'chat')) {
+      btn.innerHTML = '&#127922; Dados &amp; Chat <span class="badge badge-danger">' + uiState.unreadChat + '</span>';
+    } else {
+      btn.innerHTML = '&#127922; Dados';
+    }
+  }
 
   function toggleDrawer(forceOpen) {
     uiState.isOpen = forceOpen !== undefined ? Boolean(forceOpen) : !uiState.isOpen;
@@ -36,8 +50,12 @@
       }
     }
     if (uiState.isOpen) {
+      if (uiState.subTab === 'chat') {
+        uiState.unreadChat = 0;
+      }
       render();
     }
+    updateToggleBtnBadge();
   }
 
   function executeRoll(formula, label, rollerName, overrideMode) {
@@ -86,18 +104,135 @@
     return parts.join(' ');
   }
 
+  function resolveTargetLabel(targetKey) {
+    if (!targetKey || targetKey === 'all') return 'Todos';
+    if (targetKey === 'dm') return 'Mestre';
+    var ch = stateMod.getCharacterById(targetKey);
+    return ch ? ch.name : 'Jogador';
+  }
+
+  function renderChatTabHtml(isDm) {
+    var chars = stateMod.data.characters || [];
+    var log = stateMod.data.chatLog || [];
+
+    var html = '<div class="row-between" style="margin-bottom:6px;">' +
+      '<span class="muted">Chat da Mesa &amp; Sussurros</span>' +
+      '<button type="button" class="btn btn-xs btn-ghost" data-dice-action="clear-chat">Limpar</button>' +
+    '</div>';
+
+    html += '<div id="chat-feed" class="dice-feed chat-feed">';
+    if (log.length === 0) {
+      html += '<p class="muted" style="text-align:center; padding:18px 0;">Nenhuma mensagem ainda. Use o chat público ou envie um &#128274; sussurro privado.</p>';
+    } else {
+      for (var i = 0; i < log.length; i++) {
+        var m = log[i];
+        var isWhisper = m.target && m.target !== 'all';
+        var tgtLabel = m.targetName || resolveTargetLabel(m.target);
+        html += '' +
+          '<div class="chat-msg' + (isWhisper ? ' is-whisper' : '') + (m.senderRole === 'dm' ? ' is-dm-msg' : '') + '">' +
+            '<div class="row-between">' +
+              '<strong>' + utils.escapeHtml(m.senderName || 'Mesa') + (m.senderRole === 'dm' ? ' <span class="badge badge-gold">DM</span>' : '') + '</strong>' +
+              '<span class="roll-meta">' + utils.escapeHtml(utils.formatTime(m.ts)) + '</span>' +
+            '</div>' +
+            (isWhisper ? '<div class="chat-whisper-tag">&#128274; Sussurro para ' + utils.escapeHtml(tgtLabel) + '</div>' : '') +
+            '<div class="chat-msg-body">' + utils.escapeHtml(m.text) + '</div>' +
+          '</div>';
+      }
+    }
+    html += '</div>';
+
+    html += '<form id="chat-send-form" class="chat-form">' +
+      '<select id="chat-target-select" style="width:100%; margin-bottom:6px;">' +
+        '<option value="all"' + (uiState.chatTarget === 'all' ? ' selected' : '') + '>&#128172; Todos na mesa (Público)</option>';
+    if (!isDm) {
+      html += '<option value="dm"' + (uiState.chatTarget === 'dm' ? ' selected' : '') + '>&#128274; Sussurro para o Mestre (DM)</option>';
+    }
+    for (var c = 0; c < chars.length; c++) {
+      var ch = chars[c];
+      html += '<option value="' + utils.escapeHtml(ch.id) + '"' + (uiState.chatTarget === ch.id ? ' selected' : '') + '>&#128274; Sussurro: ' + utils.escapeHtml(ch.name) + '</option>';
+    }
+    html += '</select>' +
+      '<div class="row-wrap">' +
+        '<input id="chat-message-input" type="text" value="' + utils.escapeHtml(uiState.chatDraft) + '" placeholder="Mensagem ou sussurro..." style="flex:1 1 150px; min-width:120px;">' +
+        '<button type="submit" class="btn btn-sm btn-primary">Enviar</button>' +
+      '</div>' +
+    '</form>';
+    return html;
+  }
+
   function render() {
     var drawer = document.getElementById('dice-drawer');
     if (!drawer) return;
 
     var isDm = stateMod.data.settings.role === 'dm';
     var modLabel = utils.formatMod(uiState.modValue);
+    var unreadBadge = uiState.unreadChat > 0 && uiState.subTab !== 'chat'
+      ? ' <span class="badge badge-danger">' + uiState.unreadChat + '</span>'
+      : '';
 
     var html = '' +
       '<div class="card-header">' +
-        '<h3 class="card-title">&#127922; Dados</h3>' +
+        '<div class="row-wrap">' +
+          '<button type="button" class="btn btn-xs ' + (uiState.subTab === 'dice' ? 'btn-primary' : 'btn-ghost') + '" data-dice-subtab="dice">&#127922; Dados</button>' +
+          '<button type="button" class="btn btn-xs ' + (uiState.subTab === 'chat' ? 'btn-primary' : 'btn-ghost') + '" data-dice-subtab="chat">&#128172; Chat' + unreadBadge + '</button>' +
+        '</div>' +
         '<button type="button" class="btn btn-xs btn-ghost" data-dice-action="close">Fechar</button>' +
-      '</div>' +
+      '</div>';
+
+    if (uiState.subTab === 'chat') {
+      html += renderChatTabHtml(isDm);
+      drawer.innerHTML = html;
+
+      var feed = document.getElementById('chat-feed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+
+      var targetSel = document.getElementById('chat-target-select');
+      if (targetSel) {
+        targetSel.addEventListener('change', function () {
+          uiState.chatTarget = targetSel.value || 'all';
+        });
+      }
+      var chatInput = document.getElementById('chat-message-input');
+      if (chatInput) {
+        chatInput.addEventListener('input', function () {
+          uiState.chatDraft = chatInput.value;
+        });
+      }
+      var chatForm = document.getElementById('chat-send-form');
+      if (chatForm) {
+        chatForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var inp = document.getElementById('chat-message-input');
+          var sel = document.getElementById('chat-target-select');
+          var txt = inp ? String(inp.value || '').trim() : '';
+          if (!txt) return;
+          var target = sel ? sel.value : (uiState.chatTarget || 'all');
+          uiState.chatTarget = target;
+          var senderName = stateMod.data.settings.displayName || (isDm ? 'Mestre' : 'Jogador');
+          var chatObj = {
+            id: utils.uid('chat'),
+            ts: Date.now(),
+            senderId: '',
+            senderName: senderName,
+            senderRole: stateMod.data.settings.role,
+            target: target,
+            targetName: resolveTargetLabel(target),
+            text: txt
+          };
+          uiState.chatDraft = '';
+          stateMod.addChatMessage(chatObj);
+          if (DND.sync && DND.sync.publishChatMessage) {
+            DND.sync.publishChatMessage(chatObj);
+          }
+          render();
+          var nextInp = document.getElementById('chat-message-input');
+          if (nextInp) nextInp.focus();
+        });
+      }
+      return;
+    }
+
+    html += '' +
       '<div class="dice-grid">' +
         '<button type="button" class="die-btn" data-die="4">d4</button>' +
         '<button type="button" class="die-btn" data-die="6">d6</button>' +
@@ -192,10 +327,21 @@
 
     drawer.addEventListener('click', function (ev) {
       var target = ev.target;
-      while (target && target !== drawer && !target.getAttribute('data-die') && !target.getAttribute('data-dice-action') && !target.getAttribute('data-dice-mode')) {
+      while (target && target !== drawer && !target.getAttribute('data-die') && !target.getAttribute('data-dice-action') && !target.getAttribute('data-dice-mode') && !target.getAttribute('data-dice-subtab')) {
         target = target.parentNode;
       }
       if (!target || target === drawer) return;
+
+      var subtab = target.getAttribute('data-dice-subtab');
+      if (subtab) {
+        uiState.subTab = subtab;
+        if (subtab === 'chat') {
+          uiState.unreadChat = 0;
+        }
+        updateToggleBtnBadge();
+        render();
+        return;
+      }
 
       var dieSides = target.getAttribute('data-die');
       if (dieSides) {
@@ -230,10 +376,29 @@
         stateMod.data.diceLog = [];
         stateMod.save();
         render();
+      } else if (action === 'clear-chat') {
+        stateMod.data.chatLog = [];
+        stateMod.save();
+        render();
       }
     });
 
     stateMod.on('dice', function () {
+      if (uiState.isOpen && uiState.subTab === 'dice') {
+        render();
+      }
+    });
+
+    stateMod.on('chat', function () {
+      if (!uiState.isOpen || uiState.subTab !== 'chat') {
+        uiState.unreadChat += 1;
+        updateToggleBtnBadge();
+      } else {
+        render();
+      }
+    });
+
+    stateMod.on('change', function () {
       if (uiState.isOpen) {
         render();
       }

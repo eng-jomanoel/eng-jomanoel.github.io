@@ -6,26 +6,27 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
 
 - **Aba do DM (`🛡️ DM`)**:
   - **Visão Geral do Grupo**: cartões com PV atual/máximo, barra de vida, botões rápidos de dano/cura (`-5`, `-1`, `+1`, `+5`), CA, Percepção Passiva, Inspiração Heroica e condições.
-  - **Rastreador de Combate & Iniciativa**: puxar o grupo automaticamente rolando iniciativa, adicionar monstros/NPCs (ou importar direto do Compêndio Open5e com ficha/notas privadas), **cronômetros de duração por rodada**, **modelos de encontro salvos** e controle de visibilidade dos inimigos e PVs.
+  - **Rastreador de Combate, Dificuldade & XP 5.5e**: puxar o grupo automaticamente rolando iniciativa, adicionar monstros/NPCs (ou importar do Compêndio Open5e com ND/CR), **cálculo automático de dificuldade 5.5e (Baixo/Moderado/Alto/Mortal) + XP por PJ** e botão **🏆 Dar XP ao Grupo**, além de cronômetros por rodada e modelos de encontro salvos.
+  - **Tempo do Mundo, Clima & Relógios de Progresso**: controle dia, hora, clima, região, fase da lua e **Relógios de Progresso** visuais (Ameaça/Oportunidade) sincronizados com os jogadores.
   - **Gerenciador de Loot, Tabelas & Lojas**: monte baús ocultos, gere tesouros rápidos ou abra **Lojas/Mercadores** onde os jogadores compram itens com desconto automático de moedas.
   - **Handouts, Geradores & Notas Privadas**: exiba cartas/imagens na tela de todos os jogadores, gere NPCs/tabernas/ganchos de improviso e mantenha abas de notas 100% locais no aparelho do DM.
-  - **Backup JSON**: exportar e importar a campanha inteira em um arquivo `.json`.
+  - **Backup JSON**: exportar e importar a campanha inteira (ou fichas individuais) em arquivo `.json`.
 - **Escudo do DM (`🛡️ Regras`), Diário (`📘 Diário`) & Compêndio (`📖 Compêndio`)**:
   - Referência rápida 5.5e (condições, ações, CDs, cobertura e preços), diário compartilhado de missões/NPCs, busca na API Open5e e aba **⭐ Meu Homebrew** para salvar e reutilizar suas próprias criações.
   - Alerta automático de **Teste de Concentração** (`CON CD max(10, dano/2)`) ao sofrer dano na ficha.
 - **Mapa Tático em Tempo Real (`🗺️ Mapa`)**:
-  - **Gerador Procedural + Fundo Próprio + Múltiplas Cenas**: alterne entre cenas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa* ou foto própria).
-  - **Tokens, Auras & Controle por Jogador**: cada jogador importa sua foto circular, configura aura/luz (`3 m` a `12 m`) e só consegue mover o próprio token; o token do turno ativo fica destacado em dourado.
+  - **Gerador Procedural + Fundo Próprio + Múltiplas Cenas + Zoom (`75%`–`150%`)**: alterne entre cenas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa* ou foto própria).
+  - **Tokens, Auras, Barras de PV & Controle**: cada jogador importa sua foto circular, move com arrasto ou setas do teclado (`Arrow Keys`) e ajusta aura/luz; tokens exibem **mini barras de PV**, pontos de concentração/condições, e o DM ajusta PV direto pelo inspetor do mapa.
   - **Ferramentas Táticas**: **📍 Pingar local**, **✏️ Desenho livre**, **🔥 Áreas AoE** (Esfera, Cone, Linha, Cubo em metros), **🚪 Props** (portas, baús, fogueiras, armadilhas ocultas, escadas), **📏 Régua**, **🌫️ Névoa de Guerra** e **📺 Modo TV** (`?tv=1`).
-- **Ficha 5.5e Avançada, Level Up, Dados de Vida & Mesa de Som (`🔊`)**:
-  - **⬆️ Subir Nível** guiado, **Descanso Curto** com gasto de **Dados de Vida** (`+ CON`), **Cartas de Magias/Habilidades** com filtro e 1 toque para usar/conjurar, **🧪 Usar** em poções/consumíveis e **Mesa de Som Web Audio** procedural (SFX + chuva/fogueira/masmorra sem MP3).
+- **Assistente de Personagem, Level Up, CD de Magia & Mesa de Som (`🔊`)**:
+  - **✨ Assistente de Criação 5.5e** (12 classes + Custom, espécies 5.5e, Matriz Padrão ou `4d6kh3`, ou Ficha em Branco), acompanhamento de **XP & Proficiências/Idiomas**, **CD de Magia & Ataque Mágico** automáticos, **⬆️ Subir Nível** guiado, **Descanso Curto** com Dados de Vida (`+ CON`), **🧪 Usar** consumíveis, exportação/importação individual de ficha e **Mesa de Som Web Audio** procedural.
 - **Abas dos Jogadores (Fichas 5.5e + Custom/Homebrew)**:
   - Campos livres para classe, subclasse, espécie, antecedente e bônus de proficiência customizado.
   - Atributos, salvaguardas, 18 perícias em PT-BR (com alternância Nenhum / ● Proficiente / ◈ Especialista), Percepção Passiva e Exaustão 5.5e (`-2` por nível).
   - Controle completo de PV, PV temporário, Testes contra a Morte, Condições (padrão 5.5e + custom), Descanso Curto e Descanso Longo.
   - **Ataques & Maestrias de Arma**, **Espaços de Magia (1º ao 9º + Pacto)**, **Habilidades/Magias customizáveis** e **Inventário + Moedas**.
-- **Rolador de Dados Integrado (`🎲 Dados`)**:
-  - Toque em qualquer atributo, perícia, salvaguarda, iniciativa ou ataque para rolar direto, com suporte a Vantagem/Desvantagem, fórmulas como `2d6+4` ou `4d6kh3` e opção de **Rolagem Secreta (só DM)**.
+- **Rolador de Dados & Chat com Sussurros (`🎲 Dados`)**:
+  - Toque em qualquer atributo, perícia, salvaguarda, iniciativa, ataque ou magia para rolar direto, com suporte a Vantagem/Desvantagem, fórmulas como `2d6+4` ou `4d6kh3`, **Rolagem Secreta (só DM)** e **💬 Chat da Mesa** com **🔒 Sussurros privados** entre jogadores e DM.
 - **Tempo Real por Código de Sala (sem servidor próprio)**:
   - O DM cria uma sala e gera um código de 6 caracteres (ou copia o link `?sala=CODIGO`).
   - Os jogadores entram pelo celular/PC e veem atualizações de fichas, iniciativa e rolagens em tempo real via MQTT sobre WebSocket (`WSS`).
@@ -62,6 +63,7 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
     ├── ui-journal.js   # Diário compartilhado e missões
     ├── ui-sound.js     # Modal da mesa de som e ambiência
     ├── ui-levelup.js   # Assistente de subida de nível e descanso com dados de vida
+    ├── ui-char-wizard.js # Assistente 5.5e de criação de personagens
     ├── ui-loot.js      # Gerenciador de loot do DM e coleta dos jogadores
     ├── ui-shops.js     # Lojas customizadas e compra com moedas
     ├── ui-dm-tools.js  # Modelos de encontro, handouts e geradores

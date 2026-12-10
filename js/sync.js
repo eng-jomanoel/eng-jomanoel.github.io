@@ -157,6 +157,45 @@
     return copy;
   }
 
+  function buildSanitizedWorldTime() {
+    return utils.deepClone(stateMod.data.worldTime || stateMod.createDefaultWorldTime());
+  }
+
+  function buildSanitizedClocks() {
+    var clocks = stateMod.data.clocks || [];
+    var out = [];
+    for (var i = 0; i < clocks.length; i++) {
+      if (clocks[i] && clocks[i].visibleToPlayers !== false) {
+        out.push(utils.deepClone(clocks[i]));
+      }
+    }
+    return out;
+  }
+
+  function buildPublicChatLog() {
+    var log = stateMod.data.chatLog || [];
+    var out = [];
+    for (var i = 0; i < log.length; i++) {
+      if (log[i] && (!log[i].target || log[i].target === 'all')) {
+        out.push(log[i]);
+      }
+    }
+    if (out.length > 40) {
+      out = out.slice(out.length - 40);
+    }
+    return out;
+  }
+
+  function canReceiveChatMessage(chatMsg) {
+    if (!chatMsg) return false;
+    var tgt = chatMsg.target || 'all';
+    if (tgt === 'all') return true;
+    if (chatMsg.senderId === clientId) return true;
+    if (tgt === 'dm') return stateMod.data.settings.role === 'dm';
+    if (stateMod.data.settings.role === 'dm') return true;
+    return Boolean(stateMod.data.settings.myCharId && tgt === stateMod.data.settings.myCharId);
+  }
+
   function sendPacket(type, payload) {
     var code = cleanRoomCode(stateMod.data.settings.roomCode);
     if (!code || !client || !client.isConnected) return false;
@@ -188,8 +227,11 @@
       handouts: buildSanitizedHandouts(),
       journal: stateMod.data.journal || [],
       homebrew: stateMod.data.homebrew || [],
+      worldTime: buildSanitizedWorldTime(),
+      clocks: buildSanitizedClocks(),
       map: buildSanitizedMap(),
-      diceLog: publicRolls.slice(0, 30)
+      diceLog: publicRolls.slice(0, 30),
+      chatLog: buildPublicChatLog()
     });
   }
 
@@ -310,6 +352,23 @@
     sendPacket('dice_roll', { roll: rollObj });
   }
 
+  function publishWorldUpdate() {
+    if (stateMod.data.settings.role !== 'dm') return;
+    sendPacket('world_update', { worldTime: buildSanitizedWorldTime() });
+  }
+
+  function publishClocksUpdate() {
+    if (stateMod.data.settings.role !== 'dm') return;
+    sendPacket('clocks_update', { clocks: buildSanitizedClocks() });
+  }
+
+  function publishChatMessage(chatObj) {
+    if (!chatObj || !chatObj.id) return;
+    var packetObj = utils.deepClone(chatObj);
+    packetObj.senderId = packetObj.senderId || clientId;
+    sendPacket('chat_msg', { chat: packetObj });
+  }
+
   function pruneOldPeers() {
     var now = Date.now();
     var changed = false;
@@ -393,6 +452,12 @@
         if (Array.isArray(p.homebrew)) {
           stateMod.data.homebrew = p.homebrew.map(stateMod.createDefaultHomebrew);
         }
+        if (p.worldTime) {
+          stateMod.data.worldTime = stateMod.createDefaultWorldTime(p.worldTime);
+        }
+        if (Array.isArray(p.clocks)) {
+          stateMod.data.clocks = p.clocks.map(stateMod.createDefaultClock);
+        }
         if (p.map) {
           var normMap = stateMod.normalizeMap(p.map);
           stateMod.data.map = normMap;
@@ -402,6 +467,13 @@
         if (Array.isArray(p.diceLog)) {
           for (var i = p.diceLog.length - 1; i >= 0; i--) {
             stateMod.addDiceRoll(p.diceLog[i]);
+          }
+        }
+        if (Array.isArray(p.chatLog)) {
+          for (var ci = 0; ci < p.chatLog.length; ci++) {
+            if (canReceiveChatMessage(p.chatLog[ci])) {
+              stateMod.addChatMessage(p.chatLog[ci]);
+            }
           }
         }
         stateMod.save();
@@ -680,6 +752,34 @@
         stateMod.save();
         stateMod.emit('map_redraw', { source: 'remote_map_aoe_clear' });
       }
+      return;
+    }
+
+    if (msg.type === 'world_update' && p.worldTime) {
+      if (stateMod.data.settings.role !== 'dm') {
+        stateMod.data.worldTime = stateMod.createDefaultWorldTime(p.worldTime);
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_world' });
+      }
+      return;
+    }
+
+    if (msg.type === 'clocks_update' && Array.isArray(p.clocks)) {
+      if (stateMod.data.settings.role !== 'dm') {
+        stateMod.data.clocks = p.clocks.map(stateMod.createDefaultClock);
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_clocks' });
+      }
+      return;
+    }
+
+    if (msg.type === 'chat_msg' && p.chat) {
+      if (canReceiveChatMessage(p.chat)) {
+        var addedChat = stateMod.addChatMessage(p.chat);
+        if (addedChat && p.chat.target && p.chat.target !== 'all') {
+          utils.showToast('Sussurro de ' + (p.chat.senderName || 'Mesa') + ': ' + String(p.chat.text || '').slice(0, 60));
+        }
+      }
     }
   }
 
@@ -822,6 +922,8 @@
     buildSanitizedShops: buildSanitizedShops,
     buildSanitizedHandouts: buildSanitizedHandouts,
     buildSanitizedMap: buildSanitizedMap,
+    buildSanitizedWorldTime: buildSanitizedWorldTime,
+    buildSanitizedClocks: buildSanitizedClocks,
     publishCharacterUpdate: publishCharacterUpdate,
     publishCharacterAdd: publishCharacterAdd,
     publishCharacterDelete: publishCharacterDelete,
@@ -843,6 +945,9 @@
     publishMapAoeAdd: publishMapAoeAdd,
     publishMapAoeClear: publishMapAoeClear,
     publishDiceRoll: publishDiceRoll,
+    publishWorldUpdate: publishWorldUpdate,
+    publishClocksUpdate: publishClocksUpdate,
+    publishChatMessage: publishChatMessage,
     getStatusInfo: getStatusInfo,
     cleanRoomCode: cleanRoomCode
   };
