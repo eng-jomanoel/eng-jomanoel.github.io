@@ -199,6 +199,7 @@
             '<button type="button" class="btn btn-sm" data-dm-action="pull-party">+ Puxar Grupo</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="add-npc">+ Monstro/NPC</button>' +
             '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="search-monster">&#128214; Buscar Monstro (API)</button>' +
+            '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="open-bestiary">&#128009; Bestiário Custom</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="sort-combat">Ordenar</button>' +
             '<button type="button" class="btn btn-sm btn-primary" data-dm-action="next-turn">Próximo Turno &rarr;</button>' +
             '<button type="button" class="btn btn-sm btn-danger" data-dm-action="clear-combat">Limpar</button>' +
@@ -518,6 +519,10 @@
     } else if (action === 'search-monster') {
       if (DND.uiCompendium) {
         DND.uiCompendium.open({ category: 'creatures' });
+      }
+    } else if (action === 'open-bestiary') {
+      if (DND.uiMonsterBuilder) {
+        DND.uiMonsterBuilder.open();
       }
     } else if (action === 'sort-combat') {
       stateMod.data.combat.entries.sort(function (a, b) {

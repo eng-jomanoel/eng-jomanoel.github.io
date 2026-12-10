@@ -124,16 +124,38 @@
   background-color: var(--accent-danger);
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1280px) {
   .btn-label-hide-sm {
     display: none;
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 860px) {
   .top-header {
     padding: 6px 8px;
   }
+  .brand-wrap {
+    margin-right: 6px;
+  }
+  .brand-title {
+    font-size: 15px;
+  }
+  .header-actions > * {
+    margin-left: 4px;
+  }
+  .icon-btn {
+    min-width: 34px;
+    min-height: 36px;
+    padding: 4px 6px;
+  }
+  .pill-btn {
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 680px) {
   .header-actions {
     width: 100%;
     margin-top: 6px;

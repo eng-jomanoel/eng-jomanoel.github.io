@@ -18,6 +18,10 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
   - **🔍 Busca Global (`Ctrl+K` / `Cmd+K`)**: pesquise instantaneamente personagens, diário, homebrew, baús, lojas, handouts, relógios, cenas do mapa, notas do DM e modelos de encontro — com filtragem automática de privacidade entre **DM** e **Jogador** e navegação por teclado (`↑`/`↓`/`Enter`).
   - **⛺ Grupo, Marcha, Vigília & Moedas**: painel consolidado com Percepção/Investigação/Intuição Passivas (destacando o maior do grupo), capacidade de carga 5.5e (`FOR × 7,5 kg`), ordem de marcha (Vanguarda/Centro/Retaguarda), ritmo de viagem, fonte de luz, turnos de vigília com rolagem rápida de Percepção e **Divisor Automático de Moedas** (`PL`/`PO`/`PE`/`PP`/`PC`) direto nas fichas.
   - **🎲 Gerador de Tabelas Aleatórias 5.5e**: 8 tabelas prontas em PT-BR (encontros aleatórios de Floresta, Masmorra, Estrada e Urbano com ND/CR, eventos de viagem, bugigangas, críticos/falhas e nomes por espécie 5.5e) + criação de tabelas personalizadas do DM, com envio direto para o **Combate**, **Chat da Mesa** ou **Notas do DM**.
+- **Bestiário Custom (`🐉 Bestiário`), Macros Dinâmicos (`⚡ Macros`) e Resumo & Estatísticas (`📊 Resumo`)**:
+  - **🐉 Bestiário Custom & Construtor de Monstros 5.5e**: 6 monstros prontos em PT-BR + criação/edição de fichas de monstro com **⚡ Auto-preencher por ND** (`0` a `20`), rolagens em 1 toque (iniciativa, atributos, ataque e dano) e envio direto para o **Combate** (com ND/XP) ou **Mapa Tático** (token colorido).
+  - **⚡ Macros Dinâmicos de Rolagem**: atalhos personalizáveis com variáveis dinâmicas do personagem (`@for`, `@des`, `@con`, `@int`, `@sab`, `@car`, `@prof`, `@lvl`, `@dc`, `@satk`), limpeza automática de sinais, suporte a macros multi-etapa com `;` (ex: Ataque + Dano), modo Normal/Vantagem/Desvantagem e exportação/importação JSON.
+  - **📊 Resumo da Sessão, Estatísticas de Dados & Crônica Markdown**: análise ao vivo das rolagens (total, críticos `20`, falhas `1`, média do d20, sorte por jogador — ocultando rolagens secretas para jogadores) e gerador de **Crônica em Markdown** pronta para copiar, baixar `.md` ou salvar no Diário, respeitando a privacidade DM vs Jogador.
 - **Mapa Tático em Tempo Real (`🗺️ Mapa`)**:
   - **Gerador Procedural + Fundo Próprio + Múltiplas Cenas + Zoom (`75%`–`150%`)**: alterne entre cenas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa* ou foto própria).
   - **Tokens, Auras, Barras de PV & Controle**: cada jogador importa sua foto circular, move com arrasto ou setas do teclado (`Arrow Keys`) e ajusta aura/luz; tokens exibem **mini barras de PV**, pontos de concentração/condições, e o DM ajusta PV direto pelo inspetor do mapa.
@@ -71,6 +75,9 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
     ├── ui-tables.js    # Gerador de tabelas aleatórias 5.5e e tabelas customizadas
     ├── ui-search.js    # Busca global (Ctrl+K) com controle de privacidade DM/Jogador
     ├── ui-party-hud.js # Painel do grupo (passivas, carga, marcha, vigília e moedas)
+    ├── ui-monster-builder.js # Bestiário custom e construtor de fichas de monstro 5.5e
+    ├── ui-session-recap.js   # Estatísticas de dados da sessão e exportador Markdown
+    ├── ui-macros.js    # Macros dinâmicos de rolagem (@for, @prof, @dc) com JSON
     ├── ui-loot.js      # Gerenciador de loot do DM e coleta dos jogadores
     ├── ui-shops.js     # Lojas customizadas e compra com moedas
     ├── ui-dm-tools.js  # Modelos de encontro, handouts e geradores

@@ -295,6 +295,27 @@
       });
     }
 
+    var monstersBtn = document.getElementById('btn-monsters');
+    if (monstersBtn) {
+      monstersBtn.addEventListener('click', function () {
+        if (DND.uiMonsterBuilder) DND.uiMonsterBuilder.open();
+      });
+    }
+
+    var macrosBtn = document.getElementById('btn-macros');
+    if (macrosBtn) {
+      macrosBtn.addEventListener('click', function () {
+        if (DND.uiMacros) DND.uiMacros.open();
+      });
+    }
+
+    var recapBtn = document.getElementById('btn-recap');
+    if (recapBtn) {
+      recapBtn.addEventListener('click', function () {
+        if (DND.uiSessionRecap) DND.uiSessionRecap.open();
+      });
+    }
+
     var compBtn = document.getElementById('btn-compendium');
     if (compBtn) {
       compBtn.addEventListener('click', function () {
@@ -461,6 +482,9 @@
         if (DND.uiTables) DND.uiTables.close();
         if (DND.uiSearch) DND.uiSearch.close();
         if (DND.uiPartyHud) DND.uiPartyHud.close();
+        if (DND.uiMonsterBuilder) DND.uiMonsterBuilder.close();
+        if (DND.uiSessionRecap) DND.uiSessionRecap.close();
+        if (DND.uiMacros) DND.uiMacros.close();
         if (DND.uiDmTools) DND.uiDmTools.closeHandoutPopup();
       }
     });
@@ -480,6 +504,9 @@
     if (DND.uiTables) DND.uiTables.bindEvents();
     if (DND.uiSearch) DND.uiSearch.bindEvents();
     if (DND.uiPartyHud) DND.uiPartyHud.bindEvents();
+    if (DND.uiMonsterBuilder) DND.uiMonsterBuilder.bindEvents();
+    if (DND.uiSessionRecap) DND.uiSessionRecap.bindEvents();
+    if (DND.uiMacros) DND.uiMacros.bindEvents();
     if (DND.uiDmTools) DND.uiDmTools.bindEvents();
     if (DND.uiMap) DND.uiMap.bindEvents();
     DND.uiSheet.bindEvents();
