@@ -495,6 +495,20 @@
   assert.strictEqual(mockModalRoot.getAttribute('data-owner'), 'search', 'Clique com outro data-owner deve ser ignorado');
   assert.strictEqual(mockModalRoot.innerHTML, '<div>Busca Global Ativa</div>');
 
+  // Regressao: se recap estava aberto na aba stats e outro modal assumiu #extra-modal-root sem chamar recap.close(),
+  // eventos 'dice' e 'change' NAO podem sequestrar ou sobrescrever o modal ativo!
+  recap.open('stats');
+  assert.strictEqual(mockModalRoot.getAttribute('data-owner'), 'recap');
+  mockModalRoot.setAttribute('data-owner', 'search');
+  mockModalRoot.innerHTML = '<div>Busca Global Sobrepos</div>';
+  stateMod.emit('dice', { id: 'r_live_test' });
+  stateMod.emit('change', { source: 'live_test' });
+  assert.strictEqual(mockModalRoot.getAttribute('data-owner'), 'search', 'Eventos dice/change NAO devem alterar data-owner de outro modal');
+  assert.strictEqual(mockModalRoot.innerHTML, '<div>Busca Global Sobrepos</div>', 'Eventos dice/change NAO devem sobrescrever HTML de outro modal');
+  recap.close();
+  assert.strictEqual(mockModalRoot.getAttribute('data-owner'), 'search');
+  assert.strictEqual(mockModalRoot.innerHTML, '<div>Busca Global Sobrepos</div>');
+
   // Restaura utilitarios
   DND.utils.copyText = origCopyText;
   DND.utils.showToast = origShowToast;

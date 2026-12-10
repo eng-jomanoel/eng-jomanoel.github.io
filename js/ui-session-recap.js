@@ -878,12 +878,16 @@
     var st = getStateMod();
     if (st && typeof st.on === 'function') {
       st.on('dice', function () {
-        if (uiState.isOpen && uiState.subTab === 'stats') {
+        if (typeof document === 'undefined') return;
+        var el = document.getElementById('extra-modal-root');
+        if (uiState.isOpen && uiState.subTab === 'stats' && el && el.getAttribute('data-owner') === 'recap') {
           render();
         }
       });
       st.on('change', function () {
-        if (uiState.isOpen && uiState.subTab === 'stats') {
+        if (typeof document === 'undefined') return;
+        var el = document.getElementById('extra-modal-root');
+        if (uiState.isOpen && uiState.subTab === 'stats' && el && el.getAttribute('data-owner') === 'recap') {
           render();
         }
       });
