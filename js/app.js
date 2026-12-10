@@ -259,6 +259,20 @@
       });
     }
 
+    var refBtn = document.getElementById('btn-reference');
+    if (refBtn) {
+      refBtn.addEventListener('click', function () {
+        if (DND.uiReference) DND.uiReference.open();
+      });
+    }
+
+    var jrnBtn = document.getElementById('btn-journal');
+    if (jrnBtn) {
+      jrnBtn.addEventListener('click', function () {
+        if (DND.uiJournal) DND.uiJournal.open();
+      });
+    }
+
     var roomBtn = document.getElementById('btn-room-sync');
     if (roomBtn) {
       roomBtn.addEventListener('click', openRoomModal);
@@ -384,6 +398,16 @@
     });
 
     stateMod.on('sync_status', updateRoomStatusPill);
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev && (ev.key === 'Escape' || ev.keyCode === 27)) {
+        if (roomModalOpen) closeRoomModal();
+        if (DND.uiCompendium) DND.uiCompendium.close();
+        if (DND.uiReference) DND.uiReference.close();
+        if (DND.uiJournal) DND.uiJournal.close();
+        if (DND.uiDmTools) DND.uiDmTools.closeHandoutPopup();
+      }
+    });
   }
 
   function init() {
@@ -392,6 +416,9 @@
 
     DND.uiDice.bindEvents();
     if (DND.uiCompendium) DND.uiCompendium.bindEvents();
+    if (DND.uiReference) DND.uiReference.bindEvents();
+    if (DND.uiJournal) DND.uiJournal.bindEvents();
+    if (DND.uiDmTools) DND.uiDmTools.bindEvents();
     DND.uiSheet.bindEvents();
     DND.uiDm.bindEvents();
     bindGlobalEvents();

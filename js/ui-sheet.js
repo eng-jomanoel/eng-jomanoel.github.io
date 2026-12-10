@@ -10,6 +10,7 @@
   var stateMod = DND.state;
 
   var sheetSubTab = 'main'; // 'main' | 'combat' | 'bag'
+  var pendingConcCheck = null; // { charId, dc, spell }
 
   function getActiveCharacter() {
     var tabId = stateMod.data.settings.activeTab;
@@ -95,6 +96,16 @@
         utils.escapeHtml(e.init) + ' &bull; ' + utils.escapeHtml(e.name + hpHint) +
       '</span>';
     }
+    var timers = Array.isArray(combat.timers) ? combat.timers : [];
+    var timersRow = '';
+    if (timers.length > 0) {
+      var tChips = '';
+      for (var ti = 0; ti < timers.length; ti++) {
+        tChips += '<span class="badge badge-gold">&#9201; ' + utils.escapeHtml(timers[ti].name) + ': ' + timers[ti].rounds + ' rod.</span> ';
+      }
+      timersRow = '<div class="row-wrap" style="margin-top:6px;">' + tChips + '</div>';
+    }
+
     return '' +
       '<div class="combat-banner">' +
         '<div class="row-between" style="margin-bottom:6px;">' +
@@ -102,6 +113,7 @@
           '<span class="muted">Ordem de Iniciativa</span>' +
         '</div>' +
         '<div class="row-wrap">' + chips + '</div>' +
+        timersRow +
       '</div>';
   }
 
@@ -170,8 +182,23 @@
       dsFail += '<button type="button" class="pip-btn' + (ch.deathSaves.fail >= d ? ' is-fail' : '') + '" data-ds-type="fail" data-ds-val="' + d + '">&#10005;</button>';
     }
 
+    var conc = ch.concentration || { active: false, spell: '' };
+    var concAlert = '';
+    if (pendingConcCheck && pendingConcCheck.charId === ch.id) {
+      concAlert = '' +
+        '<div class="conc-alert-box">' +
+          '<div><strong>&#9888; Teste de Concentração (' + utils.escapeHtml(pendingConcCheck.spell || 'Magia') + '):</strong> Salvaguarda de CON <strong>CD ' + pendingConcCheck.dc + '</strong></div>' +
+          '<div class="row-wrap">' +
+            '<button type="button" class="btn btn-xs btn-primary" data-sheet-action="roll-conc-check">Rolar CON (CD ' + pendingConcCheck.dc + ')</button>' +
+            '<button type="button" class="btn btn-xs btn-heal" data-sheet-action="conc-keep">Mantive</button>' +
+            '<button type="button" class="btn btn-xs btn-danger" data-sheet-action="conc-lose">Perdi</button>' +
+          '</div>' +
+        '</div>';
+    }
+
     return '' +
       '<div class="card">' +
+        concAlert +
         '<div class="grid-2">' +
           '<div>' +
             '<div class="row-between">' +
@@ -209,6 +236,12 @@
             '<div class="row-between" style="margin-top:8px; flex-wrap:wrap;">' +
               '<div class="row-wrap"><span class="muted">Salvaguardas Morte:</span>' + dsOk + '<span style="margin:0 4px;">/</span>' + dsFail + '</div>' +
               '<button type="button" class="btn btn-xs btn-ghost" data-sheet-action="roll-death-save">Rolar Morte</button>' +
+            '</div>' +
+            '<div class="row-wrap" style="margin-top:8px;">' +
+              '<button type="button" class="btn btn-xs btn-ghost ' + (conc.active ? 'is-active' : '') + '" data-sheet-action="toggle-conc">' +
+                (conc.active ? '&#129504; Concentrando' : '&#129504; Concentração') +
+              '</button>' +
+              '<input type="text" data-conc-spell="1" value="' + utils.escapeHtml(conc.spell) + '" placeholder="Magia em concentração..." style="flex:1 1 150px; padding:3px 8px; min-height:30px;">' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -474,7 +507,9 @@
 
     var html = '' +
       renderCombatBanner() +
+      (DND.uiDmTools ? DND.uiDmTools.renderPlayerHandoutChips() : '') +
       (DND.uiLoot ? DND.uiLoot.renderPlayerLootBanner(ch) : '') +
+      (DND.uiShops ? DND.uiShops.renderPlayerShopBanner(ch) : '') +
       renderHeaderCard(ch) +
       renderCombatStrip(ch) +
       '<div class="subtabs">' +
@@ -524,11 +559,26 @@
     if (DND.uiLoot && DND.uiLoot.handlePlayerClaimClick(target, ch)) {
       return;
     }
+    if (DND.uiShops && DND.uiShops.handlePlayerBuyClick(target, ch)) {
+      return;
+    }
+    if (DND.uiDmTools && DND.uiDmTools.handlePlayerHandoutClick(target)) {
+      return;
+    }
 
     var hpDelta = target.getAttribute('data-hp-delta');
     if (hpDelta !== null) {
       var d = utils.toInt(hpDelta, 0);
+      var oldHp = ch.hp;
       ch.hp = utils.clampNum(ch.hp + d, 0, Math.max(1, ch.hpMax));
+      var lost = oldHp - ch.hp;
+      if (lost > 0 && ch.concentration && ch.concentration.active) {
+        pendingConcCheck = {
+          charId: ch.id,
+          dc: stateMod.getConcentrationDc(lost),
+          spell: ch.concentration.spell || 'Magia'
+        };
+      }
       touchChar(ch, true);
       render();
       return;
@@ -695,12 +745,49 @@
             rem -= absorbed;
           }
           ch.hp = Math.max(0, ch.hp - rem);
+          if (ch.concentration && ch.concentration.active) {
+            pendingConcCheck = {
+              charId: ch.id,
+              dc: stateMod.getConcentrationDc(amt),
+              spell: ch.concentration.spell || 'Magia'
+            };
+          }
         } else {
           ch.hp = Math.min(Math.max(1, ch.hpMax), ch.hp + amt);
         }
         touchChar(ch, true);
         render();
       }
+    } else if (action === 'toggle-conc') {
+      if (!ch.concentration) ch.concentration = { active: false, spell: '' };
+      ch.concentration.active = !ch.concentration.active;
+      if (!ch.concentration.active) pendingConcCheck = null;
+      touchChar(ch, true);
+      render();
+    } else if (action === 'roll-conc-check') {
+      var conSave = stateMod.getSaveTotal(ch, 'con');
+      var dc = pendingConcCheck && pendingConcCheck.charId === ch.id ? pendingConcCheck.dc : 10;
+      var cRoll = DND.uiDice.quickRoll('1d20' + (conSave === 0 ? '' : (conSave > 0 ? '+' + conSave : String(conSave))), 'Concentração (CD ' + dc + ')', ch.name);
+      if (cRoll && !cRoll.error) {
+        if (cRoll.total >= dc) {
+          utils.showToast('Concentração mantida! (' + cRoll.total + ' vs CD ' + dc + ')');
+          pendingConcCheck = null;
+        } else {
+          utils.showToast('Concentração perdida! (' + cRoll.total + ' vs CD ' + dc + ')');
+          ch.concentration.active = false;
+          pendingConcCheck = null;
+          touchChar(ch, true);
+        }
+        render();
+      }
+    } else if (action === 'conc-keep') {
+      pendingConcCheck = null;
+      render();
+    } else if (action === 'conc-lose') {
+      if (ch.concentration) ch.concentration.active = false;
+      pendingConcCheck = null;
+      touchChar(ch, true);
+      render();
     } else if (action === 'roll-init') {
       var initB = stateMod.getInitiativeTotal(ch);
       DND.uiDice.quickRoll('1d20' + (initB === 0 ? '' : (initB > 0 ? '+' + initB : String(initB))), 'Iniciativa', ch.name);
@@ -867,6 +954,16 @@
 
     if (el.getAttribute('data-pact-level')) {
       ch.spellSlots.pact.level = utils.clampNum(utils.toInt(el.value, 1), 1, 5);
+      touchChar(ch, false);
+      return;
+    }
+
+    if (el.getAttribute('data-conc-spell')) {
+      if (!ch.concentration) ch.concentration = { active: false, spell: '' };
+      ch.concentration.spell = el.value;
+      if (el.value.trim() && !ch.concentration.active) {
+        ch.concentration.active = true;
+      }
       touchChar(ch, false);
     }
   }

@@ -10,6 +10,7 @@
   var stateMod = DND.state;
 
   var activeDmNoteId = '';
+  var dmSubTab = 'combat'; // 'combat' | 'loot' | 'tools'
   var expandedCombatNotes = {};
 
   function ensureActiveNote() {
@@ -49,6 +50,9 @@
       var pct = utils.clampNum(Math.round((ch.hp / Math.max(1, ch.hpMax)) * 100), 0, 100);
       var barCls = 'hp-bar-fill' + (pct <= 25 ? ' is-low' : (pct <= 55 ? ' is-mid' : ''));
       var condBadges = '';
+      if (ch.concentration && ch.concentration.active) {
+        condBadges += '<span class="badge badge-arcane">&#129504; Conc.: ' + utils.escapeHtml(ch.concentration.spell || 'Magia') + '</span> ';
+      }
       for (var c = 0; c < ch.conditions.length; c++) {
         condBadges += '<span class="badge badge-danger">' + utils.escapeHtml(ch.conditions[c]) + '</span> ';
       }
@@ -145,6 +149,19 @@
       }
     }
 
+    var timers = Array.isArray(combat.timers) ? combat.timers : [];
+    var timersHtml = '';
+    for (var ti = 0; ti < timers.length; ti++) {
+      var tm = timers[ti];
+      timersHtml += '' +
+        '<span class="combat-turn-chip">' +
+          '&#9201; <strong>' + utils.escapeHtml(tm.name) + '</strong>: ' + tm.rounds + ' rod. ' +
+          '<button type="button" class="btn btn-xs" data-timer-delta="-1" data-timer-idx="' + ti + '" style="margin-left:4px; min-height:24px;">-</button>' +
+          '<button type="button" class="btn btn-xs" data-timer-delta="1" data-timer-idx="' + ti + '" style="margin-left:2px; min-height:24px;">+</button>' +
+          '<button type="button" class="btn btn-xs btn-danger" data-timer-del="' + ti + '" style="margin-left:2px; min-height:24px;">&#10005;</button>' +
+        '</span>';
+    }
+
     return '' +
       '<div class="card">' +
         '<div class="card-header" style="flex-wrap:wrap;">' +
@@ -159,6 +176,17 @@
           '</div>' +
         '</div>' +
         rowsHtml +
+        '<div class="combat-timers-box">' +
+          '<div class="row-between" style="flex-wrap:wrap; margin-bottom:6px;">' +
+            '<span class="field-label" style="margin:0;">&#9201; Durações &amp; Efeitos por Rodada</span>' +
+            '<div class="row-wrap">' +
+              '<input id="timer-name-input" type="text" placeholder="Ex: Bênção, Tocha..." style="width:150px; padding:3px 8px; min-height:30px;">' +
+              '<input id="timer-rounds-input" type="number" min="1" value="10" title="Rodadas" style="width:58px; padding:3px 6px; min-height:30px;">' +
+              '<button type="button" class="btn btn-xs btn-primary" data-dm-action="add-timer">+ Timer</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="row-wrap">' + (timersHtml || '<span class="muted">Nenhum efeito cronometrado. Eles diminuem a cada nova rodada.</span>') + '</div>' +
+        '</div>' +
       '</div>';
   }
 
@@ -211,11 +239,28 @@
   function render() {
     var main = document.getElementById('app-main');
     if (!main) return;
-    main.innerHTML = '' +
-      renderPartySection() +
-      renderCombatTrackerSection() +
-      (DND.uiLoot ? DND.uiLoot.renderDmLootSection() : '') +
-      renderPrivateNotesAndToolsSection();
+
+    var subNav = '' +
+      '<div class="subtabs">' +
+        '<button type="button" class="btn btn-sm btn-ghost ' + (dmSubTab === 'combat' ? 'is-active' : '') + '" data-dm-subtab="combat">&#9876; Combate &amp; Grupo</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost ' + (dmSubTab === 'loot' ? 'is-active' : '') + '" data-dm-subtab="loot">&#127873; Loot &amp; Lojas</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost ' + (dmSubTab === 'tools' ? 'is-active' : '') + '" data-dm-subtab="tools">&#128220; Notas, Handouts &amp; Geradores</button>' +
+      '</div>';
+
+    var content = '';
+    if (dmSubTab === 'combat') {
+      content = renderPartySection() +
+        renderCombatTrackerSection() +
+        (DND.uiDmTools ? DND.uiDmTools.renderEncounterPresetsSection() : '');
+    } else if (dmSubTab === 'loot') {
+      content = (DND.uiLoot ? DND.uiLoot.renderDmLootSection() : '') +
+        (DND.uiShops ? DND.uiShops.renderDmShopsSection() : '');
+    } else {
+      content = renderPrivateNotesAndToolsSection() +
+        (DND.uiDmTools ? (DND.uiDmTools.renderHandoutsSection() + DND.uiDmTools.renderGeneratorsSection()) : '');
+    }
+
+    main.innerHTML = subNav + content;
   }
 
   function handleMainClick(ev) {
@@ -225,6 +270,13 @@
       target = target.parentNode;
     }
     if (!target || target.tagName !== 'BUTTON') return;
+
+    var subTab = target.getAttribute('data-dm-subtab');
+    if (subTab) {
+      dmSubTab = subTab;
+      render();
+      return;
+    }
 
     var openCharId = target.getAttribute('data-dm-open-char');
     if (openCharId) {
@@ -239,10 +291,15 @@
       var cid = target.getAttribute('data-char-id');
       var ch = stateMod.getCharacterById(cid);
       if (ch) {
-        ch.hp = utils.clampNum(ch.hp + utils.toInt(charHpDelta, 0), 0, Math.max(1, ch.hpMax));
+        var deltaVal = utils.toInt(charHpDelta, 0);
+        ch.hp = utils.clampNum(ch.hp + deltaVal, 0, Math.max(1, ch.hpMax));
         ch.updatedAt = Date.now();
         stateMod.save();
         if (DND.sync) DND.sync.publishCharacterUpdate(ch.id, true);
+        if (deltaVal < 0 && ch.concentration && ch.concentration.active) {
+          var concDc = stateMod.getConcentrationDc(Math.abs(deltaVal));
+          utils.showToast('Concentração de ' + ch.name + ' (' + (ch.concentration.spell || 'Magia') + '): CON CD ' + concDc);
+        }
         render();
         var tabMini = document.getElementById('tab-hp-' + ch.id);
         if (tabMini) tabMini.textContent = ch.hp + '/' + ch.hpMax;
@@ -290,6 +347,39 @@
     }
 
     if (DND.uiLoot && DND.uiLoot.handleDmLootClick(target)) {
+      return;
+    }
+    if (DND.uiShops && DND.uiShops.handleDmShopClick(target)) {
+      return;
+    }
+    if (DND.uiDmTools && DND.uiDmTools.handleDmToolsClick(target)) {
+      return;
+    }
+
+    var timerDelta = target.getAttribute('data-timer-delta');
+    if (timerDelta !== null) {
+      var tmIdx = utils.toInt(target.getAttribute('data-timer-idx'), -1);
+      var timersList = stateMod.data.combat.timers || [];
+      if (timersList[tmIdx]) {
+        timersList[tmIdx].rounds = Math.max(0, utils.toInt(timersList[tmIdx].rounds, 1) + utils.toInt(timerDelta, 0));
+        if (timersList[tmIdx].rounds === 0) {
+          utils.showToast('Efeito expirado: ' + timersList[tmIdx].name);
+          timersList.splice(tmIdx, 1);
+        }
+        syncCombatOut();
+        render();
+      }
+      return;
+    }
+
+    var timerDel = target.getAttribute('data-timer-del');
+    if (timerDel !== null) {
+      var tdIdx = utils.toInt(timerDel, -1);
+      if (tdIdx >= 0 && Array.isArray(stateMod.data.combat.timers)) {
+        stateMod.data.combat.timers.splice(tdIdx, 1);
+        syncCombatOut();
+        render();
+      }
       return;
     }
 
@@ -378,6 +468,21 @@
       stateMod.data.combat.activeIndex = 0;
       syncCombatOut();
       render();
+    } else if (action === 'add-timer') {
+      var tNameEl = document.getElementById('timer-name-input');
+      var tRoundsEl = document.getElementById('timer-rounds-input');
+      var tName = tNameEl ? tNameEl.value.trim() : '';
+      if (!tName) {
+        utils.showToast('Digite o nome do efeito/magia.');
+        return;
+      }
+      var tRounds = Math.max(1, utils.toInt(tRoundsEl ? tRoundsEl.value : 10, 10));
+      if (!Array.isArray(stateMod.data.combat.timers)) {
+        stateMod.data.combat.timers = [];
+      }
+      stateMod.data.combat.timers.push({ id: utils.uid('tmr'), name: tName, rounds: tRounds, totalRounds: tRounds });
+      syncCombatOut();
+      render();
     } else if (action === 'next-turn') {
       var list = stateMod.data.combat.entries;
       if (list.length > 0) {
@@ -385,13 +490,25 @@
         if (stateMod.data.combat.activeIndex >= list.length) {
           stateMod.data.combat.activeIndex = 0;
           stateMod.data.combat.round = utils.toInt(stateMod.data.combat.round, 1) + 1;
+          // Decrementar timers de duração a cada nova rodada
+          var curTimers = stateMod.data.combat.timers || [];
+          var keptTimers = [];
+          for (var ti = 0; ti < curTimers.length; ti++) {
+            curTimers[ti].rounds = utils.toInt(curTimers[ti].rounds, 1) - 1;
+            if (curTimers[ti].rounds <= 0) {
+              utils.showToast('Efeito expirado: ' + curTimers[ti].name + '!');
+            } else {
+              keptTimers.push(curTimers[ti]);
+            }
+          }
+          stateMod.data.combat.timers = keptTimers;
         }
         syncCombatOut();
         render();
       }
     } else if (action === 'clear-combat') {
       if (confirm('Limpar todos os combatentes do rastreador?')) {
-        stateMod.data.combat = { round: 1, activeIndex: 0, entries: [] };
+        stateMod.data.combat = { round: 1, activeIndex: 0, entries: [], timers: [] };
         syncCombatOut();
         render();
       }
@@ -460,8 +577,14 @@
       return;
     }
 
-    if (DND.uiLoot) {
-      DND.uiLoot.handleDmLootInput(el);
+    if (DND.uiLoot && DND.uiLoot.handleDmLootInput(el)) {
+      return;
+    }
+    if (DND.uiShops && DND.uiShops.handleDmShopInput(el)) {
+      return;
+    }
+    if (DND.uiDmTools) {
+      DND.uiDmTools.handleDmToolsInput(el);
     }
   }
 

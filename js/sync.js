@@ -84,7 +84,8 @@
     return {
       round: combat.round || 1,
       activeIndex: newActiveIdx,
-      entries: visible
+      entries: visible,
+      timers: Array.isArray(combat.timers) ? utils.deepClone(combat.timers) : []
     };
   }
 
@@ -97,6 +98,34 @@
     for (var i = 0; i < chests.length; i++) {
       if (chests[i] && chests[i].revealed) {
         out.push(utils.deepClone(chests[i]));
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Retorna apenas lojas abertas pelo DM. Lojas fechadas nunca saem do aparelho do DM.
+   */
+  function buildSanitizedShops() {
+    var shops = stateMod.data.shops || [];
+    var out = [];
+    for (var i = 0; i < shops.length; i++) {
+      if (shops[i] && shops[i].revealed) {
+        out.push(utils.deepClone(shops[i]));
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Retorna apenas handouts mostrados na mesa pelo DM.
+   */
+  function buildSanitizedHandouts() {
+    var handouts = stateMod.data.handouts || [];
+    var out = [];
+    for (var i = 0; i < handouts.length; i++) {
+      if (handouts[i] && handouts[i].shown) {
+        out.push(utils.deepClone(handouts[i]));
       }
     }
     return out;
@@ -129,6 +158,10 @@
       characters: stateMod.data.characters,
       combat: buildSanitizedCombat(),
       lootChests: buildSanitizedLoot(),
+      shops: buildSanitizedShops(),
+      handouts: buildSanitizedHandouts(),
+      journal: stateMod.data.journal || [],
+      homebrew: stateMod.data.homebrew || [],
       diceLog: publicRolls.slice(0, 30)
     });
   }
@@ -172,6 +205,40 @@
   function publishLootClaim(claimObj) {
     if (!claimObj) return;
     sendPacket('loot_claim', claimObj);
+  }
+
+  function publishShopUpdate() {
+    if (stateMod.data.settings.role !== 'dm') return;
+    sendPacket('shop_update', { shops: buildSanitizedShops() });
+  }
+
+  function publishShopBuy(buyObj) {
+    if (!buyObj) return;
+    sendPacket('shop_buy', buyObj);
+  }
+
+  function publishHandoutShow(handout) {
+    if (stateMod.data.settings.role !== 'dm' || !handout) return;
+    sendPacket('handout_show', {
+      handout: utils.deepClone(handout),
+      handouts: buildSanitizedHandouts()
+    });
+  }
+
+  function publishHandoutHide(handoutId) {
+    if (stateMod.data.settings.role !== 'dm') return;
+    sendPacket('handout_hide', {
+      handoutId: handoutId,
+      handouts: buildSanitizedHandouts()
+    });
+  }
+
+  function publishJournalSync() {
+    sendPacket('journal_sync', { journal: stateMod.data.journal || [] });
+  }
+
+  function publishHomebrewSync() {
+    sendPacket('homebrew_sync', { homebrew: stateMod.data.homebrew || [] });
   }
 
   function publishDiceRoll(rollObj) {
@@ -249,6 +316,18 @@
         }
         if (Array.isArray(p.lootChests)) {
           stateMod.data.lootChests = p.lootChests.map(stateMod.normalizeChest);
+        }
+        if (Array.isArray(p.shops)) {
+          stateMod.data.shops = p.shops.map(stateMod.normalizeShop);
+        }
+        if (Array.isArray(p.handouts)) {
+          stateMod.data.handouts = p.handouts.map(stateMod.createDefaultHandout);
+        }
+        if (Array.isArray(p.journal)) {
+          stateMod.data.journal = p.journal.map(stateMod.createDefaultJournalEntry);
+        }
+        if (Array.isArray(p.homebrew)) {
+          stateMod.data.homebrew = p.homebrew.map(stateMod.createDefaultHomebrew);
         }
         if (Array.isArray(p.diceLog)) {
           for (var i = p.diceLog.length - 1; i >= 0; i--) {
@@ -356,6 +435,73 @@
 
     if (msg.type === 'dice_roll' && p.roll) {
       stateMod.addDiceRoll(p.roll);
+      return;
+    }
+
+    if (msg.type === 'shop_update' && Array.isArray(p.shops)) {
+      if (stateMod.data.settings.role !== 'dm') {
+        stateMod.data.shops = p.shops.map(stateMod.normalizeShop);
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_shop' });
+      }
+      return;
+    }
+
+    if (msg.type === 'shop_buy' && p.shopId && p.itemId) {
+      if (stateMod.data.settings.role === 'dm') {
+        var shop = stateMod.getShopById(p.shopId);
+        if (shop && shop.revealed) {
+          for (var si = 0; si < shop.items.length; si++) {
+            var sItem = shop.items[si];
+            if (sItem.id === p.itemId && sItem.qty > 0) {
+              sItem.qty -= Math.min(sItem.qty, Math.max(1, utils.toInt(p.qty, 1)));
+              shop.updatedAt = Date.now();
+              break;
+            }
+          }
+          stateMod.save();
+          publishShopUpdate();
+          stateMod.emit('change', { source: 'remote_shop_buy' });
+        }
+      }
+      return;
+    }
+
+    if (msg.type === 'handout_show' && p.handout) {
+      if (stateMod.data.settings.role !== 'dm') {
+        if (Array.isArray(p.handouts)) {
+          stateMod.data.handouts = p.handouts.map(stateMod.createDefaultHandout);
+        }
+        stateMod.save();
+        stateMod.emit('handout_popup', stateMod.createDefaultHandout(p.handout));
+        stateMod.emit('change', { source: 'remote_handout' });
+      }
+      return;
+    }
+
+    if (msg.type === 'handout_hide') {
+      if (stateMod.data.settings.role !== 'dm') {
+        if (Array.isArray(p.handouts)) {
+          stateMod.data.handouts = p.handouts.map(stateMod.createDefaultHandout);
+        }
+        stateMod.save();
+        stateMod.emit('handout_close', p.handoutId || '');
+        stateMod.emit('change', { source: 'remote_handout_hide' });
+      }
+      return;
+    }
+
+    if (msg.type === 'journal_sync' && Array.isArray(p.journal)) {
+      stateMod.data.journal = p.journal.map(stateMod.createDefaultJournalEntry);
+      stateMod.save();
+      stateMod.emit('journal_change', { source: 'remote_journal' });
+      return;
+    }
+
+    if (msg.type === 'homebrew_sync' && Array.isArray(p.homebrew)) {
+      stateMod.data.homebrew = p.homebrew.map(stateMod.createDefaultHomebrew);
+      stateMod.save();
+      stateMod.emit('change', { source: 'remote_homebrew' });
     }
   }
 
@@ -495,12 +641,20 @@
     switchBroker: switchBroker,
     broadcastFullSync: broadcastFullSync,
     buildSanitizedLoot: buildSanitizedLoot,
+    buildSanitizedShops: buildSanitizedShops,
+    buildSanitizedHandouts: buildSanitizedHandouts,
     publishCharacterUpdate: publishCharacterUpdate,
     publishCharacterAdd: publishCharacterAdd,
     publishCharacterDelete: publishCharacterDelete,
     publishCombatUpdate: publishCombatUpdate,
     publishLootUpdate: publishLootUpdate,
     publishLootClaim: publishLootClaim,
+    publishShopUpdate: publishShopUpdate,
+    publishShopBuy: publishShopBuy,
+    publishHandoutShow: publishHandoutShow,
+    publishHandoutHide: publishHandoutHide,
+    publishJournalSync: publishJournalSync,
+    publishHomebrewSync: publishHomebrewSync,
     publishDiceRoll: publishDiceRoll,
     getStatusInfo: getStatusInfo,
     cleanRoomCode: cleanRoomCode

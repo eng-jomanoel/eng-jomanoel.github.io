@@ -94,6 +94,10 @@
       deathSaves: o.deathSaves || { ok: 0, fail: 0 },
       exhaustion: o.exhaustion || 0,
       conditions: o.conditions ? o.conditions.slice() : [],
+      concentration: o.concentration ? {
+        active: Boolean(o.concentration.active),
+        spell: o.concentration.spell || ''
+      } : { active: false, spell: '' },
 
       abilities: o.abilities || {
         for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10
@@ -292,6 +296,119 @@
     ];
   }
 
+  function createDefaultShop(overrides) {
+    var o = overrides || {};
+    return {
+      id: o.id || utils.uid('shop'),
+      name: o.name || 'Mercador',
+      revealed: Boolean(o.revealed),
+      items: Array.isArray(o.items) ? o.items.map(function (it) {
+        return {
+          id: (it && it.id) || utils.uid('sitem'),
+          name: (it && it.name) || 'Item',
+          qty: Math.max(0, utils.toInt(it && it.qty, 1)),
+          pricePo: Math.max(0, utils.toInt(it && it.pricePo, 0)),
+          pricePp: Math.max(0, utils.toInt(it && it.pricePp, 0)),
+          tag: (it && it.tag) || 'Equipamento',
+          notes: (it && it.notes) || ''
+        };
+      }) : [],
+      updatedAt: o.updatedAt || Date.now()
+    };
+  }
+
+  function normalizeShop(raw) {
+    return createDefaultShop(raw);
+  }
+
+  function createDefaultPreset(overrides) {
+    var o = overrides || {};
+    return {
+      id: o.id || utils.uid('preset'),
+      name: o.name || 'Encontro Salvo',
+      entries: Array.isArray(o.entries) ? o.entries.map(function (e) {
+        return {
+          name: (e && e.name) || 'Criatura',
+          hpMax: Math.max(1, utils.toInt(e && e.hpMax, 10)),
+          ac: Math.max(1, utils.toInt(e && e.ac, 12)),
+          initBonus: utils.toInt(e && e.initBonus, 0),
+          notes: (e && e.notes) || '',
+          showHpToPlayers: Boolean(e && e.showHpToPlayers)
+        };
+      }) : []
+    };
+  }
+
+  function createDefaultHomebrew(overrides) {
+    var o = overrides || {};
+    return {
+      id: o.id || utils.uid('hb'),
+      category: o.category || 'items', // 'creatures' | 'spells' | 'weapons' | 'items'
+      name: o.name || 'Criação Custom',
+      stats: o.stats || {},
+      notes: o.notes || '',
+      updatedAt: o.updatedAt || Date.now()
+    };
+  }
+
+  function createDefaultHandout(overrides) {
+    var o = overrides || {};
+    return {
+      id: o.id || utils.uid('handout'),
+      title: o.title || 'Documento / Imagem',
+      imageUrl: o.imageUrl || '',
+      text: o.text || '',
+      shown: Boolean(o.shown),
+      shownAt: o.shownAt || 0
+    };
+  }
+
+  function createDefaultJournalEntry(overrides) {
+    var o = overrides || {};
+    return {
+      id: o.id || utils.uid('jrn'),
+      ts: o.ts || Date.now(),
+      author: o.author || 'Mesa',
+      category: o.category || 'Missão',
+      title: o.title || 'Anotação',
+      text: o.text || '',
+      done: Boolean(o.done)
+    };
+  }
+
+  function createSeedPresets() {
+    return [
+      createDefaultPreset({
+        id: 'preset_exemplo_1',
+        name: 'Emboscada Goblin (Exemplo)',
+        entries: [
+          { name: 'Chefe Goblin', hpMax: 21, ac: 15, initBonus: 2, notes: 'CIM: +4 (1d6+2) | Liderança', showHpToPlayers: false },
+          { name: 'Goblin Arqueiro 1', hpMax: 10, ac: 13, initBonus: 2, notes: 'Arco Curto: +4 (1d6+2)', showHpToPlayers: false },
+          { name: 'Goblin Arqueiro 2', hpMax: 10, ac: 13, initBonus: 2, notes: 'Arco Curto: +4 (1d6+2)', showHpToPlayers: false }
+        ]
+      })
+    ];
+  }
+
+  function createSeedHomebrew() {
+    return [
+      createDefaultHomebrew({
+        id: 'hb_exemplo_1',
+        category: 'items',
+        name: 'Elixir da Brasa (Custom)',
+        stats: { tag: 'Consumível Custom' },
+        notes: 'Ação Bônus: recupera 2d4+2 PV e causa +1d4 de fogo no próximo ataque.'
+      }),
+      createDefaultHomebrew({
+        id: 'hb_exemplo_2',
+        category: 'creatures',
+        name: 'Lobo das Cinzas (Custom)',
+        stats: { hpMax: 26, ac: 14, initBonus: 3, cr: '1' },
+        notes: 'Mordida Flamejante: +5 para acertar, 2d6+3 (1d6 perf + 1d6 fogo) e derruba (CD 12 FOR).'
+      })
+    ];
+  }
+
   function createDefaultDmNotes() {
     return [
       {
@@ -318,10 +435,16 @@
     combat: {
       round: 1,
       activeIndex: 0,
-      entries: []
+      entries: [],
+      timers: []
     },
     diceLog: [],
     lootChests: [],
+    shops: [],
+    encounterPresets: [],
+    homebrew: [],
+    handouts: [],
+    journal: [],
     dmNotes: [],
     settings: {
       theme: 'dark',
@@ -414,6 +537,50 @@
     return null;
   }
 
+  function getShopById(id) {
+    for (var i = 0; i < state.shops.length; i++) {
+      if (state.shops[i].id === id) {
+        return state.shops[i];
+      }
+    }
+    return null;
+  }
+
+  function getConcentrationDc(damage) {
+    return Math.max(10, Math.floor(Math.abs(utils.toInt(damage, 0)) / 2));
+  }
+
+  function deductCoinsFromCharacter(charObj, costPo, costPp) {
+    if (!charObj) return false;
+    var cur = charObj.currency || { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 };
+    var origPl = Math.max(0, utils.toInt(cur.pl, 0));
+    var origPo = Math.max(0, utils.toInt(cur.po, 0));
+    var origPe = Math.max(0, utils.toInt(cur.pe, 0));
+    var origPp = Math.max(0, utils.toInt(cur.pp, 0));
+    var origPc = Math.max(0, utils.toInt(cur.pc, 0));
+
+    var totalCopper = origPl * 1000 + origPo * 100 + origPe * 50 + origPp * 10 + origPc;
+    var priceCopper = Math.max(0, utils.toInt(costPo, 0)) * 100 + Math.max(0, utils.toInt(costPp, 0)) * 10;
+    if (totalCopper < priceCopper) {
+      return false;
+    }
+
+    var rem = totalCopper - priceCopper;
+    var newPl = Math.min(origPl, Math.floor(rem / 1000));
+    rem -= newPl * 1000;
+    var newPe = Math.min(origPe, Math.floor(rem / 50));
+    rem -= newPe * 50;
+    var newPo = Math.floor(rem / 100);
+    rem %= 100;
+    var newPp = Math.floor(rem / 10);
+    rem %= 10;
+    var newPc = rem;
+
+    charObj.currency = { pc: newPc, pp: newPp, pe: newPe, po: newPo, pl: newPl };
+    charObj.updatedAt = Date.now();
+    return true;
+  }
+
   function addItemToCharacterInventory(charObj, itemData) {
     if (!charObj || !itemData) return;
     if (!Array.isArray(charObj.inventory)) {
@@ -485,6 +652,11 @@
       combat: state.combat,
       diceLog: state.diceLog.slice(0, 40),
       lootChests: state.lootChests,
+      shops: state.shops,
+      encounterPresets: state.encounterPresets,
+      homebrew: state.homebrew,
+      handouts: state.handouts,
+      journal: state.journal,
       settings: state.settings
     };
     utils.lsSet(STORAGE_KEY, JSON.stringify(payload));
@@ -506,7 +678,8 @@
           state.combat = {
             round: utils.toInt(parsed.combat.round, 1),
             activeIndex: utils.toInt(parsed.combat.activeIndex, 0),
-            entries: parsed.combat.entries
+            entries: parsed.combat.entries,
+            timers: Array.isArray(parsed.combat.timers) ? parsed.combat.timers : []
           };
         }
         if (parsed && Array.isArray(parsed.diceLog)) {
@@ -516,6 +689,31 @@
           state.lootChests = parsed.lootChests.map(normalizeChest);
         } else {
           state.lootChests = [];
+        }
+        if (parsed && Array.isArray(parsed.shops)) {
+          state.shops = parsed.shops.map(normalizeShop);
+        } else {
+          state.shops = [];
+        }
+        if (parsed && Array.isArray(parsed.encounterPresets)) {
+          state.encounterPresets = parsed.encounterPresets.map(createDefaultPreset);
+        } else {
+          state.encounterPresets = createSeedPresets();
+        }
+        if (parsed && Array.isArray(parsed.homebrew)) {
+          state.homebrew = parsed.homebrew.map(createDefaultHomebrew);
+        } else {
+          state.homebrew = createSeedHomebrew();
+        }
+        if (parsed && Array.isArray(parsed.handouts)) {
+          state.handouts = parsed.handouts.map(createDefaultHandout);
+        } else {
+          state.handouts = [];
+        }
+        if (parsed && Array.isArray(parsed.journal)) {
+          state.journal = parsed.journal.map(createDefaultJournalEntry);
+        } else {
+          state.journal = [];
         }
         if (parsed && parsed.settings) {
           var s = parsed.settings;
@@ -529,10 +727,14 @@
       } catch (e) {
         state.characters = createSeedCharacters();
         state.lootChests = createSeedChests();
+        state.encounterPresets = createSeedPresets();
+        state.homebrew = createSeedHomebrew();
       }
     } else {
       state.characters = createSeedCharacters();
       state.lootChests = createSeedChests();
+      state.encounterPresets = createSeedPresets();
+      state.homebrew = createSeedHomebrew();
     }
 
     if (state.characters.length === 0) {
@@ -582,11 +784,16 @@
 
   function exportJson() {
     return JSON.stringify({
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       characters: state.characters,
       combat: state.combat,
       lootChests: state.lootChests,
+      shops: state.shops,
+      encounterPresets: state.encounterPresets,
+      homebrew: state.homebrew,
+      handouts: state.handouts,
+      journal: state.journal,
       dmNotes: state.dmNotes
     }, null, 2);
   }
@@ -598,10 +805,30 @@
     }
     state.characters = parsed.characters.map(normalizeCharacter);
     if (parsed.combat && Array.isArray(parsed.combat.entries)) {
-      state.combat = parsed.combat;
+      state.combat = {
+        round: utils.toInt(parsed.combat.round, 1),
+        activeIndex: utils.toInt(parsed.combat.activeIndex, 0),
+        entries: parsed.combat.entries,
+        timers: Array.isArray(parsed.combat.timers) ? parsed.combat.timers : []
+      };
     }
     if (Array.isArray(parsed.lootChests)) {
       state.lootChests = parsed.lootChests.map(normalizeChest);
+    }
+    if (Array.isArray(parsed.shops)) {
+      state.shops = parsed.shops.map(normalizeShop);
+    }
+    if (Array.isArray(parsed.encounterPresets)) {
+      state.encounterPresets = parsed.encounterPresets.map(createDefaultPreset);
+    }
+    if (Array.isArray(parsed.homebrew)) {
+      state.homebrew = parsed.homebrew.map(createDefaultHomebrew);
+    }
+    if (Array.isArray(parsed.handouts)) {
+      state.handouts = parsed.handouts.map(createDefaultHandout);
+    }
+    if (Array.isArray(parsed.journal)) {
+      state.journal = parsed.journal.map(createDefaultJournalEntry);
     }
     if (Array.isArray(parsed.dmNotes) && parsed.dmNotes.length > 0) {
       state.dmNotes = parsed.dmNotes;
@@ -616,9 +843,14 @@
 
   function resetToExamples() {
     state.characters = createSeedCharacters();
-    state.combat = { round: 1, activeIndex: 0, entries: [] };
+    state.combat = { round: 1, activeIndex: 0, entries: [], timers: [] };
     state.diceLog = [];
     state.lootChests = createSeedChests();
+    state.shops = [];
+    state.encounterPresets = createSeedPresets();
+    state.homebrew = createSeedHomebrew();
+    state.handouts = [];
+    state.journal = [];
     if (state.settings.activeTab !== 'dm') {
       state.settings.activeTab = state.characters[0].id;
     }
@@ -635,6 +867,12 @@
     normalizeCharacter: normalizeCharacter,
     createDefaultChest: createDefaultChest,
     normalizeChest: normalizeChest,
+    createDefaultShop: createDefaultShop,
+    normalizeShop: normalizeShop,
+    createDefaultPreset: createDefaultPreset,
+    createDefaultHomebrew: createDefaultHomebrew,
+    createDefaultHandout: createDefaultHandout,
+    createDefaultJournalEntry: createDefaultJournalEntry,
     getProfBonus: getProfBonus,
     getSaveTotal: getSaveTotal,
     getSkillTotal: getSkillTotal,
@@ -642,6 +880,9 @@
     getPassivePerception: getPassivePerception,
     getCharacterById: getCharacterById,
     getChestById: getChestById,
+    getShopById: getShopById,
+    getConcentrationDc: getConcentrationDc,
+    deductCoinsFromCharacter: deductCoinsFromCharacter,
     addItemToCharacterInventory: addItemToCharacterInventory,
     addCoinsToCharacter: addCoinsToCharacter,
     load: load,
