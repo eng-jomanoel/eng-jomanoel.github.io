@@ -24,6 +24,10 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
   - **📊 Resumo da Sessão, Estatísticas de Dados & Crônica Markdown**: análise ao vivo das rolagens (total, críticos `20`, falhas `1`, média do d20, sorte por jogador — ocultando rolagens secretas para jogadores) e gerador de **Crônica em Markdown** pronta para copiar, baixar `.md` ou salvar no Diário, respeitando a privacidade DM vs Jogador.
 - **Grimório Offline 5.5e (`📖 Grimório Offline 5.5e`) & Impressão / PDF (`🖨️ Imprimir / PDF`)**:
   - **📖 Grimório Offline 5.5e PT-BR & Upcast**: 44 magias essenciais 5.5e em PT-BR (Truques a 5º Círculo) disponíveis 100% offline, com filtros por círculo/escola/classe/concentração/ritual, calculadora automática de **Upcast** por nível de espaço, botão **➕ Adicionar à Ficha**, **🎲 Rolar** direto na gaveta de dados e **🧠 Concentrar** integrado à ficha.
+- **Mapas Prontos (`🗺️ Mapas Prontos`), Guia de Condições (`⚡ Guia Condições`) & Campanhas/Snapshots (`🗂 Campanhas & Snapshots`)**:
+  - **🗺️ Biblioteca de Mapas Táticos**: 6 cenas prontas em PT-BR (Emboscada na Estrada, Taverna do Javali Dourado, Cripta dos Ossos, Santuário Subterrâneo, Acampamento Bandido, Ponte do Abismo) com props, armadilhas, névoa e NPCs, mais importação/exportação de cenas em JSON (botão no Mapa, barra do DM).
+  - **⚡ Guia de Condições & Exaustão 5.5e**: as 14 condições com regras em PT-BR e cálculo de exaustão (`-2` por nível no d20, `-1,5 m` de deslocamento por nível), com alternância direta na ficha e espelho no rastreador de combate.
+  - **🗂 Campanhas & Snapshots**: até 8 slots nomeados salvos no aparelho, com backup automático antes de iniciar campanha nova (aba DM → Backup).
   - **🖨️ Ficha Imprimível / PDF & Folha Resumo do DM**: gere e imprima (ou baixe `.html` no iPad/iOS) fichas completas em layout limpo `@media print` ou a **Folha Resumo do Grupo para o DM** com CA, PV, passivas, idiomas e relógios.
 - **Mapa Tático em Tempo Real (`🗺️ Mapa`)**:
   - **Gerador Procedural + Fundo Próprio + Múltiplas Cenas + Zoom (`75%`–`150%`)**: alterne entre cenas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa* ou foto própria).
@@ -83,6 +87,9 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
     ├── ui-macros.js    # Macros dinâmicos de rolagem (@for, @prof, @dc) com JSON
     ├── ui-spellbook.js # Grimório offline 5.5e PT-BR (44 magias) e rolador de upcast
     ├── ui-print.js     # Exportador de ficha imprimível/PDF e folha resumo do DM
+    ├── ui-map-presets.js # Biblioteca de mapas táticos prontos e import/export de cenas
+    ├── ui-conditions.js  # Guia de condições e exaustão 5.5e
+    ├── ui-campaigns.js   # Slots de campanha e snapshots de backup
     ├── ui-loot.js      # Gerenciador de loot do DM e coleta dos jogadores
     ├── ui-shops.js     # Lojas customizadas e compra com moedas
     ├── ui-dm-tools.js  # Modelos de encontro, handouts e geradores

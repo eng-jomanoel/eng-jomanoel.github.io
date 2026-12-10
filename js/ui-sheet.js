@@ -292,6 +292,7 @@
             '<div class="row-wrap">' +
               '<input id="sheet-custom-cond" type="text" placeholder="Condição custom..." style="width:150px; padding:3px 8px; min-height:30px;">' +
               '<button type="button" class="btn btn-xs" data-sheet-action="add-custom-cond">+ Add</button>' +
+              '<button type="button" class="btn btn-xs btn-arcane" data-sheet-action="open-conditions">&#9889; Guia Condições</button>' +
             '</div>' +
           '</div>' +
           '<div class="row-wrap">' + condHtml + '</div>' +
@@ -1007,6 +1008,8 @@
       if (impFileInp) impFileInp.click();
     } else if (action === 'open-print') {
       if (DND.uiPrint) DND.uiPrint.open(ch.id);
+    } else if (action === 'open-conditions') {
+      if (DND.uiConditions) DND.uiConditions.open(ch.id);
     } else if (action === 'open-spellbook') {
       if (DND.uiSpellbook) DND.uiSpellbook.open(ch.id);
     } else if (action === 'toggle-feat-mode') {

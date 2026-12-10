@@ -257,6 +257,7 @@
           '<p class="muted">Salve um arquivo JSON de backup antes ou depois da sessão, ou restaure em outro dispositivo.</p>' +
           '<div class="row-wrap" style="margin-top:8px;">' +
             '<button type="button" class="btn btn-sm btn-primary" data-dm-action="export-json">Exportar Campanha (.json)</button>' +
+            '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="open-campaigns">&#128450; Campanhas &amp; Snapshots</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="trigger-import">Importar JSON</button>' +
             '<input id="dm-import-file" type="file" accept=".json,application/json" class="hidden">' +
             '<button type="button" class="btn btn-sm btn-danger" data-dm-action="reset-examples">Restaurar Exemplos</button>' +
@@ -525,6 +526,10 @@
     } else if (action === 'open-bestiary') {
       if (DND.uiMonsterBuilder) {
         DND.uiMonsterBuilder.open();
+      }
+    } else if (action === 'open-campaigns') {
+      if (DND.uiCampaigns) {
+        DND.uiCampaigns.open();
       }
     } else if (action === 'open-print') {
       if (DND.uiPrint) {

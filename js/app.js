@@ -487,6 +487,9 @@
         if (DND.uiMacros) DND.uiMacros.close();
         if (DND.uiSpellbook) DND.uiSpellbook.close();
         if (DND.uiPrint) DND.uiPrint.close();
+        if (DND.uiMapPresets) DND.uiMapPresets.close();
+        if (DND.uiConditions) DND.uiConditions.close();
+        if (DND.uiCampaigns) DND.uiCampaigns.close();
         if (DND.uiDmTools) DND.uiDmTools.closeHandoutPopup();
       }
     });
@@ -511,6 +514,9 @@
     if (DND.uiMacros) DND.uiMacros.bindEvents();
     if (DND.uiSpellbook) DND.uiSpellbook.bindEvents();
     if (DND.uiPrint) DND.uiPrint.bindEvents();
+    if (DND.uiMapPresets) DND.uiMapPresets.bindEvents();
+    if (DND.uiConditions) DND.uiConditions.bindEvents();
+    if (DND.uiCampaigns) DND.uiCampaigns.bindEvents();
     if (DND.uiDmTools) DND.uiDmTools.bindEvents();
     if (DND.uiMap) DND.uiMap.bindEvents();
     DND.uiSheet.bindEvents();

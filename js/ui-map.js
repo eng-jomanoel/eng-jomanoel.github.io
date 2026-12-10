@@ -721,6 +721,7 @@
             '<select id="map-scene-select" style="width:170px;">' + sceneOpts + '</select>' +
             '<input id="map-scene-name" type="text" value="' + utils.escapeHtml(map.name || '') + '" placeholder="Nome da cena" style="width:150px;">' +
             '<button type="button" class="btn btn-xs btn-primary" data-map-action="new-scene">+ Nova Cena</button>' +
+          '<button type="button" class="btn btn-xs btn-arcane" data-map-action="open-map-presets">&#128506; Mapas Prontos</button>' +
             '<button type="button" class="btn btn-xs btn-danger" data-map-action="del-scene">Excluir</button>' +
           '</div>' +
           '<button type="button" class="btn btn-xs btn-arcane" data-map-action="toggle-tv">&#128250; Modo TV</button>' +
@@ -894,6 +895,10 @@
       stateMod.save();
       if (DND.sync) DND.sync.publishMapAoeClear();
       redraw();
+      return;
+    }
+    if (action === 'open-map-presets' && isDm()) {
+      if (DND.uiMapPresets) DND.uiMapPresets.open();
       return;
     }
     if (action === 'new-scene' && isDm()) {
