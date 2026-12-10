@@ -23,7 +23,7 @@
     smith: {
       name: 'Ferreiro da Vila',
       items: [
-        { name: 'Espada Longa', qty: 2, pricePo: 15, pricePp: 0, tag: 'Arma', notes: '1d8 cortante (Versátil 1d10), Maestria: Sap.' },
+        { name: 'Espada Longa', qty: 2, pricePo: 15, pricePp: 0, tag: 'Arma', notes: '1d8 cortante (Versátil 1d10), Maestria: Debilitar (Sap).' },
         { name: 'Escudo de Aço', qty: 2, pricePo: 10, pricePp: 0, tag: 'Escudo', notes: '+2 na CA.' },
         { name: 'Adaga Prateada', qty: 2, pricePo: 102, pricePp: 0, tag: 'Arma Especial', notes: '1d4 perfurante (prata).' },
         { name: 'Cota de Malha', qty: 1, pricePo: 75, pricePp: 0, tag: 'Armadura Pesada', notes: 'CA 16 (FOR 13, Desv. Furtividade).' }
@@ -32,10 +32,10 @@
     arcane: {
       name: 'Empório Arcano',
       items: [
-        { name: 'Pergaminho de 1º Círculo', qty: 3, pricePo: 25, pricePp: 0, tag: 'Pergaminho', notes: 'Magia de 1º círculo à escolha do DM.' },
+        { name: 'Pergaminho de 1º Círculo', qty: 3, pricePo: 25, pricePp: 0, tag: 'Pergaminho', notes: 'Magia de 1º círculo à escolha do Mestre.' },
         { name: 'Foco Arcano (Cristal)', qty: 2, pricePo: 10, pricePp: 0, tag: 'Foco', notes: 'Substitui componentes sem custo.' },
         { name: 'Pérola de Identificação', qty: 1, pricePo: 100, pricePp: 0, tag: 'Componente', notes: 'Componente para a magia Identificar.' },
-        { name: 'Mochila de Carga (Bag of Holding)', qty: 1, pricePo: 400, pricePp: 0, tag: 'Mágico (Incomum)', notes: 'Espaço extradimensional até 225 kg.' }
+        { name: 'Mochila de Carga', qty: 1, pricePo: 400, pricePp: 0, tag: 'Mágico (Incomum)', notes: 'Espaço extradimensional até 225 kg.' }
       ]
     }
   };
@@ -55,6 +55,26 @@
     if (DND.sync) {
       DND.sync.publishShopUpdate();
     }
+  }
+
+  var debouncedShopSync = utils.debounce(function () {
+    if (DND.sync) DND.sync.publishShopUpdate();
+  }, 350);
+
+  function formatPlayerBalance(cur) {
+    var c = cur || {};
+    var pl = utils.toInt(c.pl, 0);
+    var po = utils.toInt(c.po, 0);
+    var pe = utils.toInt(c.pe, 0);
+    var pp = utils.toInt(c.pp, 0);
+    var pc = utils.toInt(c.pc, 0);
+    var parts = [];
+    if (pl > 0) parts.push(pl + ' PL');
+    parts.push(po + ' PO');
+    if (pe > 0) parts.push(pe + ' PE');
+    if (pp > 0) parts.push(pp + ' PP');
+    if (pc > 0) parts.push(pc + ' PC');
+    return parts.join(' &bull; ');
   }
 
   function formatPrice(po, pp) {
@@ -77,11 +97,11 @@
 
     var bodyHtml = '';
     if (!current) {
-      bodyHtml = '<p class="muted">Nenhuma loja criada ainda. Clique em "+ Nova Loja" para abrir uma taverna, ferreiro ou mercador.</p>';
+      bodyHtml = '<p class="muted">Nenhuma loja criada ainda. Clique em "+ Nova Loja" para abrir uma taverna, ferreiro ou loja.</p>';
     } else {
       var itemsHtml = '';
       if (current.items.length === 0) {
-        itemsHtml = '<p class="muted">Loja sem itens. Preencha rápido com um modelo acima ou busque na API Open5e.</p>';
+        itemsHtml = '<p class="muted">Loja sem itens. Preencha rápido com um modelo acima ou busque no Compêndio.</p>';
       } else {
         for (var j = 0; j < current.items.length; j++) {
           var it = current.items[j];
@@ -90,7 +110,7 @@
               '<div class="row-between" style="flex-wrap:wrap; margin-bottom:6px;">' +
                 '<input type="text" data-shop-item-field="name" data-idx="' + j + '" value="' + utils.escapeHtml(it.name) + '" placeholder="Nome da mercadoria" style="font-weight:700; flex:1 1 170px; margin-right:6px;">' +
                 '<div class="row-wrap">' +
-                  '<span class="muted">Estq:</span>' +
+                  '<span class="muted">Estoque:</span>' +
                   '<input type="number" min="0" data-shop-item-int="qty" data-idx="' + j + '" value="' + it.qty + '" style="width:52px; padding:3px 6px;">' +
                   '<span class="badge badge-gold">PO <input type="number" min="0" data-shop-item-int="pricePo" data-idx="' + j + '" value="' + it.pricePo + '" style="width:56px; display:inline-block; padding:2px 5px; margin-left:3px;"></span>' +
                   '<span class="badge">PP <input type="number" min="0" data-shop-item-int="pricePp" data-idx="' + j + '" value="' + it.pricePp + '" style="width:48px; display:inline-block; padding:2px 5px; margin-left:3px;"></span>' +
@@ -110,7 +130,7 @@
           '<input id="shop-name-input" type="text" value="' + utils.escapeHtml(current.name) + '" placeholder="Nome da Loja" style="flex:1 1 200px; font-weight:700; margin-right:8px;">' +
           '<div class="row-wrap">' +
             '<button type="button" class="btn btn-sm ' + (current.revealed ? 'btn-heal' : 'btn-ghost') + '" data-shop-action="toggle-reveal">' +
-              (current.revealed ? '&#127978; Loja Aberta aos Jogadores' : '&#128274; Loja Fechada (Só DM)') +
+              (current.revealed ? '&#127978; Loja Aberta aos Jogadores' : '&#128274; Loja Fechada (Só Mestre)') +
             '</button>' +
             '<button type="button" class="btn btn-sm btn-danger" data-shop-action="del-shop">Excluir Loja</button>' +
           '</div>' +
@@ -119,8 +139,8 @@
           '<button type="button" class="btn btn-xs" data-shop-preset="alchemist">&#10024; Alquimista</button>' +
           '<button type="button" class="btn btn-xs" data-shop-preset="smith">&#10024; Ferreiro</button>' +
           '<button type="button" class="btn btn-xs" data-shop-preset="arcane">&#10024; Arcanista</button>' +
-          '<button type="button" class="btn btn-xs btn-primary" data-shop-action="open-compendium">&#128214; Buscar Item (API)</button>' +
-          '<button type="button" class="btn btn-xs" data-shop-action="add-item">+ Item Custom</button>' +
+          '<button type="button" class="btn btn-xs btn-primary" data-shop-action="open-compendium">&#128214; Buscar Item</button>' +
+          '<button type="button" class="btn btn-xs" data-shop-action="add-item">+ Item Personalizado</button>' +
         '</div>' +
         itemsHtml;
     }
@@ -129,7 +149,7 @@
       '<div class="card">' +
         '<div class="card-header" style="flex-wrap:wrap;">' +
           '<div>' +
-            '<h3 class="card-title">&#127978; Lojas &amp; Mercadores</h3>' +
+            '<h3 class="card-title">&#127978; Lojas</h3>' +
             '<span class="muted">Abra uma loja para os jogadores comprarem direto com suas moedas</span>' +
           '</div>' +
           '<button type="button" class="btn btn-sm btn-primary" data-shop-action="add-shop">+ Nova Loja</button>' +
@@ -160,7 +180,7 @@
           '<div class="row-between loot-player-row">' +
             '<div style="flex:1 1 180px; margin-right:8px;">' +
               '<strong>' + utils.escapeHtml(it.name) + '</strong> ' +
-              '<span class="badge">Estq: ' + it.qty + '</span> ' +
+              '<span class="badge">Estoque: ' + it.qty + '</span> ' +
               '<span class="badge badge-gold">' + utils.escapeHtml(priceLabel) + '</span>' +
               (it.notes ? '<div class="muted">' + utils.escapeHtml(it.notes) + '</div>' : '') +
             '</div>' +
@@ -179,12 +199,12 @@
     }
 
     if (!cards) return '';
-    var cur = activeChar.currency || { po: 0, pp: 0 };
+    var cur = activeChar.currency || { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 };
     return '' +
       '<div class="card loot-player-banner">' +
         '<div class="card-header">' +
-          '<h3 class="card-title">&#127978; Mercadores Abertos</h3>' +
-          '<span class="badge badge-gold">Seu saldo: ' + utils.toInt(cur.po, 0) + ' PO &bull; ' + utils.toInt(cur.pp, 0) + ' PP</span>' +
+          '<h3 class="card-title">&#127978; Lojas Abertas</h3>' +
+          '<span class="badge badge-gold">Seu saldo: ' + formatPlayerBalance(cur) + '</span>' +
         '</div>' +
         cards +
       '</div>';
@@ -203,7 +223,7 @@
 
     if (action === 'add-shop') {
       var newShop = stateMod.createDefaultShop({
-        name: 'Mercador #' + ((stateMod.data.shops || []).length + 1),
+        name: 'Loja #' + ((stateMod.data.shops || []).length + 1),
         revealed: false
       });
       stateMod.data.shops.push(newShop);
@@ -252,18 +272,33 @@
     var presetKey = target.getAttribute('data-shop-preset');
     if (presetKey && SHOP_PRESETS[presetKey]) {
       var tpl = SHOP_PRESETS[presetKey];
-      shop.name = tpl.name;
+      var curShopName = String(shop.name || '').trim();
+      if (!curShopName || /^(Mercador|Loja)\s*#\d+$/i.test(curShopName) || /^Nova Loja$/i.test(curShopName)) {
+        shop.name = tpl.name;
+      }
       for (var i = 0; i < tpl.items.length; i++) {
         var pi = tpl.items[i];
-        shop.items.push({
-          id: utils.uid('sitem'),
-          name: pi.name,
-          qty: pi.qty,
-          pricePo: pi.pricePo,
-          pricePp: pi.pricePp,
-          tag: pi.tag,
-          notes: pi.notes
-        });
+        var targetItemName = String(pi.name || '').trim().toLowerCase();
+        var existingItem = null;
+        for (var ex = 0; ex < shop.items.length; ex++) {
+          if (String(shop.items[ex].name || '').trim().toLowerCase() === targetItemName) {
+            existingItem = shop.items[ex];
+            break;
+          }
+        }
+        if (existingItem) {
+          existingItem.qty = Math.max(0, utils.toInt(existingItem.qty, 0)) + utils.toInt(pi.qty, 1);
+        } else {
+          shop.items.push({
+            id: utils.uid('sitem'),
+            name: pi.name,
+            qty: pi.qty,
+            pricePo: pi.pricePo,
+            pricePp: pi.pricePp,
+            tag: pi.tag,
+            notes: pi.notes
+          });
+        }
       }
       shop.updatedAt = Date.now();
       syncShopsOut();
@@ -293,11 +328,16 @@
 
     if (el.id === 'shop-name-input') {
       shop.name = el.value;
-      var btn = document.querySelector('[data-shop-select="' + shop.id + '"]');
-      if (btn) btn.innerHTML = (shop.revealed ? '&#127978; ' : '&#128274; ') + utils.escapeHtml(el.value || 'Loja');
+      var shopBtns = document.querySelectorAll('[data-shop-select]');
+      for (var sb = 0; sb < shopBtns.length; sb++) {
+        if (shopBtns[sb].getAttribute('data-shop-select') === shop.id) {
+          shopBtns[sb].innerHTML = (shop.revealed ? '&#127978; ' : '&#128274; ') + utils.escapeHtml(el.value || 'Loja');
+          break;
+        }
+      }
       shop.updatedAt = Date.now();
       stateMod.save();
-      if (shop.revealed && DND.sync) DND.sync.publishShopUpdate();
+      if (shop.revealed) debouncedShopSync();
       return true;
     }
 
@@ -311,7 +351,7 @@
       if (intField) it[intField] = Math.max(0, utils.toInt(el.value, 0));
       shop.updatedAt = Date.now();
       stateMod.save();
-      if (shop.revealed && DND.sync) DND.sync.publishShopUpdate();
+      if (shop.revealed) debouncedShopSync();
       return true;
     }
 

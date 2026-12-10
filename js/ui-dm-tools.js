@@ -13,7 +13,7 @@
   var activePopupHandout = null;
 
   var NPC_NAMES = ['Alaric', 'Brina', 'Caelum', 'Daria', 'Eldrin', 'Fiora', 'Garrick', 'Helena', 'Ivor', 'Kora', 'Lorian', 'Mira', 'Orin', 'Soren', 'Talia', 'Vesper'];
-  var NPC_SPECIES = ['Humano', 'Anão', 'Elfo', 'Halfling', 'Draconato', 'Gnomo', 'Tiefling', 'Orc (5.5e)'];
+  var NPC_SPECIES = ['Humano', 'Anão', 'Elfo', 'Halfling', 'Draconato', 'Gnomo', 'Tiefling', 'Orc'];
   var NPC_JOBS = ['Ferreiro', 'Estalajadeiro', 'Mercador viajante', 'Guarda da cidade', 'Erudito', 'Batedor', 'Sacerdote', 'Contrabandista', 'Alquimista', 'Taverneiro'];
   var NPC_TRAITS = ['Cicatriz no queixo', 'Olhos de cores diferentes', 'Sotaque cantado', 'Sempre limpa uma moeda', 'Tosse seca constante', 'Usa um chapéu enorme', 'Fala rápido demais', 'Desconfiado de magia'];
   var NPC_SECRETS = ['Deve dinheiro à guilda local', 'Viu uma criatura estranha ontem à noite', 'Esconde um mapa antigo no sótão', 'É informante da guarda', 'Perdeu uma relíquia de família na estrada'];
@@ -59,11 +59,7 @@
       stateMod.data.worldTime = stateMod.createDefaultWorldTime();
     }
     var wt = stateMod.data.worldTime;
-    var totalMin = wt.hour * 60 + wt.minute + utils.toInt(deltaMin, 0);
-    while (totalMin < 0) {
-      totalMin += 1440;
-      if (wt.day > 1) wt.day -= 1;
-    }
+    var totalMin = wt.hour * 60 + wt.minute + Math.max(0, utils.toInt(deltaMin, 0));
     while (totalMin >= 1440) {
       totalMin -= 1440;
       wt.day += 1;
@@ -111,16 +107,16 @@
                   '<option value="opportunity"' + (clk.kind === 'opportunity' ? ' selected' : '') + '>&#10024; Oportunidade</option>' +
                 '</select>' +
                 '<select data-clock-idx="' + i + '" data-clock-field="segments" style="width:86px;">' +
-                  '<option value="4"' + (clk.segments === 4 ? ' selected' : '') + '>4 fat.</option>' +
-                  '<option value="6"' + (clk.segments === 6 ? ' selected' : '') + '>6 fat.</option>' +
-                  '<option value="8"' + (clk.segments === 8 ? ' selected' : '') + '>8 fat.</option>' +
-                  '<option value="10"' + (clk.segments === 10 ? ' selected' : '') + '>10 fat.</option>' +
-                  '<option value="12"' + (clk.segments === 12 ? ' selected' : '') + '>12 fat.</option>' +
+                  '<option value="4"' + (clk.segments === 4 ? ' selected' : '') + '>4 seg.</option>' +
+                  '<option value="6"' + (clk.segments === 6 ? ' selected' : '') + '>6 seg.</option>' +
+                  '<option value="8"' + (clk.segments === 8 ? ' selected' : '') + '>8 seg.</option>' +
+                  '<option value="10"' + (clk.segments === 10 ? ' selected' : '') + '>10 seg.</option>' +
+                  '<option value="12"' + (clk.segments === 12 ? ' selected' : '') + '>12 seg.</option>' +
                 '</select>' +
               '</div>' +
               '<div class="row-wrap">' +
                 '<button type="button" class="btn btn-xs btn-ghost ' + (clk.visibleToPlayers !== false ? 'is-active' : '') + '" data-clock-toggle-vis="' + i + '">' +
-                  (clk.visibleToPlayers !== false ? '&#128065; Visível' : '&#128274; Só DM') +
+                  (clk.visibleToPlayers !== false ? '&#128065; Visível' : '&#128274; Só Mestre') +
                 '</button>' +
                 '<button type="button" class="btn btn-xs btn-danger" data-clock-del="' + i + '">&#10005;</button>' +
               '</div>' +
@@ -141,8 +137,8 @@
       '<div class="grid-2" style="margin-bottom:16px;">' +
         '<div class="card">' +
           '<div class="card-header">' +
-            '<h3 class="card-title">' + getTimeOfDayEmoji(wt.hour) + ' Tempo do Mundo &amp; Clima</h3>' +
-            '<span class="badge badge-gold">Dia ' + wt.day + ' &bull; ' + formatWorldClockStr(wt) + '</span>' +
+            '<h3 class="card-title"><span id="world-time-emoji">' + getTimeOfDayEmoji(wt.hour) + '</span> Tempo do Mundo &amp; Clima</h3>' +
+            '<span id="world-time-badge" class="badge badge-gold">Dia ' + wt.day + ' &bull; ' + formatWorldClockStr(wt) + '</span>' +
           '</div>' +
           '<div class="grid-3">' +
             '<div class="field-group"><label class="field-label">Dia</label><input id="world-day-input" type="number" min="1" value="' + wt.day + '"></div>' +
@@ -184,6 +180,17 @@
         visClocks.push(allClocks[i]);
       }
     }
+    var isDefaultWorld = (
+      utils.toInt(wt.day, 1) === 1 &&
+      utils.toInt(wt.hour, 9) === 9 &&
+      utils.toInt(wt.minute, 0) === 0 &&
+      (wt.weather || 'Céu limpo') === 'Céu limpo' &&
+      (wt.location || 'Estrada da Costa') === 'Estrada da Costa' &&
+      (!wt.moonPhase || wt.moonPhase === 'Crescente')
+    );
+    if (visClocks.length === 0 && isDefaultWorld) {
+      return '';
+    }
     var clocksHtml = '';
     for (var j = 0; j < visClocks.length; j++) {
       var clk = visClocks[j];
@@ -214,7 +221,7 @@
     var presets = stateMod.data.encounterPresets || [];
     var rows = '';
     if (presets.length === 0) {
-      rows = '<p class="muted">Nenhum modelo salvo. Monte seus inimigos no combate acima e clique em "Salvar NPCs do Combate Atual".</p>';
+      rows = '<p class="muted">Nenhum modelo salvo. Monte seus inimigos no combate acima e clique em "Salvar NPCs Atuais".</p>';
     } else {
       for (var i = 0; i < presets.length; i++) {
         var pr = presets[i];
@@ -238,7 +245,7 @@
       '<div class="card">' +
         '<div class="card-header" style="flex-wrap:wrap;">' +
           '<div>' +
-            '<h3 class="card-title">&#128193; Modelos de Encontro (Presets)</h3>' +
+            '<h3 class="card-title">&#128193; Modelos de Encontro</h3>' +
             '<span class="muted">Salve grupos de monstros para puxar em 1 clique</span>' +
           '</div>' +
           '<div class="row-wrap">' +
@@ -254,14 +261,14 @@
     var handouts = stateMod.data.handouts || [];
     var rows = '';
     if (handouts.length === 0) {
-      rows = '<p class="muted">Nenhum handout ainda. Crie cartas, retratos ou mapas por link para exibir na tela dos jogadores.</p>';
+      rows = '<p class="muted">Nenhuma carta ou imagem ainda. Crie cartas, retratos ou mapas por link para exibir na tela dos jogadores.</p>';
     } else {
       for (var i = 0; i < handouts.length; i++) {
         var h = handouts[i];
         rows += '' +
           '<div class="entry-card">' +
             '<div class="row-between" style="flex-wrap:wrap; margin-bottom:6px;">' +
-              '<input type="text" data-handout-field="title" data-idx="' + i + '" value="' + utils.escapeHtml(h.title) + '" placeholder="Título do handout" style="font-weight:700; flex:1 1 180px; margin-right:6px;">' +
+              '<input type="text" data-handout-field="title" data-idx="' + i + '" value="' + utils.escapeHtml(h.title) + '" placeholder="Título da carta ou imagem" style="font-weight:700; flex:1 1 180px; margin-right:6px;">' +
               '<div class="row-wrap">' +
                 '<button type="button" class="btn btn-xs ' + (h.shown ? 'btn-heal' : 'btn-primary') + '" data-handout-show="' + i + '">' +
                   (h.shown ? '&#128250; Reexibir / Ativo' : '&#128250; Mostrar na Mesa') +
@@ -282,10 +289,10 @@
       '<div class="card">' +
         '<div class="card-header">' +
           '<div>' +
-            '<h3 class="card-title">&#128444; Handouts &amp; Imagens para a Mesa</h3>' +
+            '<h3 class="card-title">&#128444; Cartas &amp; Imagens</h3>' +
             '<span class="muted">Envie imagens ou cartas diretamente para a tela dos jogadores</span>' +
           '</div>' +
-          '<button type="button" class="btn btn-sm btn-primary" data-tools-action="add-handout">+ Novo Handout</button>' +
+          '<button type="button" class="btn btn-sm btn-primary" data-tools-action="add-handout">+ Nova Carta / Imagem</button>' +
         '</div>' +
         rows +
       '</div>';
@@ -298,7 +305,7 @@
         '<div class="entry-card" style="margin-top:8px;">' +
           '<div class="row-between" style="margin-bottom:4px;">' +
             '<strong>' + utils.escapeHtml(lastGenerated.title) + '</strong>' +
-            '<button type="button" class="btn btn-xs btn-heal" data-tools-action="save-gen-note">&#128190; Salvar nas Notas do DM</button>' +
+            '<button type="button" class="btn btn-xs btn-heal" data-tools-action="save-gen-note">&#128190; Salvar nas Notas do Mestre</button>' +
           '</div>' +
           '<pre class="compendium-detail">' + utils.escapeHtml(lastGenerated.body) + '</pre>' +
         '</div>';
@@ -309,7 +316,7 @@
         '<div class="card-header"><h3 class="card-title">&#127922; Geradores Rápidos de Improviso</h3></div>' +
         '<div class="row-wrap">' +
           '<button type="button" class="btn btn-sm" data-tools-gen="npc">&#128100; Gerar NPC</button>' +
-          '<button type="button" class="btn btn-sm" data-tools-gen="tavern">&#127866; Gerar Taberna</button>' +
+          '<button type="button" class="btn btn-sm" data-tools-gen="tavern">&#127866; Gerar Taverna</button>' +
           '<button type="button" class="btn btn-sm" data-tools-gen="hook">&#128506; Gerar Gancho</button>' +
         '</div>' +
         resultHtml +
@@ -321,16 +328,21 @@
     var chips = '';
     for (var i = 0; i < list.length; i++) {
       if (list[i] && list[i].shown) {
-        chips += '<button type="button" class="btn btn-xs btn-arcane" data-open-handout="' + utils.escapeHtml(list[i].id) + '">&#128444; ' + utils.escapeHtml(list[i].title || 'Handout') + '</button>';
+        chips += '<button type="button" class="btn btn-xs btn-arcane" data-open-handout="' + utils.escapeHtml(list[i].id) + '">&#128444; ' + utils.escapeHtml(list[i].title || 'Carta / Imagem') + '</button>';
       }
     }
     if (!chips) return '';
     return '' +
       '<div class="card" style="padding:8px 12px;">' +
         '<div class="row-wrap">' +
-          '<strong style="margin-right:6px;">Handouts da Mesa:</strong>' + chips +
+          '<strong style="margin-right:6px;">Cartas &amp; Imagens:</strong>' + chips +
         '</div>' +
       '</div>';
+  }
+
+  function isSafeImageUrl(url) {
+    var s = String(url || '').trim();
+    return /^https?:\/\//i.test(s);
   }
 
   function openHandoutPopup(handout) {
@@ -351,9 +363,13 @@
       return;
     }
     var h = activePopupHandout;
-    var imgHtml = h.imageUrl
-      ? '<div style="text-align:center; margin-bottom:10px;"><img src="' + utils.escapeHtml(h.imageUrl) + '" alt="' + utils.escapeHtml(h.title) + '" class="handout-img"></div>'
-      : '';
+    var imgHtml = '';
+    if (h.imageUrl && isSafeImageUrl(h.imageUrl)) {
+      imgHtml = '<div style="text-align:center; margin-bottom:10px;">' +
+        '<img src="' + utils.escapeHtml(h.imageUrl.trim()) + '" alt="' + utils.escapeHtml(h.title || 'Imagem') + '" class="handout-img" onerror="this.style.display=\'none\'; if(this.nextSibling){this.nextSibling.style.display=\'block\';}">' +
+        '<p class="muted" style="display:none;">Não foi possível carregar a imagem.</p>' +
+      '</div>';
+    }
     var textHtml = h.text
       ? '<pre class="compendium-detail">' + utils.escapeHtml(h.text) + '</pre>'
       : '';
@@ -362,7 +378,7 @@
       '<div class="modal-backdrop" id="handout-modal-backdrop">' +
         '<div class="modal-box modal-box-wide" role="dialog" aria-modal="true">' +
           '<div class="modal-header">' +
-            '<h3 class="card-title">&#128444; ' + utils.escapeHtml(h.title || 'Handout') + '</h3>' +
+            '<h3 class="card-title">&#128444; ' + utils.escapeHtml(h.title || 'Carta / Imagem') + '</h3>' +
             '<button type="button" class="btn btn-xs btn-ghost" data-handout-close="1">&#10005;</button>' +
           '</div>' +
           imgHtml +
@@ -382,7 +398,8 @@
             name: entries[i].name,
             hpMax: entries[i].hpMax,
             ac: entries[i].ac,
-            initBonus: 0,
+            initBonus: utils.toInt(entries[i].initBonus, 0),
+            cr: entries[i].cr || '',
             notes: entries[i].notes || '',
             showHpToPlayers: Boolean(entries[i].showHpToPlayers)
           });
@@ -394,7 +411,12 @@
       }
       var nameInp = document.getElementById('preset-new-name');
       var pName = (nameInp && nameInp.value.trim()) ? nameInp.value.trim() : ('Encontro #' + ((stateMod.data.encounterPresets || []).length + 1));
-      stateMod.data.encounterPresets.push(stateMod.createDefaultPreset({ name: pName, entries: npcs }));
+      var createdPreset = stateMod.createDefaultPreset({ name: pName, entries: npcs });
+      for (var np = 0; np < createdPreset.entries.length; np++) {
+        createdPreset.entries[np].cr = npcs[np].cr || '';
+        createdPreset.entries[np].initBonus = utils.toInt(npcs[np].initBonus, 0);
+      }
+      stateMod.data.encounterPresets.push(createdPreset);
       stateMod.save();
       utils.showToast('Modelo "' + pName + '" salvo!');
       DND.uiDm.render();
@@ -415,9 +437,11 @@
               id: utils.uid('cmb'),
               name: tpl.name,
               init: roll && !roll.error ? roll.total : 10,
+              initBonus: bonus,
               hp: tpl.hpMax,
               hpMax: tpl.hpMax,
               ac: tpl.ac,
+              cr: tpl.cr || '',
               type: 'npc',
               charId: '',
               visibleToPlayers: true,
@@ -456,11 +480,10 @@
       var h = stateMod.data.handouts[utils.toInt(showIdx, -1)];
       if (h) {
         h.shown = true;
-        h.shownAt = Date.now();
         stateMod.save();
         if (DND.sync) DND.sync.publishHandoutShow(h);
         openHandoutPopup(h);
-        utils.showToast('Handout enviado para a mesa!');
+        utils.showToast('Carta / imagem enviada para a mesa!');
         DND.uiDm.render();
       }
       return true;
@@ -506,7 +529,7 @@
     }
     if (genKind === 'tavern') {
       lastGenerated = {
-        title: 'Taberna Rápida',
+        title: 'Taverna Rápida',
         body: 'Nome: O ' + pick(TAVERN_ADJ) + ' ' + pick(TAVERN_NOUN) + '\n' +
           'Estalajadeiro: ' + pick(NPC_NAMES) + ' (' + pick(NPC_TRAITS) + ')\n' +
           'Especialidade: ' + pick(TAVERN_DRINKS) + '\n' +
@@ -647,6 +670,12 @@
       else if (el.id === 'world-hour-input') wt.hour = utils.clampNum(utils.toInt(el.value, 9), 0, 23);
       else if (el.id === 'world-min-input') wt.minute = utils.clampNum(utils.toInt(el.value, 0), 0, 59);
       else if (el.id === 'world-location-input') wt.location = el.value;
+      if (el.id !== 'world-location-input') {
+        var badgeEl = document.getElementById('world-time-badge');
+        if (badgeEl) badgeEl.innerHTML = 'Dia ' + wt.day + ' &bull; ' + formatWorldClockStr(wt);
+        var emojiEl = document.getElementById('world-time-emoji');
+        if (emojiEl) emojiEl.innerHTML = getTimeOfDayEmoji(wt.hour);
+      }
       stateMod.save();
       debouncedWorldSync();
       return true;
@@ -746,7 +775,6 @@
     renderWorldAndClocksSection: renderWorldAndClocksSection,
     renderPlayerWorldAndClocksBar: renderPlayerWorldAndClocksBar,
     renderPlayerHandoutChips: renderPlayerHandoutChips,
-    openHandoutPopup: openHandoutPopup,
     closeHandoutPopup: closeHandoutPopup,
     handleDmToolsClick: handleDmToolsClick,
     handleDmToolsInput: handleDmToolsInput,

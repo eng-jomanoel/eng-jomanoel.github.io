@@ -20,7 +20,7 @@
     { name: 'Cego (Blinded)', desc: 'Falha testes que dependem de visão; ataques feitos têm Desvantagem e ataques contra têm Vantagem.' },
     { name: 'Enfeitiçado (Charmed)', desc: 'Não pode atacar quem o enfeitiçou; o enfeitiçador tem Vantagem em testes sociais contra você.' },
     { name: 'Envenenado (Poisoned)', desc: 'Desvantagem em jogadas de ataque e testes de atributo.' },
-    { name: 'Exaustão (Regra 5.5e)', desc: 'Níveis de 1 a 6. Cada nível aplica -2 cumulativo em TODOS os testes de d20 e reduz o deslocamento em 1,5 m (5 pés). Nível 6 = morte. -1 nível por Descanso Longo.' },
+    { name: 'Exaustão (Exhaustion)', desc: 'Regra 5.5e: níveis de 1 a 6. Cada nível aplica -2 cumulativo em TODOS os testes de d20 e reduz o deslocamento em 1,5 m (5 pés). Nível 6 = morte. -1 nível por Descanso Longo.' },
     { name: 'Impedido (Restrained)', desc: 'Deslocamento 0, ataques têm Desvantagem, ataques contra têm Vantagem, Desvantagem em salvaguardas de DES.' },
     { name: 'Incapacitado (Incapacitated)', desc: 'Não pode realizar ações, ações bônus ou reações; perde concentração e tem Desvantagem na iniciativa.' },
     { name: 'Inconsciente (Unconscious)', desc: 'Incapacitado, Caído, larga o que segura, falha FOR/DES, ataques contra têm Vantagem e acertos a até 1,5 m são Críticos.' },
@@ -38,7 +38,7 @@
     { name: 'Esquivar (Dodge)', desc: 'Até o próximo turno, ataques contra você têm Desvantagem e você tem Vantagem em salvaguardas de DES.' },
     { name: 'Esconder (Hide)', desc: 'Teste de Furtividade CD 15 (regra 5.5e) para ganhar a condição Invisível até ser encontrado ou atacar.' },
     { name: 'Estudar (Study)', desc: 'Teste de INT (Arcanismo, História, Investigação, Natureza ou Religião) para recordar informações.' },
-    { name: 'Influenciar (Influence)', desc: 'Teste de CAR (Enganação, Intimidação, Atuação ou Persuasão) ou Sabedoria (Lidar com Animais) para mudar atitude de NPC.' },
+    { name: 'Influenciar (Influence)', desc: 'Teste de CAR (Enganação, Intimidação, Atuação ou Persuasão) ou SAB (Lidar com Animais) para mudar atitude de NPC.' },
     { name: 'Magia (Magic)', desc: 'Conjurar uma magia com tempo de 1 Ação ou usar item mágico que exija ação.' },
     { name: 'Preparar (Ready)', desc: 'Define um gatilho e guarda uma ação para disparar como sua Reação até o próximo turno.' },
     { name: 'Procurar (Search)', desc: 'Teste de SAB (Intuição, Medicina, Percepção ou Sobrevivência) para notar algo oculto.' },
@@ -136,14 +136,18 @@
       for (k = 0; k < PRICES_TABLE.length; k++) {
         pRows += '<div class="row-between ref-row"><span>' + utils.escapeHtml(PRICES_TABLE[k][0]) + '</span><strong style="color:var(--accent-primary);">' + utils.escapeHtml(PRICES_TABLE[k][1]) + '</strong></div>';
       }
-      bodyHtml = '<div class="card"><h4 style="margin-bottom:8px; color:var(--accent-primary);">Tabela Rápida de Comércio</h4>' + pRows + '</div>';
+      bodyHtml = '<div class="card">' +
+        '<h4 style="margin-bottom:4px; color:var(--accent-primary);">Tabela Rápida de Comércio</h4>' +
+        '<p class="muted" style="margin-bottom:8px;">Moedas: <strong>1 PL = 10 PO = 100 PP = 1000 PC</strong> (1 PE = 5 PP)</p>' +
+        pRows +
+      '</div>';
     }
 
     rootEl.innerHTML = '' +
       '<div class="modal-backdrop" id="extra-modal-backdrop">' +
-        '<div class="modal-box modal-box-wide" role="dialog" aria-modal="true" aria-label="Escudo do DM">' +
+        '<div class="modal-box modal-box-wide" role="dialog" aria-modal="true" aria-label="Referência Rápida 5.5e">' +
           '<div class="modal-header">' +
-            '<h3 class="card-title">&#128737; Escudo do DM &amp; Referência 5.5e</h3>' +
+            '<h3 class="card-title">&#128737; Referência Rápida 5.5e</h3>' +
             '<button type="button" class="btn btn-xs btn-ghost" data-ref-close="1">&#10005;</button>' +
           '</div>' +
           '<div class="row-wrap" style="margin-bottom:10px;">' + tabsHtml + '</div>' +

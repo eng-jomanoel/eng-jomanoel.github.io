@@ -58,9 +58,6 @@
     render();
     if (opts.autoSearch && uiState.query) {
       runSearch(uiState.query);
-    } else {
-      var inp = document.getElementById('compendium-search-input');
-      if (inp) inp.focus();
     }
   }
 
@@ -105,7 +102,7 @@
       if (mySeq !== uiState.reqSeq) return;
       uiState.loading = false;
       uiState.results = [];
-      uiState.error = 'Erro ao consultar Open5e: ' + (err && err.message ? err.message : 'sem conexão');
+      uiState.error = 'Erro ao consultar o Compêndio: ' + (err && err.message ? err.message : 'sem conexão');
       render();
     });
   }
@@ -144,20 +141,23 @@
         var st = item.hb.stats || {};
         var hpM = Math.max(1, utils.toInt(st.hpMax, 15));
         var initB = utils.toInt(st.initBonus, 0);
+        var rawCr = (st.cr !== undefined && st.cr !== null && String(st.cr).trim() !== 'Custom') ? String(st.cr).trim() : '';
         var roll = DND.dice.rollFormula('1d20' + (initB === 0 ? '' : (initB > 0 ? '+' + initB : String(initB))));
         entry = {
           id: utils.uid('cmb'),
           name: item.hb.name,
           init: roll && !roll.error ? roll.total : 10,
+          initBonus: initB,
           hp: hpM,
           hpMax: hpM,
           ac: Math.max(1, utils.toInt(st.ac, 13)),
+          cr: rawCr,
           type: 'npc',
           charId: '',
           visibleToPlayers: true,
           showHpToPlayers: false,
           conditions: [],
-          notes: (st.cr ? 'ND/CR ' + st.cr + '\n' : '') + (item.hb.notes || '')
+          notes: (rawCr ? 'ND ' + rawCr + '\n' : '') + (item.hb.notes || '')
         };
       } else {
         entry = comp.toCombatEntry(item.raw);
@@ -179,10 +179,10 @@
       var feat = item.isHomebrew ? {
         id: utils.uid('feat'),
         name: item.hb.name,
-        category: (item.hb.stats && item.hb.stats.tag) || 'Magia Custom',
+        category: (item.hb.stats && item.hb.stats.tag) || 'Magia da Mesa',
         uses: 0,
         maxUses: 0,
-        recharge: (item.hb.stats && item.hb.stats.extra) || 'Ação',
+        recharge: 'Ação',
         description: item.hb.notes || ''
       } : comp.toCharacterSpell(item.raw);
       chSpell.features.push(feat);
@@ -203,9 +203,9 @@
       var atk = item.isHomebrew ? {
         id: utils.uid('atk'),
         name: item.hb.name,
-        bonus: (item.hb.stats && item.hb.stats.extra) || '+3',
+        bonus: '+3',
         damage: (item.hb.stats && item.hb.stats.tag) || '1d8',
-        mastery: 'Custom',
+        mastery: 'Personalizada',
         notes: item.hb.notes || ''
       } : comp.toCharacterAttack(item.raw);
       chAtk.attacks.push(atk);
@@ -227,7 +227,7 @@
         id: utils.uid('inv'),
         name: item.hb.name,
         qty: 1,
-        tag: (item.hb.stats && item.hb.stats.tag) || 'Homebrew',
+        tag: (item.hb.stats && item.hb.stats.tag) || 'Criação da Mesa',
         attuned: false,
         notes: item.hb.notes || ''
       } : comp.toInventoryItem(item.raw, item.category);
@@ -250,7 +250,7 @@
         id: utils.uid('loot'),
         name: item.hb.name,
         qty: 1,
-        tag: (item.hb.stats && item.hb.stats.tag) || 'Homebrew',
+        tag: (item.hb.stats && item.hb.stats.tag) || 'Criação da Mesa',
         notes: item.hb.notes || '',
         weight: 1,
         claimedBy: ''
@@ -275,7 +275,7 @@
       }
       var baseInv = item.isHomebrew ? {
         name: item.hb.name,
-        tag: (item.hb.stats && item.hb.stats.tag) || 'Homebrew',
+        tag: (item.hb.stats && item.hb.stats.tag) || 'Criação da Mesa',
         notes: item.hb.notes || ''
       } : comp.toInventoryItem(item.raw, item.category);
       shop.items.push({
@@ -315,15 +315,18 @@
       catBtns += '<button type="button" class="btn btn-xs btn-ghost ' + (cat.key === uiState.category ? 'is-active' : '') + '" data-comp-cat="' + cat.key + '">' + utils.escapeHtml(cat.label) + '</button>';
     }
     if (uiState.category === 'homebrew') {
-      activeCat = { key: 'homebrew', label: '⭐ Meu Homebrew', placeholder: 'Filtrar criações homebrew...' };
+      activeCat = { key: 'homebrew', label: '⭐ Criações da Mesa', placeholder: 'Filtrar criações da mesa...' };
     }
-    catBtns += '<button type="button" class="btn btn-xs btn-ghost ' + (uiState.category === 'homebrew' ? 'is-active' : '') + '" data-comp-cat="homebrew">&#11088; Meu Homebrew</button>';
+    catBtns += '<button type="button" class="btn btn-xs btn-ghost ' + (uiState.category === 'homebrew' ? 'is-active' : '') + '" data-comp-cat="homebrew">&#11088; Criações da Mesa</button>';
 
     var examples = comp.QUICK_EXAMPLES[uiState.category] || [];
     var exChips = '';
     for (var e = 0; e < examples.length; e++) {
       exChips += '<button type="button" class="chip-btn" data-comp-example="' + utils.escapeHtml(examples[e]) + '">' + utils.escapeHtml(examples[e]) + '</button>';
     }
+    var examplesRowHtml = examples.length > 0
+      ? ('<div class="row-wrap" style="margin-bottom:10px;"><span class="muted">Exemplos:</span>' + exChips + '</div>')
+      : '';
 
     var charOpts = '';
     var chars = stateMod.data.characters || [];
@@ -381,12 +384,12 @@
         hbBtns += '<button type="button" class="btn btn-xs btn-danger" data-hb-del="' + utils.escapeHtml(hb.id) + '">&#10005;</button>';
 
         var subInfo = hb.category === 'creatures'
-          ? ('PV ' + ((hb.stats && hb.stats.hpMax) || 15) + ' • CA ' + ((hb.stats && hb.stats.ac) || 13))
+          ? ('PV ' + ((hb.stats && hb.stats.hpMax) || 15) + ' • CA ' + ((hb.stats && hb.stats.ac) || 13) + (hb.stats && hb.stats.cr && hb.stats.cr !== 'Custom' ? ' • ND ' + hb.stats.cr : ''))
           : (((hb.stats && hb.stats.tag) || hb.category));
         hbCards += '' +
           '<div class="entry-card">' +
             '<div class="row-between" style="flex-wrap:wrap;">' +
-              '<div><strong>' + utils.escapeHtml(hb.name) + '</strong> <span class="badge badge-gold">Homebrew</span><div class="muted">' + utils.escapeHtml(subInfo) + '</div></div>' +
+              '<div><strong>' + utils.escapeHtml(hb.name) + '</strong> <span class="badge badge-gold">Criação da Mesa</span><div class="muted">' + utils.escapeHtml(subInfo) + '</div></div>' +
               '<div class="row-wrap">' + hbBtns + '</div>' +
             '</div>' +
             (hb.notes ? '<div class="muted" style="margin-top:4px; white-space:pre-wrap;">' + utils.escapeHtml(hb.notes) + '</div>' : '') +
@@ -397,20 +400,20 @@
         '<form id="hb-create-form" class="card" style="background-color:var(--bg-elevated);">' +
           '<div class="grid-3" style="margin-bottom:6px;">' +
             '<select id="hb-cat">' +
-              '<option value="items">Item / Poção Custom</option>' +
-              '<option value="creatures">Monstro / NPC Custom</option>' +
-              '<option value="weapons">Arma Custom</option>' +
-              '<option value="spells">Magia / Poder Custom</option>' +
+              '<option value="items">Item / Poção</option>' +
+              '<option value="creatures">Monstro / NPC</option>' +
+              '<option value="weapons">Arma</option>' +
+              '<option value="spells">Magia / Poder</option>' +
             '</select>' +
             '<input id="hb-name" type="text" placeholder="Nome (ex: Espada Solar)">' +
-            '<input id="hb-tag" type="text" placeholder="Tag/Dano ou PV/CA (ex: 2d6+4 ou 30/15)">' +
+            '<input id="hb-tag" type="text" placeholder="Tag/Dano ou PV/CA/ND (ex: 2d6+4 ou 30/15/2)">' +
           '</div>' +
-          '<textarea id="hb-notes" placeholder="Regras, efeitos, ataques do homebrew..." style="min-height:54px; margin-bottom:6px;"></textarea>' +
-          '<button type="submit" class="btn btn-sm btn-primary">+ Salvar no Meu Homebrew</button>' +
+          '<textarea id="hb-notes" placeholder="Regras, efeitos, ataques da criação..." style="min-height:54px; margin-bottom:6px;"></textarea>' +
+          '<button type="submit" class="btn btn-sm btn-primary">+ Salvar nas Criações da Mesa</button>' +
         '</form>' +
-        (hbCards || '<p class="muted">Nenhuma criação homebrew encontrada.</p>');
+        (hbCards || '<p class="muted">Nenhuma criação da mesa encontrada.</p>');
     } else if (uiState.loading) {
-      bodyHtml = '<p class="muted" style="padding:16px 0; text-align:center;">Buscando na Open5e...</p>';
+      bodyHtml = '<p class="muted" style="padding:16px 0; text-align:center;">Buscando no Compêndio...</p>';
     } else if (uiState.error) {
       bodyHtml = '<p class="badge badge-danger" style="display:block; padding:10px; white-space:normal;">' + utils.escapeHtml(uiState.error) + '</p>';
     } else if (!uiState.query) {
@@ -427,10 +430,10 @@
           if (isDm) {
             actionBtns += '<button type="button" class="btn btn-xs btn-primary" data-comp-import="combat" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Combate</button>';
           } else {
-            actionBtns += '<span class="muted">Somente DM</span>';
+            actionBtns += '<span class="muted">Somente Mestre</span>';
           }
         } else if (res.category === 'spells') {
-          actionBtns += '<button type="button" class="btn btn-xs btn-arcane" data-comp-import="spell" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Magia na Ficha</button>';
+          actionBtns += '<button type="button" class="btn btn-xs btn-arcane" data-comp-import="spell" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Magia</button>';
         } else if (res.category === 'weapons') {
           actionBtns += '<button type="button" class="btn btn-xs btn-primary" data-comp-import="attack" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Ataque</button>';
           actionBtns += '<button type="button" class="btn btn-xs" data-comp-import="inventory" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Mochila</button>';
@@ -441,7 +444,7 @@
         } else {
           actionBtns += '<button type="button" class="btn btn-xs btn-primary" data-comp-import="inventory" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Mochila</button>';
           if (isDm) {
-            actionBtns += '<button type="button" class="btn btn-xs btn-heal" data-comp-import="loot" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Baú de Loot</button>';
+            actionBtns += '<button type="button" class="btn btn-xs btn-heal" data-comp-import="loot" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Baú</button>';
             actionBtns += '<button type="button" class="btn btn-xs" data-comp-import="shop" data-comp-key="' + utils.escapeHtml(res.key) + '">+ Loja</button>';
           }
         }
@@ -466,10 +469,10 @@
 
     var html = '' +
       '<div class="modal-backdrop" id="compendium-modal-backdrop">' +
-        '<div class="modal-box modal-box-wide" role="dialog" aria-modal="true" aria-label="Compêndio D&D Open5e">' +
+        '<div class="modal-box modal-box-wide" role="dialog" aria-modal="true" aria-label="Compêndio D&D">' +
           '<div class="modal-header">' +
             '<div>' +
-              '<h3 class="card-title">&#128214; Compêndio D&amp;D (Open5e)</h3>' +
+              '<h3 class="card-title">&#128214; Compêndio D&amp;D</h3>' +
               '<span class="muted">Pesquise e importe monstros, magias, poções e itens</span>' +
             '</div>' +
             '<button type="button" class="btn btn-xs btn-ghost" data-comp-action="close">&#10005;</button>' +
@@ -482,9 +485,7 @@
             '<button type="submit" class="btn btn-primary">Buscar</button>' +
           '</form>' +
 
-          '<div class="row-wrap" style="margin-bottom:10px;">' +
-            '<span class="muted">Exemplos:</span>' + exChips +
-          '</div>' +
+          examplesRowHtml +
 
           '<div class="grid-3" style="margin-bottom:10px;">' +
             '<div>' +
@@ -493,7 +494,7 @@
             '</div>' +
             (isDm ? (
               '<div>' +
-                '<label class="field-label">Destino Baú (Loot)</label>' +
+                '<label class="field-label">Destino Baú</label>' +
                 '<select id="compendium-target-chest">' + chestOpts + '</select>' +
               '</div>' +
               '<div>' +
@@ -530,19 +531,19 @@
         var notesEl = document.getElementById('hb-notes');
         var hbName = nameEl ? nameEl.value.trim() : '';
         if (!hbName) {
-          utils.showToast('Digite um nome para o item/monstro homebrew.');
+          utils.showToast('Digite um nome para a criação da mesa.');
           return;
         }
         var hbCat = catEl ? catEl.value : 'items';
         var rawTag = tagEl ? tagEl.value.trim() : '';
-        var stats = { tag: rawTag || 'Custom' };
+        var stats = { tag: rawTag || 'Criação da Mesa' };
         if (hbCat === 'creatures') {
           var parts = rawTag.split('/');
           stats = {
             hpMax: Math.max(1, utils.toInt(parts[0], 20)),
             ac: Math.max(1, utils.toInt(parts[1], 13)),
             initBonus: 1,
-            cr: 'Custom'
+            cr: parts[2] ? parts[2].trim() : ''
           };
         }
         stateMod.data.homebrew.unshift(stateMod.createDefaultHomebrew({
@@ -553,7 +554,7 @@
         }));
         stateMod.save();
         if (DND.sync) DND.sync.publishHomebrewSync();
-        utils.showToast(hbName + ' salvo no Meu Homebrew!');
+        utils.showToast(hbName + ' salvo nas Criações da Mesa!');
         render();
       });
     }
@@ -615,10 +616,20 @@
 
       var hbDel = t.getAttribute('data-hb-del');
       if (hbDel) {
-        stateMod.data.homebrew = stateMod.data.homebrew.filter(function (x) { return x.id !== hbDel; });
-        stateMod.save();
-        if (DND.sync) DND.sync.publishHomebrewSync();
-        render();
+        var hbListDel = stateMod.data.homebrew || [];
+        var hbLabelDel = 'esta criação';
+        for (var hdi = 0; hdi < hbListDel.length; hdi++) {
+          if (hbListDel[hdi].id === hbDel) {
+            hbLabelDel = '"' + hbListDel[hdi].name + '"';
+            break;
+          }
+        }
+        if (confirm('Excluir ' + hbLabelDel + ' das Criações da Mesa?')) {
+          stateMod.data.homebrew = hbListDel.filter(function (x) { return x.id !== hbDel; });
+          stateMod.save();
+          if (DND.sync) DND.sync.publishHomebrewSync();
+          render();
+        }
       }
     });
 
@@ -631,12 +642,21 @@
         uiState.targetShopId = ev.target.value;
       }
     });
+
+    stateMod.on('change', function (info) {
+      if (!uiState.isOpen || uiState.category !== 'homebrew') return;
+      if (info && info.source && info.source.indexOf('compendium_') === 0) return;
+      var activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+      if (activeEl && (activeEl.id === 'hb-name' || activeEl.id === 'hb-tag' || activeEl.id === 'hb-notes' || activeEl.id === 'compendium-search-input')) {
+        return;
+      }
+      render();
+    });
   }
 
   DND.uiCompendium = {
     open: open,
     close: close,
-    bindEvents: bindEvents,
-    render: render
+    bindEvents: bindEvents
   };
 })(typeof window !== 'undefined' ? window : global);

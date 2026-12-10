@@ -10,7 +10,8 @@
 
   var uiState = {
     isOpen: false,
-    filter: 'Todos' // 'Todos' | 'Missão' | 'NPC' | 'Local' | 'Decisão'
+    filter: 'Todos', // 'Todos' | 'Missão' | 'NPC' | 'Local' | 'Decisão'
+    selectedCategory: 'Missão'
   };
 
   function open() {
@@ -90,10 +91,10 @@
           '<form id="journal-add-form" class="card" style="background-color:var(--bg-elevated);">' +
             '<div class="row-wrap" style="margin-bottom:6px;">' +
               '<select id="jrn-cat" style="width:130px;">' +
-                '<option value="Missão">Missão</option>' +
-                '<option value="NPC">NPC</option>' +
-                '<option value="Local">Local</option>' +
-                '<option value="Decisão">Decisão</option>' +
+                '<option value="Missão"' + (uiState.selectedCategory === 'Missão' ? ' selected' : '') + '>Missão</option>' +
+                '<option value="NPC"' + (uiState.selectedCategory === 'NPC' ? ' selected' : '') + '>NPC</option>' +
+                '<option value="Local"' + (uiState.selectedCategory === 'Local' ? ' selected' : '') + '>Local</option>' +
+                '<option value="Decisão"' + (uiState.selectedCategory === 'Decisão' ? ' selected' : '') + '>Decisão</option>' +
               '</select>' +
               '<input id="jrn-title" type="text" placeholder="Título (ex: Resgatar ferreiro na mina)" style="flex:1 1 180px;">' +
             '</div>' +
@@ -118,13 +119,18 @@
           utils.showToast('Digite um título para a anotação.');
           return;
         }
+        var chosenCat = catEl ? catEl.value : 'Missão';
+        uiState.selectedCategory = chosenCat;
         stateMod.data.journal.unshift(stateMod.createDefaultJournalEntry({
-          category: catEl ? catEl.value : 'Missão',
+          category: chosenCat,
           title: title,
           text: textEl ? textEl.value.trim() : '',
           author: stateMod.data.settings.displayName || (stateMod.data.settings.role === 'dm' ? 'Mestre' : 'Jogador')
         }));
         syncJournalOut();
+        if (uiState.filter !== 'Todos' && uiState.filter !== chosenCat) {
+          utils.showToast('Adicionado em "' + chosenCat + '" (oculto pelo filtro "' + uiState.filter + '").');
+        }
         render();
       });
     }
@@ -169,15 +175,35 @@
         }
         var delId = t.getAttribute('data-jrn-del');
         if (delId) {
-          stateMod.data.journal = stateMod.data.journal.filter(function (x) { return x.id !== delId; });
-          syncJournalOut();
-          render();
+          var jList = stateMod.data.journal || [];
+          var jTitle = 'esta anotação';
+          for (var di = 0; di < jList.length; di++) {
+            if (jList[di].id === delId) {
+              jTitle = '"' + jList[di].title + '"';
+              break;
+            }
+          }
+          if (confirm('Excluir ' + jTitle + ' do Diário da Mesa?')) {
+            stateMod.data.journal = jList.filter(function (x) { return x.id !== delId; });
+            syncJournalOut();
+            render();
+          }
         }
       });
     }
 
     stateMod.on('journal_change', function () {
-      if (uiState.isOpen) render();
+      if (!uiState.isOpen) return;
+      var curRoot = document.getElementById('extra-modal-root');
+      if (!curRoot || curRoot.getAttribute('data-owner') !== 'journal') {
+        uiState.isOpen = false;
+        return;
+      }
+      var activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+      if (activeEl && (activeEl.id === 'jrn-title' || activeEl.id === 'jrn-text' || activeEl.id === 'jrn-cat')) {
+        return;
+      }
+      render();
     });
   }
 

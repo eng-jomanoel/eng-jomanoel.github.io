@@ -42,6 +42,8 @@
     }
   }
 
+  var debouncedCombatOut = utils.debounce(syncCombatOut, 350);
+
   function renderPartySection() {
     var chars = stateMod.data.characters || [];
     var cards = '';
@@ -69,7 +71,7 @@
           '</div>' +
           '<div class="row-between" style="margin-top:6px;">' +
             '<span id="dm-party-hp-' + safeCharId + '"><strong>' + ch.hp + '/' + ch.hpMax + '</strong>' + (ch.hpTemp > 0 ? ' (+' + ch.hpTemp + ')' : '') + ' PV</span>' +
-            '<span class="muted">CA ' + ch.ac + ' &bull; PP ' + stateMod.getPassivePerception(ch) + (ch.heroicInspiration ? ' &bull; &#11088;' : '') + '</span>' +
+            '<span class="muted">CA ' + ch.ac + ' &bull; Perc. ' + stateMod.getPassivePerception(ch) + (ch.heroicInspiration ? ' &bull; &#11088;' : '') + '</span>' +
           '</div>' +
           '<div class="hp-bar-track"><div class="' + barCls + '" style="width:' + pct + '%;"></div></div>' +
           '<div class="row-wrap">' +
@@ -102,10 +104,15 @@
     else if (info.difficulty === 'Moderado') diffCls = 'badge badge-gold';
     else if (info.difficulty === 'Alto' || info.difficulty === 'Mortal') diffCls = 'badge badge-danger';
 
+    var unknownCrBadge = info.unknownCrCount > 0
+      ? '<span class="badge badge-danger" title="Monstros sem ND válido não somam XP">&#9888; ' + info.unknownCrCount + ' sem ND</span>'
+      : '';
+
     return '' +
       '<div class="encounter-xp-strip row-between" style="flex-wrap:wrap;">' +
         '<div class="row-wrap">' +
           '<span class="' + diffCls + '">Dificuldade 5.5e: ' + utils.escapeHtml(info.difficulty) + '</span>' +
+          unknownCrBadge +
           '<span class="muted">Total: <strong>' + info.totalXp + ' XP</strong> &bull; Por PJ (' + info.pcCount + '): <strong>' + info.xpPerPc + ' XP</strong></span>' +
           '<span class="muted">(Orçamentos: Baixo ' + info.lowBudget + ' / Mod ' + info.moderateBudget + ' / Alto ' + info.highBudget + ')</span>' +
         '</div>' +
@@ -148,6 +155,7 @@
                 '<button type="button" class="btn btn-xs btn-danger" data-cmb-hp="-5" data-idx="' + i + '">-5</button>' +
                 '<button type="button" class="btn btn-xs btn-danger" data-cmb-hp="-1" data-idx="' + i + '">-1</button>' +
                 '<button type="button" class="btn btn-xs btn-heal" data-cmb-hp="1" data-idx="' + i + '">+1</button>' +
+                '<button type="button" class="btn btn-xs btn-heal" data-cmb-hp="5" data-idx="' + i + '">+5</button>' +
                 '<span class="muted">CA</span>' +
                 '<input type="number" data-cmb-idx="' + i + '" data-cmb-int="ac" value="' + e.ac + '" style="width:52px; text-align:center;">' +
                 (e.type !== 'pc' ? (
@@ -165,13 +173,13 @@
                   (e.showHpToPlayers ? '&#10084; PV Numérico Visível' : '&#128154; Só Status (Ferido/Crítico)') +
                 '</button>' +
                 '<button type="button" class="btn btn-xs btn-ghost" data-cmb-set-turn="' + i + '">Definir Turno</button>' +
-                '<button type="button" class="btn btn-xs btn-ghost ' + (expandedCombatNotes[e.id] ? 'is-active' : '') + '" data-cmb-toggle-notes="' + utils.escapeHtml(e.id) + '">&#128203; Ficha/Notas</button>' +
+                '<button type="button" class="btn btn-xs btn-ghost ' + (expandedCombatNotes[e.id] ? 'is-active' : '') + '" data-cmb-toggle-notes="' + utils.escapeHtml(e.id) + '">&#128203; Ficha / Notas</button>' +
               '</div>' +
               '<button type="button" class="btn btn-xs btn-danger" data-cmb-del="' + i + '">Remover</button>' +
             '</div>' +
             (expandedCombatNotes[e.id] ? (
               '<div class="combat-notes-panel">' +
-                '<label class="field-label">Notas / Statblock Privado (só DM)</label>' +
+                '<label class="field-label">Ficha / Notas Privadas (só Mestre)</label>' +
                 '<textarea data-cmb-idx="' + i + '" data-cmb-field="notes" placeholder="Ataques, PV, habilidades do monstro..." style="min-height:92px;">' + utils.escapeHtml(e.notes || '') + '</textarea>' +
               '</div>'
             ) : '') +
@@ -199,7 +207,7 @@
           '<div class="row-wrap">' +
             '<button type="button" class="btn btn-sm" data-dm-action="pull-party">+ Puxar Grupo</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="add-npc">+ Monstro/NPC</button>' +
-            '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="search-monster">&#128214; Buscar Monstro (API)</button>' +
+            '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="search-monster">&#128214; Buscar Monstro</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="sort-combat">Ordenar</button>' +
             '<button type="button" class="btn btn-sm btn-primary" data-dm-action="next-turn">Próximo Turno &rarr;</button>' +
             '<button type="button" class="btn btn-sm btn-danger" data-dm-action="clear-combat">Limpar</button>' +
@@ -213,7 +221,7 @@
             '<div class="row-wrap">' +
               '<input id="timer-name-input" type="text" placeholder="Ex: Bênção, Tocha..." style="width:150px; padding:3px 8px; min-height:30px;">' +
               '<input id="timer-rounds-input" type="number" min="1" value="10" title="Rodadas" style="width:58px; padding:3px 6px; min-height:30px;">' +
-              '<button type="button" class="btn btn-xs btn-primary" data-dm-action="add-timer">+ Timer</button>' +
+              '<button type="button" class="btn btn-xs btn-primary" data-dm-action="add-timer">+ Duração</button>' +
             '</div>' +
           '</div>' +
           '<div class="row-wrap">' + (timersHtml || '<span class="muted">Nenhum efeito cronometrado. Eles diminuem a cada nova rodada.</span>') + '</div>' +
@@ -235,7 +243,7 @@
         '<div class="card">' +
           '<div class="card-header" style="flex-wrap:wrap;">' +
             '<div>' +
-              '<h3 class="card-title">&#128274; Notas Privadas do DM</h3>' +
+              '<h3 class="card-title">&#128274; Notas Privadas do Mestre</h3>' +
               '<span class="muted">100% local neste aparelho &mdash; nunca enviado na sala</span>' +
             '</div>' +
             '<div class="row-wrap">' +
@@ -247,7 +255,7 @@
           '<div class="field-group">' +
             '<input id="dm-note-title" type="text" value="' + utils.escapeHtml(currentNote.title) + '" placeholder="Título da aba de notas">' +
           '</div>' +
-          '<textarea id="dm-note-content" style="min-height:220px;" placeholder="Segredos, CDs, encontros, itens custom...">' + utils.escapeHtml(currentNote.content) + '</textarea>' +
+          '<textarea id="dm-note-content" style="min-height:220px;" placeholder="Segredos, CDs, encontros, criações da mesa...">' + utils.escapeHtml(currentNote.content) + '</textarea>' +
         '</div>' +
 
         '<div class="card">' +
@@ -274,8 +282,8 @@
     var subNav = '' +
       '<div class="subtabs">' +
         '<button type="button" class="btn btn-sm btn-ghost ' + (dmSubTab === 'combat' ? 'is-active' : '') + '" data-dm-subtab="combat">&#9876; Combate &amp; Grupo</button>' +
-        '<button type="button" class="btn btn-sm btn-ghost ' + (dmSubTab === 'loot' ? 'is-active' : '') + '" data-dm-subtab="loot">&#127873; Loot &amp; Lojas</button>' +
-        '<button type="button" class="btn btn-sm btn-ghost ' + (dmSubTab === 'tools' ? 'is-active' : '') + '" data-dm-subtab="tools">&#128220; Notas, Handouts &amp; Geradores</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost ' + (dmSubTab === 'loot' ? 'is-active' : '') + '" data-dm-subtab="loot">&#127873; Tesouro &amp; Lojas</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost ' + (dmSubTab === 'tools' ? 'is-active' : '') + '" data-dm-subtab="tools">&#128220; Notas &amp; Ferramentas</button>' +
       '</div>';
 
     var content = '';
@@ -350,10 +358,19 @@
       var idx = utils.toInt(target.getAttribute('data-idx'), -1);
       var entry = stateMod.data.combat.entries[idx];
       if (entry) {
-        entry.hp = utils.clampNum(utils.toInt(entry.hp, 0) + utils.toInt(cmbHp, 0), 0, Math.max(1, utils.toInt(entry.hpMax, 1)));
+        var deltaCmb = utils.toInt(cmbHp, 0);
+        entry.hp = utils.clampNum(utils.toInt(entry.hp, 0) + deltaCmb, 0, Math.max(1, utils.toInt(entry.hpMax, 1)));
         if (entry.charId && stateMod.syncCombatHpWithCharacter) {
           var syncedCh = stateMod.syncCombatHpWithCharacter(entry.charId, entry.hp);
-          if (syncedCh && DND.sync) DND.sync.publishCharacterUpdate(syncedCh.id, true);
+          if (syncedCh) {
+            if (DND.sync) DND.sync.publishCharacterUpdate(syncedCh.id, true);
+            if (deltaCmb < 0 && syncedCh.concentration && syncedCh.concentration.active) {
+              var concDcCmb = stateMod.getConcentrationDc(Math.abs(deltaCmb));
+              utils.showToast('Concentração de ' + syncedCh.name + ' (' + (syncedCh.concentration.spell || 'Magia') + '): CON CD ' + concDcCmb);
+            }
+            var tabMiniCmb = document.getElementById('tab-hp-' + syncedCh.id);
+            if (tabMiniCmb) tabMiniCmb.textContent = syncedCh.hp + '/' + syncedCh.hpMax;
+          }
         }
         syncCombatOut();
         render();
@@ -366,7 +383,11 @@
       var tIdx = utils.toInt(target.getAttribute('data-idx'), -1);
       var tEntry = stateMod.data.combat.entries[tIdx];
       if (tEntry) {
-        tEntry[cmbToggle] = tEntry[cmbToggle] === false ? true : !tEntry[cmbToggle];
+        if (cmbToggle === 'visibleToPlayers') {
+          tEntry.visibleToPlayers = !(tEntry.visibleToPlayers !== false);
+        } else {
+          tEntry[cmbToggle] = !tEntry[cmbToggle];
+        }
         syncCombatOut();
         render();
       }
@@ -539,7 +560,7 @@
       if (!Array.isArray(stateMod.data.combat.timers)) {
         stateMod.data.combat.timers = [];
       }
-      stateMod.data.combat.timers.push({ id: utils.uid('tmr'), name: tName, rounds: tRounds, totalRounds: tRounds });
+      stateMod.data.combat.timers.push({ id: utils.uid('tmr'), name: tName, rounds: tRounds });
       syncCombatOut();
       render();
     } else if (action === 'next-turn') {
@@ -604,6 +625,7 @@
     } else if (action === 'reset-examples') {
       if (confirm('Restaurar os personagens de exemplo? Seus dados locais atuais serão substituídos.')) {
         stateMod.resetToExamples();
+        if (DND.sync) DND.sync.broadcastFullSync();
       }
     }
   }
@@ -616,8 +638,13 @@
       var note = ensureActiveNote();
       if (el.id === 'dm-note-title') {
         note.title = el.value;
-        var tabBtn = document.querySelector('[data-dm-note-select="' + note.id + '"]');
-        if (tabBtn) tabBtn.textContent = el.value || 'Nota';
+        var noteBtns = document.querySelectorAll('[data-dm-note-select]');
+        for (var nb = 0; nb < noteBtns.length; nb++) {
+          if (noteBtns[nb].getAttribute('data-dm-note-select') === note.id) {
+            noteBtns[nb].textContent = el.value || 'Nota';
+            break;
+          }
+        }
       } else {
         note.content = el.value;
       }
@@ -632,11 +659,37 @@
       var prop = el.getAttribute('data-cmb-field');
       var intProp = el.getAttribute('data-cmb-int');
       if (prop) entry[prop] = el.value;
-      if (intProp) entry[intProp] = utils.toInt(el.value, 0);
+      if (intProp) {
+        if (intProp === 'hp') {
+          var maxHp = Math.max(1, utils.toInt(entry.hpMax, 1));
+          entry.hp = utils.clampNum(utils.toInt(el.value, 0), 0, maxHp);
+          if (entry.charId && stateMod.syncCombatHpWithCharacter) {
+            var syncedCh = stateMod.syncCombatHpWithCharacter(entry.charId, entry.hp);
+            if (syncedCh) {
+              if (DND.sync) DND.sync.publishCharacterUpdate(syncedCh.id, true);
+              var tabMini = document.getElementById('tab-hp-' + syncedCh.id);
+              if (tabMini) tabMini.textContent = syncedCh.hp + '/' + syncedCh.hpMax;
+              var partyHpEl = document.getElementById('dm-party-hp-' + syncedCh.id);
+              if (partyHpEl) {
+                partyHpEl.innerHTML = '<strong>' + syncedCh.hp + '/' + syncedCh.hpMax + '</strong>' + (syncedCh.hpTemp > 0 ? ' (+' + syncedCh.hpTemp + ')' : '') + ' PV';
+              }
+            }
+          }
+        } else if (intProp === 'hpMax') {
+          entry.hpMax = Math.max(1, utils.toInt(el.value, 1));
+        } else {
+          entry[intProp] = utils.toInt(el.value, 0);
+        }
+      }
+      if (prop === 'notes') {
+        stateMod.save();
+        return;
+      }
       if (prop === 'cr') {
         refreshEncounterStripDom();
       }
-      syncCombatOut();
+      stateMod.save();
+      debouncedCombatOut();
       return;
     }
 
@@ -671,17 +724,23 @@
       if (stateMod.data.settings.activeTab === 'dm' && DND.uiDmTools && DND.uiDmTools.handleDmToolsChange) {
         if (DND.uiDmTools.handleDmToolsChange(ev.target)) return;
       }
-      if (ev.target && ev.target.id === 'dm-import-file' && ev.target.files && ev.target.files[0]) {
+      var fileInput = ev.target;
+      if (fileInput && fileInput.id === 'dm-import-file' && fileInput.files && fileInput.files[0]) {
         var reader = new FileReader();
         reader.onload = function (loadEv) {
           try {
             stateMod.importJson(loadEv.target.result);
+            if (DND.sync) DND.sync.broadcastFullSync();
             utils.showToast('Campanha importada com sucesso!');
           } catch (err) {
             utils.showToast('Erro ao importar JSON: ' + err.message);
           }
+          fileInput.value = '';
         };
-        reader.readAsText(ev.target.files[0]);
+        reader.onerror = function () {
+          fileInput.value = '';
+        };
+        reader.readAsText(fileInput.files[0]);
       }
     });
   }

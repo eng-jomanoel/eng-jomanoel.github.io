@@ -89,7 +89,17 @@
     corda: 'rope',
     tocha: 'torch',
     mochila: 'backpack',
-    racao: 'rations'
+    racao: 'rations',
+    protecao: 'protection',
+    resistencia: 'resistance'
+  };
+
+  var PT_PREPOSITIONS = {
+    de: 'of',
+    da: 'of',
+    do: 'of',
+    das: 'of',
+    dos: 'of'
   };
 
   var _cache = {};
@@ -124,12 +134,24 @@
       return { query: PT_TO_EN_WORDS[norm], translatedFrom: original };
     }
 
-    // Traduzir termo único se tiver preposição simples ("pocao de fogo" -> "potion")
+    // Tradução palavra por palavra preservando termos compostos
     var parts = norm.split(/\s+/);
+    var outWords = [];
+    var anyTranslated = false;
     for (i = 0; i < parts.length; i++) {
-      if (PT_TO_EN_WORDS[parts[i]]) {
-        return { query: PT_TO_EN_WORDS[parts[i]], translatedFrom: original };
+      var word = parts[i];
+      if (!word) continue;
+      if (PT_TO_EN_WORDS[word]) {
+        outWords.push(PT_TO_EN_WORDS[word]);
+        anyTranslated = true;
+      } else if (PT_PREPOSITIONS[word]) {
+        outWords.push(PT_PREPOSITIONS[word]);
+      } else {
+        outWords.push(word);
       }
+    }
+    if (anyTranslated && outWords.length > 0) {
+      return { query: outWords.join(' '), translatedFrom: original };
     }
 
     return { query: original, translatedFrom: '' };
@@ -176,7 +198,7 @@
     var summary = '';
 
     if (category === 'creatures') {
-      subtitle = 'ND/CR ' + (raw.challenge_rating !== undefined ? raw.challenge_rating : '?') +
+      subtitle = 'ND ' + (raw.challenge_rating !== undefined ? raw.challenge_rating : '?') +
         ' • CA ' + (raw.armor_class !== undefined ? raw.armor_class : '?') +
         ' • PV ' + (raw.hit_points !== undefined ? raw.hit_points : '?') +
         ' • ' + formatSizeType(raw);
@@ -217,6 +239,23 @@
     };
   }
 
+  function fetchWithTimeout(url, timeoutMs) {
+    var timerId = null;
+    var timeoutPromise = new Promise(function (resolve, reject) {
+      timerId = setTimeout(function () {
+        reject(new Error('Tempo limite excedido (' + Math.round(timeoutMs / 1000) + 's).'));
+      }, timeoutMs);
+    });
+    var fetchPromise = fetch(url).then(function (resp) {
+      if (timerId) clearTimeout(timerId);
+      return resp;
+    }, function (err) {
+      if (timerId) clearTimeout(timerId);
+      throw err;
+    });
+    return Promise.race([fetchPromise, timeoutPromise]);
+  }
+
   function search(category, rawQuery) {
     var tr = translateQueryPtToEn(rawQuery);
     if (!tr.query) {
@@ -237,9 +276,9 @@
     }
 
     var url = buildSearchUrl(category, tr.query);
-    return fetch(url).then(function (resp) {
+    return fetchWithTimeout(url, 12000).then(function (resp) {
       if (!resp.ok) {
-        throw new Error('Open5e HTTP ' + resp.status);
+        throw new Error('Compêndio HTTP ' + resp.status);
       }
       return resp.json();
     }).then(function (json) {
@@ -268,7 +307,7 @@
     });
 
     var statLines = [];
-    statLines.push(formatSizeType(m) + ' | ND/CR ' + (m.challenge_rating !== undefined ? m.challenge_rating : '?') + ' | Fonte: ' + getDocName(m));
+    statLines.push(formatSizeType(m) + ' | ND ' + (m.challenge_rating !== undefined ? m.challenge_rating : '?') + ' | Fonte: ' + getDocName(m));
     if (ab.strength !== undefined) {
       statLines.push(
         'FOR ' + ab.strength + ' (' + utils.formatMod(utils.mod(ab.strength)) + ') | ' +
@@ -289,6 +328,7 @@
       id: utils.uid('cmb'),
       name: m.name || 'Criatura',
       init: initRoll && !initRoll.error ? initRoll.total : 10,
+      initBonus: dexMod,
       hp: hpMax,
       hpMax: hpMax,
       ac: Math.max(1, utils.toInt(m.armor_class, 12)),
@@ -306,7 +346,7 @@
     var s = rawSpell || {};
     var lvl = utils.toInt(s.level, 0);
     var sch = s.school && s.school.name ? s.school.name : (s.school || '');
-    var cat = (lvl === 0 ? 'Truque' : 'Magia ' + lvl + 'º Cír.') + (sch ? ' (' + sch + ')' : '');
+    var cat = (lvl === 0 ? 'Truque' : 'Magia ' + lvl + 'º Círculo') + (sch ? ' (' + sch + ')' : '');
     var meta = [];
     if (s.casting_time) meta.push('Tempo: ' + s.casting_time);
     if (s.range_text || s.range) meta.push('Alcance: ' + (s.range_text || s.range));
@@ -335,13 +375,16 @@
     if (category === 'magicitems') {
       var rarity = r.rarity ? String(r.rarity) : 'Mágico';
       var itemType = r.type ? String(r.type) : 'Item';
+      var requiresAttune = Boolean(r.requires_attunement && String(r.requires_attunement).toLowerCase() !== 'false');
+      var descText = String(r.desc || '').slice(0, 600);
+      var itemNotes = requiresAttune ? ('Requer sintonização.' + (descText ? ' ' + descText : '')) : descText;
       return {
         id: utils.uid('inv'),
         name: r.name || 'Item Mágico',
         qty: 1,
         tag: itemType + ' (' + rarity + ')',
-        attuned: Boolean(r.requires_attunement && String(r.requires_attunement).toLowerCase() !== 'false'),
-        notes: String(r.desc || '').slice(0, 600)
+        attuned: false,
+        notes: itemNotes
       };
     }
     if (category === 'weapons') {
@@ -409,7 +452,6 @@
   DND.compendium = {
     CATEGORIES: CATEGORIES,
     QUICK_EXAMPLES: QUICK_EXAMPLES,
-    translateQueryPtToEn: translateQueryPtToEn,
     search: search,
     toCombatEntry: toCombatEntry,
     toCharacterSpell: toCharacterSpell,

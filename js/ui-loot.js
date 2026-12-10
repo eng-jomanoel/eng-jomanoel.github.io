@@ -17,7 +17,7 @@
       { name: 'Gema de Quartzo (10 PO)', tag: 'Tesouro', notes: 'Pedra semipreciosa fácil de vender.', weight: 3 },
       { name: 'Kit de Escalada / Ferramentas', tag: 'Equipamento', notes: 'Útil em masmorras.', weight: 2 },
       { name: 'Adaga Prateada +0', tag: 'Arma Especial', notes: 'Ignora resistência a dano não-mágico em licantropos.', weight: 2 },
-      { name: 'Amuleto da Sorte (Custom)', tag: 'Mágico Menor', notes: '1x/descanso longo: +1d4 em uma salvaguarda.', weight: 1 }
+      { name: 'Amuleto da Sorte', tag: 'Mágico Menor', notes: '1x/descanso longo: +1d4 em uma salvaguarda.', weight: 1 }
     ],
     mid: [
       { name: 'Poção de Cura Maior', tag: 'Consumível', notes: 'Recupera 4d4+4 PV.', weight: 4 },
@@ -25,15 +25,15 @@
       { name: 'Pedra Preciosa (100 PO)', tag: 'Tesouro', notes: 'Safira ou rubi pequeno.', weight: 3 },
       { name: 'Capa de Proteção (+1 CA/Salv.)', tag: 'Mágico (Incomum)', notes: 'Requer sintonização.', weight: 2 },
       { name: 'Arma +1 (Escolha do Grupo)', tag: 'Mágico (Incomum)', notes: '+1 em jogadas de ataque e dano.', weight: 2 },
-      { name: 'Mochila de Carga (Bag of Holding)', tag: 'Mágico (Incomum)', notes: 'Espaço extradimensional até 225 kg.', weight: 1 }
+      { name: 'Mochila de Carga', tag: 'Mágico (Incomum)', notes: 'Espaço extradimensional até 225 kg.', weight: 1 }
     ],
     high: [
       { name: 'Poção de Cura Superior', tag: 'Consumível', notes: 'Recupera 8d4+8 PV.', weight: 4 },
       { name: 'Diamante (300 PO)', tag: 'Componente / Tesouro', notes: 'Usado para Revivificar.', weight: 3 },
-      { name: 'Arma +2 (Custom/Rara)', tag: 'Mágico (Raro)', notes: '+2 em ataque e dano + efeito elemental.', weight: 2 },
+      { name: 'Arma +2 (Rara)', tag: 'Mágico (Raro)', notes: '+2 em ataque e dano + efeito elemental.', weight: 2 },
       { name: 'Anel de Resistência', tag: 'Mágico (Raro)', notes: 'Resistência a um tipo de dano elemental.', weight: 2 },
       { name: 'Pergaminho Mágico (5º Círculo)', tag: 'Pergaminho', notes: 'Magia poderosa de 5º círculo.', weight: 2 },
-      { name: 'Relíquia Ancestral (Homebrew)', tag: 'Mágico (Muito Raro)', notes: 'Poder especial definido pelo DM.', weight: 1 }
+      { name: 'Relíquia Ancestral', tag: 'Mágico (Muito Raro)', notes: 'Poder especial definido pelo Mestre.', weight: 1 }
     ]
   };
 
@@ -53,6 +53,10 @@
       DND.sync.publishLootUpdate();
     }
   }
+
+  var debouncedLootSync = utils.debounce(function () {
+    if (DND.sync) DND.sync.publishLootUpdate();
+  }, 350);
 
   function pickWeighted(pool) {
     var totalW = 0;
@@ -82,15 +86,27 @@
     var count = 2 + Math.floor(Math.random() * 2); // 2 ou 3 itens
     for (var i = 0; i < count; i++) {
       var tpl = pickWeighted(pool);
-      chest.items.push({
-        id: utils.uid('loot'),
-        name: tpl.name,
-        qty: 1,
-        tag: tpl.tag,
-        notes: tpl.notes,
-        weight: tpl.weight,
-        claimedBy: ''
-      });
+      var targetName = String(tpl.name || '').trim().toLowerCase();
+      var existing = null;
+      for (var ex = 0; ex < chest.items.length; ex++) {
+        if (String(chest.items[ex].name || '').trim().toLowerCase() === targetName) {
+          existing = chest.items[ex];
+          break;
+        }
+      }
+      if (existing) {
+        existing.qty = Math.max(0, utils.toInt(existing.qty, 0)) + 1;
+      } else {
+        chest.items.push({
+          id: utils.uid('loot'),
+          name: tpl.name,
+          qty: 1,
+          tag: tpl.tag,
+          notes: tpl.notes,
+          weight: tpl.weight,
+          claimedBy: ''
+        });
+      }
     }
     chest.updatedAt = Date.now();
   }
@@ -108,7 +124,7 @@
 
     var bodyHtml = '';
     if (!current) {
-      bodyHtml = '<p class="muted">Nenhum baú ou tabela de loot criada ainda. Clique em "+ Novo Baú".</p>';
+      bodyHtml = '<p class="muted">Nenhum baú ou tabela de tesouro criado ainda. Clique em "+ Novo Baú".</p>';
     } else {
       var chars = stateMod.data.characters || [];
       var charOptions = '';
@@ -118,10 +134,11 @@
 
       var itemsHtml = '';
       if (current.items.length === 0) {
-        itemsHtml = '<p class="muted">Baú vazio. Gere um tesouro rápido, busque na API Open5e ou adicione um item customizado.</p>';
+        itemsHtml = '<p class="muted">Baú vazio. Gere um tesouro rápido, busque no Compêndio ou adicione um item personalizado.</p>';
       } else {
         for (var j = 0; j < current.items.length; j++) {
           var it = current.items[j];
+          var isOutOfStock = utils.toInt(it.qty, 0) <= 0;
           itemsHtml += '' +
             '<div class="entry-card">' +
               '<div class="row-between" style="flex-wrap:wrap; margin-bottom:6px;">' +
@@ -129,7 +146,7 @@
                 '<div class="row-wrap">' +
                   '<span class="muted">Qtd:</span>' +
                   '<input type="number" min="0" data-loot-item-int="qty" data-idx="' + j + '" value="' + it.qty + '" style="width:54px; padding:3px 6px;">' +
-                  '<span class="muted" title="Peso para sorteio aleatório na tabela">Peso:</span>' +
+                  '<span class="muted" title="Chance relativa no sorteio aleatório da tabela">Chance:</span>' +
                   '<input type="number" min="1" data-loot-item-int="weight" data-idx="' + j + '" value="' + it.weight + '" style="width:50px; padding:3px 6px;">' +
                   '<button type="button" class="btn btn-xs btn-danger" data-loot-del-item="' + j + '">&#10005;</button>' +
                 '</div>' +
@@ -143,7 +160,7 @@
                 (chars.length > 0 ? (
                   '<div class="row-wrap">' +
                     '<select id="loot-give-char-' + j + '" style="width:auto; min-width:130px; padding:3px 26px 3px 8px; min-height:30px;">' + charOptions + '</select>' +
-                    '<button type="button" class="btn btn-xs btn-primary" data-loot-give-idx="' + j + '">Enviar 1 p/ Ficha</button>' +
+                    '<button type="button" class="btn btn-xs btn-primary" data-loot-give-idx="' + j + '"' + (isOutOfStock ? ' disabled' : '') + '>Enviar 1 p/ Ficha</button>' +
                   '</div>'
                 ) : '') +
               '</div>' +
@@ -156,7 +173,7 @@
           '<input id="loot-chest-name" type="text" value="' + utils.escapeHtml(current.name) + '" placeholder="Nome do Baú / Encontro" style="flex:1 1 200px; font-weight:700; margin-right:8px;">' +
           '<div class="row-wrap">' +
             '<button type="button" class="btn btn-sm ' + (current.revealed ? 'btn-heal' : 'btn-ghost') + '" data-loot-action="toggle-reveal">' +
-              (current.revealed ? '&#128065; Revelado aos Jogadores' : '&#128274; Oculto (Só DM)') +
+              (current.revealed ? '&#128065; Revelado aos Jogadores' : '&#128274; Oculto (Só Mestre)') +
             '</button>' +
             '<button type="button" class="btn btn-sm btn-danger" data-loot-action="del-chest">Excluir Baú</button>' +
           '</div>' +
@@ -167,8 +184,8 @@
           '<button type="button" class="btn btn-xs" data-loot-gen="mid">&#10024; Tesouro (Nív 5-10)</button>' +
           '<button type="button" class="btn btn-xs" data-loot-gen="high">&#10024; Tesouro (Nív 11+)</button>' +
           '<button type="button" class="btn btn-xs btn-arcane" data-loot-action="roll-table">&#127922; Sortear 1 Item</button>' +
-          '<button type="button" class="btn btn-xs btn-primary" data-loot-action="open-compendium">&#128214; Buscar Item (API)</button>' +
-          '<button type="button" class="btn btn-xs" data-loot-action="add-item">+ Item Custom</button>' +
+          '<button type="button" class="btn btn-xs btn-primary" data-loot-action="open-compendium">&#128214; Buscar Item</button>' +
+          '<button type="button" class="btn btn-xs" data-loot-action="add-item">+ Item Personalizado</button>' +
         '</div>' +
 
         '<div class="row-between" style="flex-wrap:wrap; margin-bottom:10px; padding:8px; border-radius:8px; background-color:var(--bg-elevated); border:1px solid var(--border-color);">' +
@@ -189,7 +206,7 @@
       '<div class="card">' +
         '<div class="card-header" style="flex-wrap:wrap;">' +
           '<div>' +
-            '<h3 class="card-title">&#127873; Gerenciador de Loot &amp; Tabelas</h3>' +
+            '<h3 class="card-title">&#127873; Tesouro &amp; Baús</h3>' +
             '<span class="muted">Monte baús ocultos e revele aos jogadores na hora certa</span>' +
           '</div>' +
           '<button type="button" class="btn btn-sm btn-primary" data-loot-action="add-chest">+ Novo Baú</button>' +
@@ -256,7 +273,7 @@
         '<div class="loot-banner-chest">' +
           '<div class="row-between" style="margin-bottom:6px;">' +
             '<strong>&#127942; ' + utils.escapeHtml(ch.name) + '</strong>' +
-            '<span class="badge badge-gold">Espólio Revelado</span>' +
+            '<span class="badge badge-gold">Tesouro Revelado</span>' +
           '</div>' +
           rows +
         '</div>';
@@ -265,7 +282,7 @@
     if (!visibleCards || !activeChar) return '';
     return '' +
       '<div class="card loot-player-banner">' +
-        '<div class="card-header"><h3 class="card-title">&#127942; Espólio Disponível para ' + utils.escapeHtml(activeChar.name) + '</h3></div>' +
+        '<div class="card-header"><h3 class="card-title">&#127942; Tesouro Disponível para ' + utils.escapeHtml(activeChar.name) + '</h3></div>' +
         visibleCards +
       '</div>';
   }
@@ -315,7 +332,7 @@
     }
 
     if (action === 'add-item') {
-      chest.items.push({ id: utils.uid('loot'), name: 'Novo Item de Loot', qty: 1, tag: 'Tesouro', notes: '', weight: 1, claimedBy: '' });
+      chest.items.push({ id: utils.uid('loot'), name: 'Novo Item', qty: 1, tag: 'Tesouro', notes: '', weight: 1, claimedBy: '' });
       chest.updatedAt = Date.now();
       syncLootOut();
       DND.uiDm.render();
@@ -330,25 +347,41 @@
     }
 
     if (action === 'roll-table') {
-      if (chest.items.length === 0) {
-        utils.showToast('Adicione itens na tabela antes de sortear.');
+      var availPool = [];
+      for (var ai = 0; ai < chest.items.length; ai++) {
+        if (utils.toInt(chest.items[ai].qty, 0) > 0) {
+          availPool.push({
+            item: chest.items[ai],
+            index: ai + 1,
+            weight: Math.max(1, utils.toInt(chest.items[ai].weight, 1))
+          });
+        }
+      }
+      if (availPool.length === 0) {
+        utils.showToast('Nenhum item disponível (qtd > 0) na tabela para sortear.');
         return true;
       }
-      var picked = pickWeighted(chest.items);
+      var pickedWrap = pickWeighted(availPool);
+      var picked = pickedWrap.item;
+      var pickedIdx = pickedWrap.index;
       utils.showToast('Sorteado em "' + chest.name + '": ' + picked.name);
-      stateMod.addDiceRoll({
+      var rollEntry = {
         id: utils.uid('roll'),
         ts: Date.now(),
         roller: stateMod.data.settings.displayName || 'Mestre',
-        label: 'Loot: ' + chest.name,
-        formula: 'Tabela (' + chest.items.length + ' itens)',
+        label: 'Tesouro (' + chest.name + '): ' + picked.name,
+        formula: 'Tabela (' + availPool.length + ' itens)',
         mode: 'normal',
-        rolls: [],
-        total: picked.name,
+        rolls: [pickedIdx],
+        total: pickedIdx,
         isCrit: false,
         isFumble: false,
         secret: !chest.revealed
-      });
+      };
+      stateMod.addDiceRoll(rollEntry);
+      if (chest.revealed && DND.sync) {
+        DND.sync.publishDiceRoll(rollEntry);
+      }
       return true;
     }
 
@@ -424,6 +457,8 @@
         }
         utils.showToast('1x ' + item.name + ' enviado para ' + ch.name + '!');
         DND.uiDm.render();
+      } else if (item && item.qty <= 0) {
+        utils.showToast('Sem unidades disponíveis de ' + item.name + '.');
       }
       return true;
     }
@@ -437,11 +472,16 @@
 
     if (el.id === 'loot-chest-name') {
       chest.name = el.value;
-      var btn = document.querySelector('[data-loot-select="' + chest.id + '"]');
-      if (btn) btn.innerHTML = (chest.revealed ? '&#128065; ' : '&#128274; ') + utils.escapeHtml(el.value || 'Baú');
+      var chestBtns = document.querySelectorAll('[data-loot-select]');
+      for (var cb = 0; cb < chestBtns.length; cb++) {
+        if (chestBtns[cb].getAttribute('data-loot-select') === chest.id) {
+          chestBtns[cb].innerHTML = (chest.revealed ? '&#128065; ' : '&#128274; ') + utils.escapeHtml(el.value || 'Baú');
+          break;
+        }
+      }
       chest.updatedAt = Date.now();
       stateMod.save();
-      if (chest.revealed && DND.sync) DND.sync.publishLootUpdate();
+      if (chest.revealed) debouncedLootSync();
       return true;
     }
 
@@ -450,7 +490,7 @@
       chest.coins[coinKey] = Math.max(0, utils.toInt(el.value, 0));
       chest.updatedAt = Date.now();
       stateMod.save();
-      if (chest.revealed && DND.sync) DND.sync.publishLootUpdate();
+      if (chest.revealed) debouncedLootSync();
       return true;
     }
 
@@ -464,7 +504,7 @@
       if (itemInt) it[itemInt] = Math.max(itemInt === 'weight' ? 1 : 0, utils.toInt(el.value, 0));
       chest.updatedAt = Date.now();
       stateMod.save();
-      if (chest.revealed && DND.sync) DND.sync.publishLootUpdate();
+      if (chest.revealed) debouncedLootSync();
       return true;
     }
 
