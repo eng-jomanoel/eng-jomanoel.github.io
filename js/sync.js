@@ -132,10 +132,10 @@
   }
 
   /**
-   * Remove tokens ocultos pelo DM antes de enviar o mapa aos jogadores.
+   * Remove tokens e props ocultos pelo DM antes de enviar o mapa aos jogadores.
    */
   function buildSanitizedMap() {
-    var m = stateMod.data.map || stateMod.createDefaultMap();
+    var m = (stateMod.getActiveScene ? stateMod.getActiveScene() : stateMod.data.map) || stateMod.createDefaultMap();
     var copy = utils.deepClone(m);
     var visibleTokens = [];
     var toks = copy.tokens || [];
@@ -145,6 +145,15 @@
       }
     }
     copy.tokens = visibleTokens;
+
+    var visibleProps = [];
+    var props = copy.props || [];
+    for (var j = 0; j < props.length; j++) {
+      if (props[j] && props[j].visibleToPlayers !== false) {
+        visibleProps.push(props[j]);
+      }
+    }
+    copy.props = visibleProps;
     return copy;
   }
 
@@ -287,6 +296,15 @@
     sendPacket('map_ping', { ping: pingObj });
   }
 
+  function publishMapAoeAdd(aoe) {
+    if (!aoe) return;
+    sendPacket('map_aoe_add', { aoe: aoe });
+  }
+
+  function publishMapAoeClear() {
+    sendPacket('map_aoe_clear', {});
+  }
+
   function publishDiceRoll(rollObj) {
     if (!rollObj || rollObj.secret) return;
     sendPacket('dice_roll', { roll: rollObj });
@@ -376,7 +394,10 @@
           stateMod.data.homebrew = p.homebrew.map(stateMod.createDefaultHomebrew);
         }
         if (p.map) {
-          stateMod.data.map = stateMod.normalizeMap(p.map);
+          var normMap = stateMod.normalizeMap(p.map);
+          stateMod.data.map = normMap;
+          stateMod.data.mapScenes = [normMap];
+          stateMod.data.activeSceneId = normMap.id;
         }
         if (Array.isArray(p.diceLog)) {
           for (var i = p.diceLog.length - 1; i >= 0; i--) {
@@ -401,6 +422,9 @@
             break;
           }
         }
+      }
+      if (stateMod.syncCharacterHpWithCombat) {
+        stateMod.syncCharacterHpWithCombat(incoming.id, incoming.hp, incoming.hpMax);
       }
       stateMod.save();
       stateMod.emit('change', { source: 'remote_char', charId: incoming.id });
@@ -556,9 +580,13 @@
 
     if (msg.type === 'map_full' && p.map) {
       if (stateMod.data.settings.role !== 'dm') {
-        stateMod.data.map = stateMod.normalizeMap(p.map);
+        var rMap = stateMod.normalizeMap(p.map);
+        stateMod.data.map = rMap;
+        stateMod.data.mapScenes = [rMap];
+        stateMod.data.activeSceneId = rMap.id;
         stateMod.save();
         stateMod.emit('map_redraw', { source: 'remote_map_full' });
+        stateMod.emit('change', { source: 'remote_map_full' });
       }
       return;
     }
@@ -631,6 +659,27 @@
 
     if (msg.type === 'map_ping' && p.ping) {
       stateMod.emit('map_ping', p.ping);
+      return;
+    }
+
+    if (msg.type === 'map_aoe_add' && p.aoe && p.aoe.id) {
+      var mAoe = stateMod.data.map;
+      if (mAoe) {
+        if (!Array.isArray(mAoe.aoeTemplates)) mAoe.aoeTemplates = [];
+        mAoe.aoeTemplates.push(p.aoe);
+        stateMod.save();
+        stateMod.emit('map_redraw', { source: 'remote_map_aoe' });
+      }
+      return;
+    }
+
+    if (msg.type === 'map_aoe_clear') {
+      var mAoeC = stateMod.data.map;
+      if (mAoeC) {
+        mAoeC.aoeTemplates = [];
+        stateMod.save();
+        stateMod.emit('map_redraw', { source: 'remote_map_aoe_clear' });
+      }
     }
   }
 
@@ -791,6 +840,8 @@
     publishMapStrokeAdd: publishMapStrokeAdd,
     publishMapStrokeRemove: publishMapStrokeRemove,
     publishMapPing: publishMapPing,
+    publishMapAoeAdd: publishMapAoeAdd,
+    publishMapAoeClear: publishMapAoeClear,
     publishDiceRoll: publishDiceRoll,
     getStatusInfo: getStatusInfo,
     cleanRoomCode: cleanRoomCode

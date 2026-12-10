@@ -13,13 +13,20 @@
   var TOKEN_COLORS = ['#C89B3C', '#4B9CE2', '#3E8E63', '#C2413B', '#8E5AD7', '#D48834'];
 
   var uiState = {
-    tool: 'move', // 'move' | 'ping' | 'measure' | 'draw' | 'fog'
+    tool: 'move', // 'move' | 'ping' | 'measure' | 'draw' | 'aoe' | 'props' | 'fog'
     drawColor: '#E05246',
     drawWidth: 3,
+    aoeShape: 'circle', // 'circle' | 'cone' | 'line' | 'square'
+    aoeMeters: 6,
+    aoeColor: '#FF7A2F',
+    propKind: 'door_closed',
+    propEraseMode: false,
+    tvMode: false,
     selectedTokenId: '',
     dragToken: null,
     dragOffset: { dx: 0, dy: 0 },
     draftStroke: null,
+    draftAoe: null,
     activeRuler: null,
     fogPaintMode: 'add', // 'add' | 'erase'
     isInteracting: false,
@@ -33,10 +40,32 @@
   }
 
   function getMap() {
+    if (stateMod.getActiveScene) {
+      return stateMod.getActiveScene();
+    }
     if (!stateMod.data.map) {
       stateMod.data.map = stateMod.createDefaultMap();
     }
     return stateMod.data.map;
+  }
+
+  function setTvMode(enabled) {
+    uiState.tvMode = Boolean(enabled);
+    if (typeof document !== 'undefined' && document.body) {
+      if (uiState.tvMode) document.body.classList.add('is-tv-mode');
+      else document.body.classList.remove('is-tv-mode');
+    }
+    render();
+  }
+
+  function getActiveCombatTarget() {
+    var combat = stateMod.data.combat;
+    if (!combat || !Array.isArray(combat.entries) || combat.entries.length === 0) {
+      return { charId: '', name: '' };
+    }
+    var cur = combat.entries[combat.activeIndex || 0];
+    if (!cur) return { charId: '', name: '' };
+    return { charId: cur.charId || '', name: cur.name || '' };
   }
 
   function getSelectedToken() {
@@ -55,12 +84,16 @@
     var canvas = getCanvas();
     if (!canvas) return;
     var map = getMap();
+    var actTurn = getActiveCombatTarget();
     engine.renderMap(canvas, map, {
       isDm: isDm(),
       myCharId: stateMod.data.settings.myCharId || '',
       selectedTokenId: uiState.selectedTokenId,
+      activeCombatCharId: actTurn.charId,
+      activeCombatName: actTurn.name,
       dragToken: uiState.dragToken,
       draftStroke: uiState.draftStroke,
+      draftAoe: uiState.draftAoe,
       ruler: uiState.activeRuler,
       pings: uiState.pings,
       onImageLoad: function () {
@@ -273,6 +306,65 @@
       return;
     }
 
+    if (uiState.tool === 'aoe') {
+      if (ev.cancelable) ev.preventDefault();
+      uiState.isInteracting = true;
+      uiState.draftAoe = {
+        id: utils.uid('aoe'),
+        shape: uiState.aoeShape,
+        x: Math.round(pt.x * 2) / 2,
+        y: Math.round(pt.y * 2) / 2,
+        dx: pt.x + 1,
+        dy: pt.y,
+        sizeMeters: uiState.aoeMeters,
+        color: uiState.aoeColor
+      };
+      redraw();
+      return;
+    }
+
+    if (uiState.tool === 'props' && isDm()) {
+      if (ev.cancelable) ev.preventDefault();
+      var pCol = utils.clampNum(Math.floor(pt.x), 0, map.cols - 1);
+      var pRow = utils.clampNum(Math.floor(pt.y), 0, map.rows - 1);
+      if (!Array.isArray(map.props)) map.props = [];
+      var existingIdx = -1;
+      for (var pi = 0; pi < map.props.length; pi++) {
+        if (map.props[pi].x === pCol && map.props[pi].y === pRow) {
+          existingIdx = pi;
+          break;
+        }
+      }
+      if (uiState.propEraseMode) {
+        if (existingIdx >= 0) {
+          map.props.splice(existingIdx, 1);
+          stateMod.save();
+          if (DND.sync) DND.sync.publishMapFull();
+          redraw();
+        }
+        return;
+      }
+      if (existingIdx >= 0) {
+        var curProp = map.props[existingIdx];
+        if (curProp.kind === 'door_closed') curProp.kind = 'door_open';
+        else if (curProp.kind === 'door_open') curProp.kind = 'door_closed';
+        else if (curProp.kind === 'door_locked') curProp.kind = 'door_open';
+        else map.props.splice(existingIdx, 1);
+      } else {
+        map.props.push({
+          id: utils.uid('prop'),
+          kind: uiState.propKind,
+          x: pCol,
+          y: pRow,
+          visibleToPlayers: uiState.propKind !== 'trap'
+        });
+      }
+      stateMod.save();
+      if (DND.sync) DND.sync.publishMapFull();
+      redraw();
+      return;
+    }
+
     if (uiState.tool === 'fog' && isDm()) {
       if (ev.cancelable) ev.preventDefault();
       uiState.isInteracting = true;
@@ -321,6 +413,13 @@
       return;
     }
 
+    if (uiState.tool === 'aoe' && uiState.draftAoe) {
+      uiState.draftAoe.dx = pt.x;
+      uiState.draftAoe.dy = pt.y;
+      redraw();
+      return;
+    }
+
     if (uiState.tool === 'fog' && isDm()) {
       var col = utils.clampNum(Math.floor(pt.x), 0, map.cols - 1);
       var row = utils.clampNum(Math.floor(pt.y), 0, map.rows - 1);
@@ -366,6 +465,17 @@
       return;
     }
 
+    if (uiState.tool === 'aoe' && uiState.draftAoe) {
+      var finAoe = uiState.draftAoe;
+      uiState.draftAoe = null;
+      if (!Array.isArray(map.aoeTemplates)) map.aoeTemplates = [];
+      map.aoeTemplates.push(finAoe);
+      stateMod.save();
+      if (DND.sync) DND.sync.publishMapAoeAdd(finAoe);
+      redraw();
+      return;
+    }
+
     if (uiState.tool === 'fog' && isDm()) {
       stateMod.save();
       if (DND.sync) DND.sync.publishMapFull();
@@ -384,10 +494,22 @@
 
     if (!dm) {
       var canMove = stateMod.canControlToken(tok);
+      var pAura = utils.toInt(tok.auraMeters, 0);
       return '' +
         '<div class="row-between" style="flex-wrap:wrap;">' +
           '<div><strong>' + utils.escapeHtml(tok.name) + '</strong> <span class="badge">' + (canMove ? 'Seu Token' : 'Somente leitura') + '</span></div>' +
-          (canMove ? '<button type="button" class="btn btn-xs btn-primary" data-map-action="upload-my-avatar">&#128247; Trocar Foto do Meu Token</button>' : '') +
+          (canMove ? (
+            '<div class="row-wrap">' +
+              '<select id="map-tok-aura" style="width:128px;">' +
+                '<option value="0"' + (pAura === 0 ? ' selected' : '') + '>Sem aura</option>' +
+                '<option value="3"' + (pAura === 3 ? ' selected' : '') + '>Aura 3 m</option>' +
+                '<option value="6"' + (pAura === 6 ? ' selected' : '') + '>Luz/Tocha 6 m</option>' +
+                '<option value="9"' + (pAura === 9 ? ' selected' : '') + '>Aura 9 m</option>' +
+                '<option value="12"' + (pAura === 12 ? ' selected' : '') + '>Luz 12 m</option>' +
+              '</select>' +
+              '<button type="button" class="btn btn-xs btn-primary" data-map-action="upload-my-avatar">&#128247; Trocar Foto</button>' +
+            '</div>'
+          ) : '') +
         '</div>';
     }
 
@@ -396,16 +518,24 @@
     for (var i = 0; i < chars.length; i++) {
       charOpts += '<option value="' + utils.escapeHtml(chars[i].id) + '"' + (chars[i].id === tok.charId ? ' selected' : '') + '>' + utils.escapeHtml(chars[i].name) + '</option>';
     }
+    var dAura = utils.toInt(tok.auraMeters, 0);
 
     return '' +
       '<div class="row-between" style="flex-wrap:wrap;">' +
         '<div class="row-wrap" style="flex:1 1 260px;">' +
-          '<input id="map-tok-name" type="text" value="' + utils.escapeHtml(tok.name) + '" style="width:140px; font-weight:700;">' +
-          '<select id="map-tok-owner" style="width:140px;">' + charOpts + '</select>' +
-          '<select id="map-tok-size" style="width:86px;">' +
+          '<input id="map-tok-name" type="text" value="' + utils.escapeHtml(tok.name) + '" style="width:130px; font-weight:700;">' +
+          '<select id="map-tok-owner" style="width:130px;">' + charOpts + '</select>' +
+          '<select id="map-tok-size" style="width:76px;">' +
             '<option value="1"' + (tok.size === 1 ? ' selected' : '') + '>1x1</option>' +
             '<option value="2"' + (tok.size === 2 ? ' selected' : '') + '>2x2</option>' +
             '<option value="3"' + (tok.size === 3 ? ' selected' : '') + '>3x3</option>' +
+          '</select>' +
+          '<select id="map-tok-aura" style="width:120px;">' +
+            '<option value="0"' + (dAura === 0 ? ' selected' : '') + '>Sem aura</option>' +
+            '<option value="3"' + (dAura === 3 ? ' selected' : '') + '>Aura 3 m</option>' +
+            '<option value="6"' + (dAura === 6 ? ' selected' : '') + '>Tocha 6 m</option>' +
+            '<option value="9"' + (dAura === 9 ? ' selected' : '') + '>Aura 9 m</option>' +
+            '<option value="12"' + (dAura === 12 ? ' selected' : '') + '>Luz 12 m</option>' +
           '</select>' +
           '<button type="button" class="btn btn-xs" data-map-action="upload-tok-avatar">&#128247; Foto</button>' +
           '<button type="button" class="btn btn-xs btn-ghost ' + (tok.visibleToPlayers !== false ? 'is-active' : '') + '" data-map-action="toggle-tok-vis">' +
@@ -430,7 +560,7 @@
     var dm = isDm();
     var chars = stateMod.data.characters || [];
 
-    if (!dm && uiState.tool === 'fog') {
+    if (!dm && (uiState.tool === 'fog' || uiState.tool === 'props')) {
       uiState.tool = 'move';
     }
 
@@ -438,8 +568,10 @@
       '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'move' ? 'is-active' : '') + '" data-map-tool="move">&#9995; Mover</button>' +
       '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'ping' ? 'is-active' : '') + '" data-map-tool="ping">&#128205; Pingar</button>' +
       '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'measure' ? 'is-active' : '') + '" data-map-tool="measure">&#128207; Medir</button>' +
-      '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'draw' ? 'is-active' : '') + '" data-map-tool="draw">&#9999; Desenhar</button>';
+      '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'draw' ? 'is-active' : '') + '" data-map-tool="draw">&#9999; Desenhar</button>' +
+      '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'aoe' ? 'is-active' : '') + '" data-map-tool="aoe">&#128293; Área AoE</button>';
     if (dm) {
+      toolBtns += '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'props' ? 'is-active' : '') + '" data-map-tool="props">&#128682; Props</button>';
       toolBtns += '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'fog' ? 'is-active' : '') + '" data-map-tool="fog">&#127787; Névoa</button>';
     }
 
@@ -459,6 +591,41 @@
           '<button type="button" class="btn btn-xs" data-map-action="undo-stroke">&#8617; Desfazer</button>' +
           (dm ? '<button type="button" class="btn btn-xs btn-danger" data-map-action="clear-strokes">&#128465; Limpar Desenhos</button>' : '') +
         '</div>';
+    } else if (uiState.tool === 'aoe') {
+      subToolHtml = '' +
+        '<div class="row-wrap map-subbar">' +
+          '<button type="button" class="btn btn-xs btn-ghost ' + (uiState.aoeShape === 'circle' ? 'is-active' : '') + '" data-aoe-shape="circle">Esfera</button>' +
+          '<button type="button" class="btn btn-xs btn-ghost ' + (uiState.aoeShape === 'cone' ? 'is-active' : '') + '" data-aoe-shape="cone">Cone</button>' +
+          '<button type="button" class="btn btn-xs btn-ghost ' + (uiState.aoeShape === 'line' ? 'is-active' : '') + '" data-aoe-shape="line">Linha</button>' +
+          '<button type="button" class="btn btn-xs btn-ghost ' + (uiState.aoeShape === 'square' ? 'is-active' : '') + '" data-aoe-shape="square">Cubo</button>' +
+          '<select id="map-aoe-meters" style="width:90px;">' +
+            '<option value="3"' + (uiState.aoeMeters === 3 ? ' selected' : '') + '>3 m</option>' +
+            '<option value="4.5"' + (uiState.aoeMeters === 4.5 ? ' selected' : '') + '>4,5 m</option>' +
+            '<option value="6"' + (uiState.aoeMeters === 6 ? ' selected' : '') + '>6 m</option>' +
+            '<option value="9"' + (uiState.aoeMeters === 9 ? ' selected' : '') + '>9 m</option>' +
+            '<option value="12"' + (uiState.aoeMeters === 12 ? ' selected' : '') + '>12 m</option>' +
+          '</select>' +
+          '<button type="button" class="btn btn-xs btn-danger" data-map-action="clear-aoe">Limpar Áreas</button>' +
+          '<span class="muted">Arraste no mapa para posicionar/mirar</span>' +
+        '</div>';
+    } else if (uiState.tool === 'props' && dm) {
+      var propKinds = [
+        ['door_closed', '🚪 Porta'],
+        ['door_locked', '🔒 Porta Trancada'],
+        ['chest', '🎁 Baú'],
+        ['fire', '🔥 Fogueira'],
+        ['stairs', '🪜 Escada'],
+        ['trap', '⚠️ Armadilha (DM)']
+      ];
+      var propBtns = '';
+      for (var pk = 0; pk < propKinds.length; pk++) {
+        propBtns += '<button type="button" class="btn btn-xs btn-ghost ' + (!uiState.propEraseMode && uiState.propKind === propKinds[pk][0] ? 'is-active' : '') + '" data-prop-kind="' + propKinds[pk][0] + '">' + propKinds[pk][1] + '</button>';
+      }
+      subToolHtml = '' +
+        '<div class="row-wrap map-subbar">' +
+          propBtns +
+          '<button type="button" class="btn btn-xs btn-danger ' + (uiState.propEraseMode ? 'is-active' : '') + '" data-map-action="toggle-prop-erase">Apagar Prop</button>' +
+        '</div>';
     } else if (uiState.tool === 'fog' && dm) {
       subToolHtml = '' +
         '<div class="row-wrap map-subbar">' +
@@ -466,6 +633,42 @@
           '<button type="button" class="btn btn-xs btn-heal" data-map-action="fog-clear">Revelar Tudo</button>' +
           '<span class="muted">Toque ou arraste no mapa para cobrir/revelar quadrados.</span>' +
         '</div>';
+    }
+
+    var sceneBarHtml = '';
+    if (dm) {
+      var scenes = stateMod.data.mapScenes || [map];
+      var sceneOpts = '';
+      for (var sc = 0; sc < scenes.length; sc++) {
+        sceneOpts += '<option value="' + utils.escapeHtml(scenes[sc].id) + '"' + (scenes[sc].id === map.id ? ' selected' : '') + '>' + utils.escapeHtml(scenes[sc].name || 'Cena') + '</option>';
+      }
+      sceneBarHtml = '' +
+        '<div class="row-between map-subbar" style="flex-wrap:wrap; margin-top:0; padding-top:0; border-top:none; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border-color);">' +
+          '<div class="row-wrap">' +
+            '<span class="field-label" style="margin:0;">Cena:</span>' +
+            '<select id="map-scene-select" style="width:170px;">' + sceneOpts + '</select>' +
+            '<input id="map-scene-name" type="text" value="' + utils.escapeHtml(map.name || '') + '" placeholder="Nome da cena" style="width:150px;">' +
+            '<button type="button" class="btn btn-xs btn-primary" data-map-action="new-scene">+ Nova Cena</button>' +
+            '<button type="button" class="btn btn-xs btn-danger" data-map-action="del-scene">Excluir</button>' +
+          '</div>' +
+          '<button type="button" class="btn btn-xs btn-arcane" data-map-action="toggle-tv">&#128250; Modo TV</button>' +
+        '</div>';
+    }
+
+    var combat = stateMod.data.combat;
+    var combatStripHtml = '';
+    if (combat && Array.isArray(combat.entries) && combat.entries.length > 0) {
+      var curTurn = combat.entries[combat.activeIndex || 0];
+      combatStripHtml = '' +
+        '<div class="combat-banner row-between" style="flex-wrap:wrap;">' +
+          '<div>&#9876; <strong>Rodada ' + utils.toInt(combat.round, 1) + '</strong> &bull; Turno: <strong style="color:var(--accent-primary);">' + utils.escapeHtml(curTurn ? curTurn.name : '—') + '</strong></div>' +
+          '<div class="row-wrap">' +
+            (dm ? '<button type="button" class="btn btn-xs btn-primary" data-map-action="combat-next-turn">Próximo Turno &rarr;</button>' : '') +
+            (uiState.tvMode ? '<button type="button" class="btn btn-xs btn-danger" data-map-action="toggle-tv">Sair Modo TV</button>' : '') +
+          '</div>' +
+        '</div>';
+    } else if (uiState.tvMode) {
+      combatStripHtml = '<div class="row-between" style="margin-bottom:8px;"><strong>&#128506; ' + utils.escapeHtml(map.name || 'Mapa da Mesa') + '</strong><button type="button" class="btn btn-xs btn-danger" data-map-action="toggle-tv">Sair Modo TV</button></div>';
     }
 
     var roleBarHtml = '';
@@ -501,15 +704,19 @@
         myCharOpts += '<option value="' + utils.escapeHtml(chars[c].id) + '"' + (chars[c].id === stateMod.data.settings.myCharId ? ' selected' : '') + '>' + utils.escapeHtml(chars[c].name) + '</option>';
       }
       roleBarHtml = '' +
-        '<div class="row-wrap" style="margin-top:8px;">' +
-          '<span class="muted">Meu Personagem no Mapa:</span>' +
-          '<select id="map-my-char-select" style="width:170px;">' + myCharOpts + '</select>' +
-          '<button type="button" class="btn btn-sm btn-primary" data-map-action="upload-my-avatar">&#128247; Importar Foto do Meu Token</button>' +
+        '<div class="row-between" style="flex-wrap:wrap; margin-top:8px;">' +
+          '<div class="row-wrap">' +
+            '<span class="muted">Meu Personagem no Mapa:</span>' +
+            '<select id="map-my-char-select" style="width:170px;">' + myCharOpts + '</select>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-map-action="upload-my-avatar">&#128247; Importar Foto do Meu Token</button>' +
+          '</div>' +
+          '<button type="button" class="btn btn-xs btn-arcane" data-map-action="toggle-tv">&#128250; Modo TV</button>' +
         '</div>';
     }
 
     main.innerHTML = '' +
-      '<div class="card">' +
+      '<div class="card map-controls-card">' +
+        sceneBarHtml +
         '<div class="row-between" style="flex-wrap:wrap;">' +
           '<div class="row-wrap">' + toolBtns + '</div>' +
           '<span class="muted">1 quadrado = 1,5 m (5 pés)</span>' +
@@ -517,10 +724,11 @@
         subToolHtml +
         roleBarHtml +
       '</div>' +
+      combatStripHtml +
       '<div class="map-canvas-wrap">' +
         '<canvas id="battle-map-canvas"></canvas>' +
       '</div>' +
-      '<div class="card" id="map-inspector-box" style="margin-top:10px;">' +
+      '<div class="card map-controls-card" id="map-inspector-box" style="margin-top:10px;">' +
         renderInspectorHtml() +
       '</div>' +
       '<input id="map-avatar-file" type="file" accept="image/*" class="hidden">' +
@@ -576,7 +784,78 @@
       return;
     }
 
+    var aoeShape = target.getAttribute('data-aoe-shape');
+    if (aoeShape) {
+      uiState.aoeShape = aoeShape;
+      render();
+      return;
+    }
+
+    var propKind = target.getAttribute('data-prop-kind');
+    if (propKind) {
+      uiState.propKind = propKind;
+      uiState.propEraseMode = false;
+      render();
+      return;
+    }
+
     var action = target.getAttribute('data-map-action');
+    if (action === 'toggle-tv') {
+      setTvMode(!uiState.tvMode);
+      return;
+    }
+    if (action === 'toggle-prop-erase') {
+      uiState.propEraseMode = !uiState.propEraseMode;
+      render();
+      return;
+    }
+    if (action === 'clear-aoe') {
+      map.aoeTemplates = [];
+      stateMod.save();
+      if (DND.sync) DND.sync.publishMapAoeClear();
+      redraw();
+      return;
+    }
+    if (action === 'new-scene' && isDm()) {
+      var nScene = stateMod.createScene({
+        name: 'Cena ' + ((stateMod.data.mapScenes || []).length + 1),
+        theme: map.theme,
+        seed: Math.floor(Math.random() * 999999) + 1
+      });
+      stateMod.save();
+      if (DND.sync) DND.sync.publishMapFull();
+      utils.showToast('Cena "' + nScene.name + '" criada!');
+      render();
+      return;
+    }
+    if (action === 'del-scene' && isDm()) {
+      if ((stateMod.data.mapScenes || []).length <= 1) {
+        utils.showToast('Mantenha pelo menos 1 cena.');
+        return;
+      }
+      if (confirm('Excluir a cena "' + (map.name || 'atual') + '"?')) {
+        stateMod.deleteScene(map.id);
+        stateMod.save();
+        if (DND.sync) DND.sync.publishMapFull();
+        render();
+      }
+      return;
+    }
+    if (action === 'combat-next-turn' && isDm()) {
+      var list = stateMod.data.combat.entries || [];
+      if (list.length > 0) {
+        stateMod.data.combat.activeIndex += 1;
+        if (stateMod.data.combat.activeIndex >= list.length) {
+          stateMod.data.combat.activeIndex = 0;
+          stateMod.data.combat.round = utils.toInt(stateMod.data.combat.round, 1) + 1;
+        }
+        stateMod.save();
+        if (DND.sync) DND.sync.publishCombatUpdate();
+        if (DND.sound) DND.sound.playAuto('turn');
+        render();
+      }
+      return;
+    }
     if (action === 'gen-map' && isDm()) {
       map.seed = Math.floor(Math.random() * 999999) + 1;
       map.bgUrl = '';
@@ -779,6 +1058,30 @@
     if (!el || !el.id) return;
     var map = getMap();
 
+    if (el.id === 'map-scene-select' && isDm()) {
+      stateMod.setActiveScene(el.value);
+      stateMod.save();
+      if (DND.sync) DND.sync.publishMapFull();
+      render();
+      return;
+    }
+
+    if (el.id === 'map-aoe-meters') {
+      uiState.aoeMeters = parseFloat(el.value) || 6;
+      return;
+    }
+
+    if (el.id === 'map-tok-aura') {
+      var tokA = getSelectedToken();
+      if (tokA && stateMod.canControlToken(tokA)) {
+        tokA.auraMeters = Math.max(0, utils.toInt(el.value, 0));
+        stateMod.save();
+        if (DND.sync) DND.sync.publishMapFull();
+        redraw();
+      }
+      return;
+    }
+
     if (el.id === 'map-theme-select' && isDm()) {
       map.theme = el.value;
       stateMod.save();
@@ -869,12 +1172,22 @@
 
   function handleMainInput(ev) {
     var el = ev.target;
-    if (!el || el.id !== 'map-tok-name' || !isDm()) return;
-    var tok = getSelectedToken();
-    if (tok) {
-      tok.name = el.value;
+    if (!el || !isDm()) return;
+    if (el.id === 'map-tok-name') {
+      var tok = getSelectedToken();
+      if (tok) {
+        tok.name = el.value;
+        stateMod.save();
+        redraw();
+      }
+      return;
+    }
+    if (el.id === 'map-scene-name') {
+      var map = getMap();
+      map.name = el.value;
+      var opt = document.querySelector('#map-scene-select option[value="' + map.id + '"]');
+      if (opt) opt.textContent = el.value || 'Cena';
       stateMod.save();
-      redraw();
     }
   }
 
@@ -923,6 +1236,7 @@
     bindEvents: bindEvents,
     render: render,
     redraw: redraw,
+    setTvMode: setTvMode,
     applyAvatarToCharacterAndTokens: applyAvatarToCharacterAndTokens
   };
 })(typeof window !== 'undefined' ? window : global);

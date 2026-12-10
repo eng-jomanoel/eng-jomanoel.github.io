@@ -294,8 +294,14 @@
         var deltaVal = utils.toInt(charHpDelta, 0);
         ch.hp = utils.clampNum(ch.hp + deltaVal, 0, Math.max(1, ch.hpMax));
         ch.updatedAt = Date.now();
+        if (stateMod.syncCharacterHpWithCombat) {
+          stateMod.syncCharacterHpWithCombat(ch.id, ch.hp, ch.hpMax);
+        }
         stateMod.save();
-        if (DND.sync) DND.sync.publishCharacterUpdate(ch.id, true);
+        if (DND.sync) {
+          DND.sync.publishCharacterUpdate(ch.id, true);
+          DND.sync.publishCombatUpdate();
+        }
         if (deltaVal < 0 && ch.concentration && ch.concentration.active) {
           var concDc = stateMod.getConcentrationDc(Math.abs(deltaVal));
           utils.showToast('Concentração de ' + ch.name + ' (' + (ch.concentration.spell || 'Magia') + '): CON CD ' + concDc);
@@ -313,6 +319,10 @@
       var entry = stateMod.data.combat.entries[idx];
       if (entry) {
         entry.hp = utils.clampNum(utils.toInt(entry.hp, 0) + utils.toInt(cmbHp, 0), 0, Math.max(1, utils.toInt(entry.hpMax, 1)));
+        if (entry.charId && stateMod.syncCombatHpWithCharacter) {
+          var syncedCh = stateMod.syncCombatHpWithCharacter(entry.charId, entry.hp);
+          if (syncedCh && DND.sync) DND.sync.publishCharacterUpdate(syncedCh.id, true);
+        }
         syncCombatOut();
         render();
       }
@@ -504,6 +514,7 @@
           stateMod.data.combat.timers = keptTimers;
         }
         syncCombatOut();
+        if (DND.sound) DND.sound.playAuto('turn');
         render();
       }
     } else if (action === 'clear-combat') {

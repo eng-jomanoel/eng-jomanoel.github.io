@@ -92,6 +92,7 @@
       initBonus: o.initBonus !== undefined ? o.initBonus : 0,
       speed: o.speed || '9 m',
       hitDice: o.hitDice || '1d10',
+      hitDiceUsed: Math.max(0, utils.toInt(o.hitDiceUsed, 0)),
       deathSaves: o.deathSaves || { ok: 0, fail: 0 },
       exhaustion: o.exhaustion || 0,
       conditions: o.conditions ? o.conditions.slice() : [],
@@ -415,6 +416,8 @@
     var cols = utils.clampNum(utils.toInt(o.cols, 18), 8, 36);
     var rows = utils.clampNum(utils.toInt(o.rows, 12), 6, 26);
     return {
+      id: o.id || utils.uid('scene'),
+      name: o.name || 'Cena 1 — Masmorra',
       cols: cols,
       rows: rows,
       theme: o.theme || 'dungeon', // 'dungeon' | 'forest' | 'tavern' | 'grid'
@@ -432,7 +435,18 @@
           size: utils.clampNum(utils.toInt(t && t.size, 1), 1, 3),
           color: (t && t.color) || '#C89B3C',
           avatar: (t && t.avatar) || '',
+          auraMeters: Math.max(0, utils.toInt(t && t.auraMeters, 0)),
           visibleToPlayers: !t || t.visibleToPlayers !== false
+        };
+      }) : [],
+      aoeTemplates: Array.isArray(o.aoeTemplates) ? o.aoeTemplates.slice() : [],
+      props: Array.isArray(o.props) ? o.props.map(function (pr) {
+        return {
+          id: (pr && pr.id) || utils.uid('prop'),
+          kind: (pr && pr.kind) || 'door_closed',
+          x: utils.clampNum(utils.toInt(pr && pr.x, 0), 0, cols - 1),
+          y: utils.clampNum(utils.toInt(pr && pr.y, 0), 0, rows - 1),
+          visibleToPlayers: !pr || pr.visibleToPlayers !== false
         };
       }) : [],
       strokes: Array.isArray(o.strokes) ? o.strokes.slice() : [],
@@ -480,6 +494,8 @@
     homebrew: [],
     handouts: [],
     journal: [],
+    mapScenes: [],
+    activeSceneId: '',
     map: createDefaultMap(),
     dmNotes: [],
     settings: {
@@ -587,6 +603,88 @@
     if (!token) return false;
     if (state.settings.role === 'dm') return true;
     return Boolean(token.charId && state.settings.myCharId && token.charId === state.settings.myCharId);
+  }
+
+  function getActiveScene() {
+    if (!Array.isArray(state.mapScenes) || state.mapScenes.length === 0) {
+      var initial = state.map ? normalizeMap(state.map) : createDefaultMap();
+      state.mapScenes = [initial];
+      state.activeSceneId = initial.id;
+    }
+    for (var i = 0; i < state.mapScenes.length; i++) {
+      if (state.mapScenes[i].id === state.activeSceneId) {
+        state.map = state.mapScenes[i];
+        return state.map;
+      }
+    }
+    state.activeSceneId = state.mapScenes[0].id;
+    state.map = state.mapScenes[0];
+    return state.map;
+  }
+
+  function setActiveScene(sceneId) {
+    if (!Array.isArray(state.mapScenes)) return getActiveScene();
+    for (var i = 0; i < state.mapScenes.length; i++) {
+      if (state.mapScenes[i].id === sceneId) {
+        state.activeSceneId = sceneId;
+        state.map = state.mapScenes[i];
+        return state.map;
+      }
+    }
+    return getActiveScene();
+  }
+
+  function createScene(overrides) {
+    var sc = createDefaultMap(overrides);
+    if (!Array.isArray(state.mapScenes)) state.mapScenes = [];
+    state.mapScenes.push(sc);
+    state.activeSceneId = sc.id;
+    state.map = sc;
+    return sc;
+  }
+
+  function deleteScene(sceneId) {
+    if (!Array.isArray(state.mapScenes) || state.mapScenes.length <= 1) return false;
+    state.mapScenes = state.mapScenes.filter(function (s) { return s.id !== sceneId; });
+    if (state.activeSceneId === sceneId || !getActiveScene()) {
+      state.activeSceneId = state.mapScenes[0].id;
+      state.map = state.mapScenes[0];
+    }
+    return true;
+  }
+
+  function parseHitDieSides(hitDiceStr) {
+    var m = /d(\d+)/i.exec(String(hitDiceStr || ''));
+    if (m) {
+      var sides = parseInt(m[1], 10);
+      if (sides >= 4 && sides <= 20) return sides;
+    }
+    return 8;
+  }
+
+  function syncCharacterHpWithCombat(charId, newHp, newHpMax) {
+    if (!charId || !state.combat || !Array.isArray(state.combat.entries)) return false;
+    var changed = false;
+    for (var i = 0; i < state.combat.entries.length; i++) {
+      var e = state.combat.entries[i];
+      if (e.charId === charId) {
+        e.hp = newHp;
+        if (newHpMax !== undefined) e.hpMax = newHpMax;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function syncCombatHpWithCharacter(charId, newHp) {
+    if (!charId) return null;
+    var ch = getCharacterById(charId);
+    if (ch) {
+      ch.hp = utils.clampNum(utils.toInt(newHp, ch.hp), 0, Math.max(1, ch.hpMax));
+      ch.updatedAt = Date.now();
+      return ch;
+    }
+    return null;
   }
 
   function getConcentrationDc(damage) {
@@ -700,7 +798,9 @@
       homebrew: state.homebrew,
       handouts: state.handouts,
       journal: state.journal,
-      map: state.map,
+      mapScenes: state.mapScenes,
+      activeSceneId: state.activeSceneId,
+      map: getActiveScene(),
       settings: state.settings
     };
     utils.lsSet(STORAGE_KEY, JSON.stringify(payload));
@@ -759,10 +859,20 @@
         } else {
           state.journal = [];
         }
-        if (parsed && parsed.map) {
-          state.map = normalizeMap(parsed.map);
+        if (parsed && Array.isArray(parsed.mapScenes) && parsed.mapScenes.length > 0) {
+          state.mapScenes = parsed.mapScenes.map(normalizeMap);
+          state.activeSceneId = parsed.activeSceneId || state.mapScenes[0].id;
+          getActiveScene();
+        } else if (parsed && parsed.map) {
+          var singleMap = normalizeMap(parsed.map);
+          state.mapScenes = [singleMap];
+          state.activeSceneId = singleMap.id;
+          state.map = singleMap;
         } else {
-          state.map = createDefaultMap();
+          var defM = createDefaultMap();
+          state.mapScenes = [defM];
+          state.activeSceneId = defM.id;
+          state.map = defM;
         }
         if (parsed && parsed.settings) {
           var s = parsed.settings;
@@ -779,12 +889,20 @@
         state.lootChests = createSeedChests();
         state.encounterPresets = createSeedPresets();
         state.homebrew = createSeedHomebrew();
+        var errM = createDefaultMap();
+        state.mapScenes = [errM];
+        state.activeSceneId = errM.id;
+        state.map = errM;
       }
     } else {
       state.characters = createSeedCharacters();
       state.lootChests = createSeedChests();
       state.encounterPresets = createSeedPresets();
       state.homebrew = createSeedHomebrew();
+      var initM = createDefaultMap();
+      state.mapScenes = [initM];
+      state.activeSceneId = initM.id;
+      state.map = initM;
     }
 
     if (state.characters.length === 0) {
@@ -847,7 +965,9 @@
       homebrew: state.homebrew,
       handouts: state.handouts,
       journal: state.journal,
-      map: state.map,
+      mapScenes: state.mapScenes,
+      activeSceneId: state.activeSceneId,
+      map: getActiveScene(),
       dmNotes: state.dmNotes
     }, null, 2);
   }
@@ -884,8 +1004,15 @@
     if (Array.isArray(parsed.journal)) {
       state.journal = parsed.journal.map(createDefaultJournalEntry);
     }
-    if (parsed.map) {
-      state.map = normalizeMap(parsed.map);
+    if (Array.isArray(parsed.mapScenes) && parsed.mapScenes.length > 0) {
+      state.mapScenes = parsed.mapScenes.map(normalizeMap);
+      state.activeSceneId = parsed.activeSceneId || state.mapScenes[0].id;
+      getActiveScene();
+    } else if (parsed.map) {
+      var impMap = normalizeMap(parsed.map);
+      state.mapScenes = [impMap];
+      state.activeSceneId = impMap.id;
+      state.map = impMap;
     }
     if (Array.isArray(parsed.dmNotes) && parsed.dmNotes.length > 0) {
       state.dmNotes = parsed.dmNotes;
@@ -908,7 +1035,10 @@
     state.homebrew = createSeedHomebrew();
     state.handouts = [];
     state.journal = [];
-    state.map = createDefaultMap();
+    var rstM = createDefaultMap();
+    state.mapScenes = [rstM];
+    state.activeSceneId = rstM.id;
+    state.map = rstM;
     if (state.settings.activeTab !== 'dm' && state.settings.activeTab !== 'map') {
       state.settings.activeTab = state.characters[0].id;
     }
@@ -934,6 +1064,13 @@
     createDefaultMap: createDefaultMap,
     normalizeMap: normalizeMap,
     canControlToken: canControlToken,
+    getActiveScene: getActiveScene,
+    setActiveScene: setActiveScene,
+    createScene: createScene,
+    deleteScene: deleteScene,
+    parseHitDieSides: parseHitDieSides,
+    syncCharacterHpWithCombat: syncCharacterHpWithCombat,
+    syncCombatHpWithCharacter: syncCombatHpWithCharacter,
     getProfBonus: getProfBonus,
     getSaveTotal: getSaveTotal,
     getSkillTotal: getSkillTotal,

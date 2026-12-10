@@ -14,9 +14,11 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
   - Referência rápida 5.5e (condições, ações, CDs, cobertura e preços), diário compartilhado de missões/NPCs, busca na API Open5e e aba **⭐ Meu Homebrew** para salvar e reutilizar suas próprias criações.
   - Alerta automático de **Teste de Concentração** (`CON CD max(10, dano/2)`) ao sofrer dano na ficha.
 - **Mapa Tático em Tempo Real (`🗺️ Mapa`)**:
-  - Geração procedural de mapas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa*) ou envio de imagem de fundo própria.
-  - Tokens de personagens e NPCs sincronizados — cada jogador importa sua foto circular e só pode mover o token do seu próprio personagem.
-  - Ferramentas de **📍 Pingar local**, **✏️ Desenho livre** (com desfazer), **📏 Régua de distância** (`1,5 m / 5 pés` por quadrado) e **🌫️ Névoa de Guerra** controlada pelo DM.
+  - **Gerador Procedural + Fundo Próprio + Múltiplas Cenas**: alterne entre cenas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa* ou foto própria).
+  - **Tokens, Auras & Controle por Jogador**: cada jogador importa sua foto circular, configura aura/luz (`3 m` a `12 m`) e só consegue mover o próprio token; o token do turno ativo fica destacado em dourado.
+  - **Ferramentas Táticas**: **📍 Pingar local**, **✏️ Desenho livre**, **🔥 Áreas AoE** (Esfera, Cone, Linha, Cubo em metros), **🚪 Props** (portas, baús, fogueiras, armadilhas ocultas, escadas), **📏 Régua**, **🌫️ Névoa de Guerra** e **📺 Modo TV** (`?tv=1`).
+- **Ficha 5.5e Avançada, Level Up, Dados de Vida & Mesa de Som (`🔊`)**:
+  - **⬆️ Subir Nível** guiado, **Descanso Curto** com gasto de **Dados de Vida** (`+ CON`), **Cartas de Magias/Habilidades** com filtro e 1 toque para usar/conjurar, **🧪 Usar** em poções/consumíveis e **Mesa de Som Web Audio** procedural (SFX + chuva/fogueira/masmorra sem MP3).
 - **Abas dos Jogadores (Fichas 5.5e + Custom/Homebrew)**:
   - Campos livres para classe, subclasse, espécie, antecedente e bônus de proficiência customizado.
   - Atributos, salvaguardas, 18 perícias em PT-BR (com alternância Nenhum / ● Proficiente / ◈ Especialista), Percepção Passiva e Exaustão 5.5e (`-2` por nível).
@@ -53,10 +55,13 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
     ├── mqtt-lite.js    # Cliente MQTT 3.1.1 puro sobre WebSocket
     ├── sync.js         # Protocolo de sala P2P e sanitização do DM
     ├── compendium.js   # Cliente da API Open5e + conversores 5.5e
+    ├── soundboard.js   # Sintetizador Web Audio procedural (SFX & ambiência)
     ├── ui-dice.js      # Gaveta de dados e feed da mesa
     ├── ui-compendium.js# Modal de busca Open5e e Meu Homebrew
     ├── ui-reference.js # Escudo do DM e regras rápidas 5.5e
     ├── ui-journal.js   # Diário compartilhado e missões
+    ├── ui-sound.js     # Modal da mesa de som e ambiência
+    ├── ui-levelup.js   # Assistente de subida de nível e descanso com dados de vida
     ├── ui-loot.js      # Gerenciador de loot do DM e coleta dos jogadores
     ├── ui-shops.js     # Lojas customizadas e compra com moedas
     ├── ui-dm-tools.js  # Modelos de encontro, handouts e geradores

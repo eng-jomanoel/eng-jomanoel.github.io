@@ -56,11 +56,20 @@
     var mapActive = settings.activeTab === 'map' ? ' is-active' : '';
     html += '<button type="button" class="tab-btn' + mapActive + '" data-tab-id="map">&#128506; Mapa</button>';
 
+    var activeCombatCharId = '';
+    var combat = stateMod.data.combat;
+    if (combat && Array.isArray(combat.entries) && combat.entries.length > 0) {
+      var curTurn = combat.entries[combat.activeIndex || 0];
+      if (curTurn && curTurn.charId) activeCombatCharId = curTurn.charId;
+    }
+
     for (var i = 0; i < chars.length; i++) {
       var ch = chars[i];
       var isAct = settings.activeTab === ch.id ? ' is-active' : '';
+      var isTurn = activeCombatCharId === ch.id;
       html += '' +
         '<button type="button" class="tab-btn' + isAct + '" data-tab-id="' + utils.escapeHtml(ch.id) + '">' +
+          (isTurn ? '<span class="tab-turn-dot" title="Turno ativo no combate">&#9876;</span>' : '') +
           '<span id="tab-name-' + utils.escapeHtml(ch.id) + '">' + utils.escapeHtml(ch.name || 'Personagem') + '</span>' +
           '<span id="tab-hp-' + utils.escapeHtml(ch.id) + '" class="tab-hp-mini">' + ch.hp + '/' + ch.hpMax + '</span>' +
         '</button>';
@@ -278,6 +287,13 @@
       });
     }
 
+    var sndBtn = document.getElementById('btn-sound');
+    if (sndBtn) {
+      sndBtn.addEventListener('click', function () {
+        if (DND.uiSound) DND.uiSound.open();
+      });
+    }
+
     var roomBtn = document.getElementById('btn-room-sync');
     if (roomBtn) {
       roomBtn.addEventListener('click', openRoomModal);
@@ -410,6 +426,8 @@
         if (DND.uiCompendium) DND.uiCompendium.close();
         if (DND.uiReference) DND.uiReference.close();
         if (DND.uiJournal) DND.uiJournal.close();
+        if (DND.uiSound) DND.uiSound.close();
+        if (DND.uiLevelUp) DND.uiLevelUp.close();
         if (DND.uiDmTools) DND.uiDmTools.closeHandoutPopup();
       }
     });
@@ -423,6 +441,8 @@
     if (DND.uiCompendium) DND.uiCompendium.bindEvents();
     if (DND.uiReference) DND.uiReference.bindEvents();
     if (DND.uiJournal) DND.uiJournal.bindEvents();
+    if (DND.uiSound) DND.uiSound.bindEvents();
+    if (DND.uiLevelUp) DND.uiLevelUp.bindEvents();
     if (DND.uiDmTools) DND.uiDmTools.bindEvents();
     if (DND.uiMap) DND.uiMap.bindEvents();
     DND.uiSheet.bindEvents();
@@ -451,6 +471,12 @@
       }
     } else if (stateMod.data.settings.roomCode) {
       sync.connectRoom(stateMod.data.settings.roomCode);
+    }
+
+    if (getQueryParam('tv') === '1' && DND.uiMap) {
+      stateMod.data.settings.activeTab = 'map';
+      renderTabs();
+      DND.uiMap.setTvMode(true);
     }
   }
 

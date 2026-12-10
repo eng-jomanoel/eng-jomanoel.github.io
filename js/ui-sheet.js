@@ -11,6 +11,8 @@
 
   var sheetSubTab = 'main'; // 'main' | 'combat' | 'bag'
   var pendingConcCheck = null; // { charId, dc, spell }
+  var featCardMode = false;
+  var featFilter = '';
 
   function getActiveCharacter() {
     var tabId = stateMod.data.settings.activeTab;
@@ -19,6 +21,9 @@
 
   function touchChar(ch, immediateSync) {
     ch.updatedAt = Date.now();
+    if (stateMod.syncCharacterHpWithCombat) {
+      stateMod.syncCharacterHpWithCombat(ch.id, ch.hp, ch.hpMax);
+    }
     stateMod.save();
     if (DND.sync) {
       DND.sync.publishCharacterUpdate(ch.id, Boolean(immediateSync));
@@ -156,6 +161,7 @@
             '</button>' +
           '</div>' +
           '<div class="row-wrap">' +
+            '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="level-up">&#11014; Subir Nível</button>' +
             '<button type="button" class="btn btn-sm btn-heal" data-sheet-action="short-rest">Descanso Curto</button>' +
             '<button type="button" class="btn btn-sm btn-arcane" data-sheet-action="long-rest">Descanso Longo</button>' +
             '<button type="button" class="btn btn-sm btn-danger" data-sheet-action="delete-char" title="Excluir personagem">Excluir</button>' +
@@ -406,27 +412,49 @@
 
     // Habilidades, Talentos, Magias & Recursos Custom
     var featHtml = '';
+    var fFilterLow = featFilter.trim().toLowerCase();
     if (ch.features.length === 0) {
       featHtml = '<p class="muted">Adicione habilidades de classe, talentos (Origin Feats), magias ou poderes customizados.</p>';
     } else {
       for (var f = 0; f < ch.features.length; f++) {
         var ft = ch.features[f];
-        featHtml += '' +
-          '<div class="entry-card">' +
-            '<div class="entry-card-top">' +
-              '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="name" value="' + utils.escapeHtml(ft.name) + '" placeholder="Nome da habilidade/magia" style="font-weight:700; flex:1 1 auto; margin-right:8px;">' +
-              '<button type="button" class="btn btn-xs btn-ghost" data-del-arr="features" data-idx="' + f + '">&#10005;</button>' +
-            '</div>' +
-            '<div class="row-wrap" style="margin-bottom:6px;">' +
-              '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="category" value="' + utils.escapeHtml(ft.category) + '" placeholder="Categoria (Classe, Magia, Custom)" style="width:150px;">' +
-              '<span class="badge">Usos: ' + ft.uses + '/' + ft.maxUses + '</span>' +
-              '<button type="button" class="btn btn-xs" data-feat-use="-1" data-idx="' + f + '">-1</button>' +
-              '<button type="button" class="btn btn-xs" data-feat-use="1" data-idx="' + f + '">+1</button>' +
-              '<span class="muted">Máx:</span><input type="number" min="0" data-arr-int="features" data-idx="' + f + '" data-prop="maxUses" value="' + ft.maxUses + '" style="width:56px; padding:3px 6px;">' +
-              '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="recharge" value="' + utils.escapeHtml(ft.recharge) + '" placeholder="Recarga (Curto/Longo)" style="width:130px;">' +
-            '</div>' +
-            '<textarea data-arr="features" data-idx="' + f + '" data-prop="description" placeholder="Descrição / regras..." style="min-height:52px;">' + utils.escapeHtml(ft.description) + '</textarea>' +
-          '</div>';
+        if (fFilterLow && String(ft.name || '').toLowerCase().indexOf(fFilterLow) === -1 && String(ft.category || '').toLowerCase().indexOf(fFilterLow) === -1) {
+          continue;
+        }
+        if (featCardMode) {
+          featHtml += '' +
+            '<div class="spell-card">' +
+              '<div class="row-between" style="flex-wrap:wrap; margin-bottom:4px;">' +
+                '<div><strong>' + utils.escapeHtml(ft.name) + '</strong> <span class="badge">' + utils.escapeHtml(ft.category || 'Custom') + '</span></div>' +
+                '<div class="row-wrap">' +
+                  (ft.maxUses > 0 ? '<span class="badge badge-gold">Usos: ' + ft.uses + '/' + ft.maxUses + '</span>' : '') +
+                  '<button type="button" class="btn btn-xs btn-arcane" data-feat-cast="' + f + '">&#10024; Usar / Conjurar</button>' +
+                '</div>' +
+              '</div>' +
+              (ft.recharge ? '<div class="muted" style="margin-bottom:4px;">Recarga: ' + utils.escapeHtml(ft.recharge) + '</div>' : '') +
+              (ft.description ? '<div style="font-size:13px; white-space:pre-wrap;">' + utils.escapeHtml(ft.description) + '</div>' : '') +
+            '</div>';
+        } else {
+          featHtml += '' +
+            '<div class="entry-card">' +
+              '<div class="entry-card-top">' +
+                '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="name" value="' + utils.escapeHtml(ft.name) + '" placeholder="Nome da habilidade/magia" style="font-weight:700; flex:1 1 auto; margin-right:8px;">' +
+                '<button type="button" class="btn btn-xs btn-ghost" data-del-arr="features" data-idx="' + f + '">&#10005;</button>' +
+              '</div>' +
+              '<div class="row-wrap" style="margin-bottom:6px;">' +
+                '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="category" value="' + utils.escapeHtml(ft.category) + '" placeholder="Categoria (Classe, Magia, Custom)" style="width:150px;">' +
+                '<span class="badge">Usos: ' + ft.uses + '/' + ft.maxUses + '</span>' +
+                '<button type="button" class="btn btn-xs" data-feat-use="-1" data-idx="' + f + '">-1</button>' +
+                '<button type="button" class="btn btn-xs" data-feat-use="1" data-idx="' + f + '">+1</button>' +
+                '<span class="muted">Máx:</span><input type="number" min="0" data-arr-int="features" data-idx="' + f + '" data-prop="maxUses" value="' + ft.maxUses + '" style="width:56px; padding:3px 6px;">' +
+                '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="recharge" value="' + utils.escapeHtml(ft.recharge) + '" placeholder="Recarga (Curto/Longo)" style="width:130px;">' +
+              '</div>' +
+              '<textarea data-arr="features" data-idx="' + f + '" data-prop="description" placeholder="Descrição / regras..." style="min-height:52px;">' + utils.escapeHtml(ft.description) + '</textarea>' +
+            '</div>';
+        }
+      }
+      if (!featHtml) {
+        featHtml = '<p class="muted">Nenhuma habilidade/magia encontrada no filtro.</p>';
       }
     }
 
@@ -444,10 +472,14 @@
           slotsHtml +
         '</div>' +
         '<div class="card">' +
-          '<div class="card-header">' +
+          '<div class="card-header" style="flex-wrap:wrap;">' +
             '<h3 class="card-title">Habilidades, Magias &amp; Custom</h3>' +
-            '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="add-feature">+ Habilidade</button>' +
+            '<div class="row-wrap">' +
+              '<button type="button" class="btn btn-xs btn-ghost ' + (featCardMode ? 'is-active' : '') + '" data-sheet-action="toggle-feat-mode">' + (featCardMode ? '&#9998; Editar' : '&#127183; Modo Cartas') + '</button>' +
+              '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="add-feature">+ Habilidade</button>' +
+            '</div>' +
           '</div>' +
+          (ch.features.length > 0 ? '<div class="field-group"><input id="sheet-feat-filter" type="text" value="' + utils.escapeHtml(featFilter) + '" placeholder="Filtrar magias/habilidades..."></div>' : '') +
           featHtml +
         '</div>' +
       '</div>';
@@ -460,11 +492,18 @@
     } else {
       for (var i = 0; i < ch.inventory.length; i++) {
         var item = ch.inventory[i];
+        var isConsumable = utils.toInt(item.qty, 0) > 0 && (
+          String(item.tag || '').toLowerCase().indexOf('consum') !== -1 ||
+          String(item.name || '').toLowerCase().indexOf('poção') !== -1 ||
+          String(item.name || '').toLowerCase().indexOf('potion') !== -1 ||
+          /\d+d\d+/i.test(String(item.notes || ''))
+        );
         invHtml += '' +
           '<div class="entry-card">' +
             '<div class="entry-card-top">' +
               '<input type="text" data-arr="inventory" data-idx="' + i + '" data-prop="name" value="' + utils.escapeHtml(item.name) + '" placeholder="Nome do item" style="font-weight:700; flex:1 1 auto; margin-right:8px;">' +
               '<div class="row-wrap">' +
+                (isConsumable ? '<button type="button" class="btn btn-xs btn-heal" data-inv-use="' + i + '">&#129514; Usar</button>' : '') +
                 '<button type="button" class="btn btn-xs" data-inv-qty="-1" data-idx="' + i + '">-</button>' +
                 '<span class="badge">x' + utils.toInt(item.qty, 1) + '</span>' +
                 '<button type="button" class="btn btn-xs" data-inv-qty="1" data-idx="' + i + '">+</button>' +
@@ -690,6 +729,67 @@
       return;
     }
 
+    var featCast = target.getAttribute('data-feat-cast');
+    if (featCast !== null) {
+      var fcIdx = utils.toInt(featCast, -1);
+      var ftCast = ch.features[fcIdx];
+      if (ftCast) {
+        if (utils.toInt(ftCast.maxUses, 0) > 0) {
+          if (utils.toInt(ftCast.uses, 0) <= 0) {
+            utils.showToast('Sem usos restantes de ' + ftCast.name + '.');
+            return;
+          }
+          ftCast.uses -= 1;
+          touchChar(ch, true);
+        }
+        var castEntry = {
+          id: utils.uid('roll'),
+          ts: Date.now(),
+          roller: ch.name,
+          label: 'Usou: ' + ftCast.name,
+          formula: ftCast.category || 'Habilidade',
+          mode: 'normal',
+          rolls: [],
+          total: '✨',
+          isCrit: false,
+          isFumble: false,
+          secret: false
+        };
+        stateMod.addDiceRoll(castEntry);
+        if (DND.sync) DND.sync.publishDiceRoll(castEntry);
+        if (DND.sound) DND.sound.playAuto('heal');
+        utils.showToast(ch.name + ' usou ' + ftCast.name + '!');
+        render();
+      }
+      return;
+    }
+
+    var invUse = target.getAttribute('data-inv-use');
+    if (invUse !== null) {
+      var uIdx = utils.toInt(invUse, -1);
+      var uItem = ch.inventory[uIdx];
+      if (uItem && utils.toInt(uItem.qty, 0) > 0) {
+        uItem.qty -= 1;
+        var diceMatch = /(\d+d\d+(?:[+-]\d+)?)/i.exec(String(uItem.notes || ''));
+        var lowName = (String(uItem.name || '') + ' ' + String(uItem.notes || '')).toLowerCase();
+        var isHealItem = lowName.indexOf('cura') !== -1 || lowName.indexOf('healing') !== -1 || lowName.indexOf('pv') !== -1;
+
+        if (diceMatch) {
+          var uRoll = DND.uiDice.quickRoll(diceMatch[1], 'Usou: ' + uItem.name, ch.name, 'normal');
+          if (uRoll && !uRoll.error && isHealItem) {
+            ch.hp = Math.min(Math.max(1, ch.hpMax), ch.hp + Math.max(0, uRoll.total));
+            if (DND.sound) DND.sound.playAuto('heal');
+            utils.showToast(ch.name + ' recuperou ' + uRoll.total + ' PV com ' + uItem.name + '!');
+          }
+        } else {
+          utils.showToast(ch.name + ' usou 1x ' + uItem.name + '.');
+        }
+        touchChar(ch, true);
+        render();
+      }
+      return;
+    }
+
     var featUse = target.getAttribute('data-feat-use');
     if (featUse !== null) {
       var fIdx = utils.toInt(target.getAttribute('data-idx'), 0);
@@ -823,21 +923,32 @@
         touchChar(ch, true);
         render();
       }
-    } else if (action === 'short-rest') {
-      for (var sf = 0; sf < ch.features.length; sf++) {
-        if (String(ch.features[sf].recharge || '').toLowerCase().indexOf('curto') !== -1) {
-          ch.features[sf].uses = ch.features[sf].maxUses;
-        }
-      }
-      if (ch.spellSlots.pact) ch.spellSlots.pact.used = 0;
-      touchChar(ch, true);
-      utils.showToast('Descanso Curto aplicado para ' + ch.name);
+    } else if (action === 'level-up') {
+      if (DND.uiLevelUp) DND.uiLevelUp.openLevelUp(ch.id);
+    } else if (action === 'toggle-feat-mode') {
+      featCardMode = !featCardMode;
       render();
+    } else if (action === 'short-rest') {
+      if (DND.uiLevelUp) {
+        DND.uiLevelUp.openShortRest(ch.id);
+      } else {
+        for (var sf = 0; sf < ch.features.length; sf++) {
+          if (String(ch.features[sf].recharge || '').toLowerCase().indexOf('curto') !== -1) {
+            ch.features[sf].uses = ch.features[sf].maxUses;
+          }
+        }
+        if (ch.spellSlots.pact) ch.spellSlots.pact.used = 0;
+        touchChar(ch, true);
+        utils.showToast('Descanso Curto aplicado para ' + ch.name);
+        render();
+      }
     } else if (action === 'long-rest') {
       ch.hp = ch.hpMax;
       ch.hpTemp = 0;
       ch.deathSaves = { ok: 0, fail: 0 };
       ch.exhaustion = Math.max(0, utils.toInt(ch.exhaustion, 0) - 1);
+      var recHd = Math.max(1, Math.floor(utils.toInt(ch.level, 1) / 2));
+      ch.hitDiceUsed = Math.max(0, utils.toInt(ch.hitDiceUsed, 0) - recHd);
       for (var k in ch.spellSlots) {
         if (Object.prototype.hasOwnProperty.call(ch.spellSlots, k)) {
           ch.spellSlots[k].used = 0;
@@ -847,6 +958,7 @@
         ch.features[lf].uses = ch.features[lf].maxUses;
       }
       touchChar(ch, true);
+      if (DND.sound) DND.sound.playAuto('heal');
       utils.showToast('Descanso Longo aplicado para ' + ch.name);
       render();
     } else if (action === 'upload-avatar') {
@@ -966,6 +1078,20 @@
     if (el.getAttribute('data-pact-level')) {
       ch.spellSlots.pact.level = utils.clampNum(utils.toInt(el.value, 1), 1, 5);
       touchChar(ch, false);
+      return;
+    }
+
+    if (el.id === 'sheet-feat-filter') {
+      featFilter = el.value;
+      render();
+      var inpAgain = document.getElementById('sheet-feat-filter');
+      if (inpAgain) {
+        inpAgain.focus();
+        if (inpAgain.setSelectionRange) {
+          var len = inpAgain.value.length;
+          inpAgain.setSelectionRange(len, len);
+        }
+      }
       return;
     }
 

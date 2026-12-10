@@ -280,6 +280,154 @@
     }
   }
 
+  function renderProps(ctx, props, cell, isDm, fogLookup) {
+    if (!Array.isArray(props) || props.length === 0) return;
+    for (var i = 0; i < props.length; i++) {
+      var pr = props[i];
+      if (!pr) continue;
+      if (!isDm && pr.visibleToPlayers === false) continue;
+      if (!isDm && fogLookup[pr.x + ',' + pr.y]) continue;
+
+      var x = pr.x * cell;
+      var y = pr.y * cell;
+      var cx = x + cell * 0.5;
+      var cy = y + cell * 0.5;
+
+      ctx.save();
+      if (pr.visibleToPlayers === false) {
+        ctx.strokeStyle = '#E05246';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+      }
+
+      if (pr.kind === 'door_closed' || pr.kind === 'door_locked') {
+        ctx.fillStyle = pr.kind === 'door_locked' ? '#9C3B35' : '#8A5A2B';
+        ctx.fillRect(x + cell * 0.14, cy - cell * 0.14, cell * 0.72, cell * 0.28);
+        ctx.strokeStyle = '#1E140A';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + cell * 0.14, cy - cell * 0.14, cell * 0.72, cell * 0.28);
+        if (pr.kind === 'door_locked') {
+          ctx.fillStyle = '#FFD166';
+          ctx.beginPath();
+          ctx.arc(cx, cy, cell * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (pr.kind === 'door_open') {
+        ctx.strokeStyle = '#B88753';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + cell * 0.16, cy);
+        ctx.lineTo(x + cell * 0.16, y + cell * 0.16);
+        ctx.stroke();
+      } else if (pr.kind === 'chest') {
+        ctx.fillStyle = '#B87A2A';
+        ctx.fillRect(x + cell * 0.22, y + cell * 0.3, cell * 0.56, cell * 0.42);
+        ctx.strokeStyle = '#FFD166';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + cell * 0.22, y + cell * 0.3, cell * 0.56, cell * 0.42);
+      } else if (pr.kind === 'fire') {
+        var fGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, cell * 0.9);
+        fGrad.addColorStop(0, 'rgba(255, 145, 45, 0.75)');
+        fGrad.addColorStop(1, 'rgba(255, 145, 45, 0)');
+        ctx.fillStyle = fGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FF7A2F';
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pr.kind === 'trap') {
+        ctx.strokeStyle = '#E05246';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x + cell * 0.25, y + cell * 0.25);
+        ctx.lineTo(x + cell * 0.75, y + cell * 0.75);
+        ctx.moveTo(x + cell * 0.75, y + cell * 0.25);
+        ctx.lineTo(x + cell * 0.25, y + cell * 0.75);
+        ctx.stroke();
+      } else if (pr.kind === 'stairs') {
+        ctx.strokeStyle = '#CFC8BA';
+        ctx.lineWidth = 2;
+        for (var st = 0; st < 4; st++) {
+          var sy = y + cell * (0.2 + st * 0.18);
+          ctx.beginPath();
+          ctx.moveTo(x + cell * 0.2, sy);
+          ctx.lineTo(x + cell * 0.8, sy);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  function renderAoeTemplates(ctx, aoes, draftAoe, cell) {
+    var list = Array.isArray(aoes) ? aoes.slice() : [];
+    if (draftAoe) list.push(draftAoe);
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (!a) continue;
+      var sizeCells = Math.max(1, (a.sizeMeters || 6) / 1.5);
+      var ox = a.x * cell;
+      var oy = a.y * cell;
+      var col = a.color || '#FF7A2F';
+      var angle = Math.atan2((a.dy !== undefined ? a.dy : a.y) - a.y, (a.dx !== undefined ? a.dx : a.x + 1) - a.x);
+      if (isNaN(angle)) angle = 0;
+
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.fillStyle = col;
+
+      if (a.shape === 'circle') {
+        var rad = sizeCells * cell;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.85;
+        ctx.stroke();
+      } else if (a.shape === 'cone') {
+        var len = sizeCells * cell;
+        var halfAngle = 0.46; // ~53 graus padrão D&D
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.arc(ox, oy, len, angle - halfAngle, angle + halfAngle);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.85;
+        ctx.stroke();
+      } else if (a.shape === 'line') {
+        var lineLen = sizeCells * cell;
+        var halfW = cell * 0.5;
+        ctx.translate(ox, oy);
+        ctx.rotate(angle);
+        ctx.globalAlpha = 0.26;
+        ctx.fillRect(0, -halfW, lineLen, halfW * 2);
+        ctx.globalAlpha = 0.85;
+        ctx.strokeRect(0, -halfW, lineLen, halfW * 2);
+      } else {
+        // square / cubo
+        var side = sizeCells * cell;
+        ctx.globalAlpha = 0.24;
+        ctx.fillRect(ox - side * 0.5, oy - side * 0.5, side, side);
+        ctx.globalAlpha = 0.85;
+        ctx.strokeRect(ox - side * 0.5, oy - side * 0.5, side, side);
+      }
+
+      ctx.globalAlpha = 0.95;
+      ctx.font = 'bold 11px sans-serif';
+      var lbl = (a.sizeMeters || 6) + ' m';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, ox, oy);
+      ctx.restore();
+    }
+  }
+
   function getInitials(name) {
     var parts = String(name || '?').trim().split(/\s+/);
     if (parts.length >= 2) {
@@ -377,6 +525,12 @@
 
     var isDm = Boolean(opts.isDm);
 
+    // 3.5. Props do mapa (portas, baús, fogueiras, armadilhas, escadas)
+    renderProps(ctx, mapState.props, cell, isDm, fogLookup);
+
+    // 3.6. Áreas de Magia (AoE)
+    renderAoeTemplates(ctx, mapState.aoeTemplates, opts.draftAoe, cell);
+
     // 4. Tokens (Personagens e NPCs)
     var tokens = mapState.tokens || [];
     for (var t = 0; t < tokens.length; t++) {
@@ -396,6 +550,38 @@
       var cx = (drawX + size * 0.5) * cell;
       var cy = (drawY + size * 0.5) * cell;
       var radius = Math.max(10, (size * cell) * 0.42);
+
+      // Aura / Luz ao redor do token
+      if (tok.auraMeters && utils.toInt(tok.auraMeters, 0) > 0) {
+        var auraRad = (utils.toInt(tok.auraMeters, 0) / 1.5) * cell + radius;
+        ctx.save();
+        ctx.strokeStyle = tok.color || '#FFD166';
+        ctx.fillStyle = tok.color || '#FFD166';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.globalAlpha = 0.1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, auraRad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.65;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Destaque de Turno Ativo no Combate
+      var isActiveTurn = Boolean(
+        (opts.activeCombatCharId && tok.charId && tok.charId === opts.activeCombatCharId) ||
+        (opts.activeCombatName && tok.name && tok.name === opts.activeCombatName)
+      );
+      if (isActiveTurn) {
+        ctx.save();
+        ctx.strokeStyle = '#FFD166';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Sombra
       ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';

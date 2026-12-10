@@ -59,6 +59,9 @@
     }
 
     stateMod.addDiceRoll(res);
+    if (DND.sound) {
+      DND.sound.playAuto(res.isCrit ? 'crit' : (res.isFumble ? 'alert' : 'dice'));
+    }
     if (!res.secret && DND.sync) {
       DND.sync.publishDiceRoll(res);
     }

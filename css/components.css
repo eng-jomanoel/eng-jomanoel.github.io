@@ -800,3 +800,30 @@
   justify-content: center;
   font-size: 18px;
 }
+
+.tab-turn-dot {
+  color: var(--accent-primary);
+  margin-right: 5px;
+}
+
+/* Cartas compactas de Magias e Habilidades */
+.spell-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent-arcane);
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+}
+
+/* Modo TV / Mesa Presencial */
+body.is-tv-mode .top-header,
+body.is-tv-mode .tab-bar-wrap,
+body.is-tv-mode .map-controls-card {
+  display: none !important;
+}
+
+body.is-tv-mode .app-main {
+  max-width: 100%;
+  padding: 8px;
+}
