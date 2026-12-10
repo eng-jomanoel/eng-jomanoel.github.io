@@ -1,0 +1,888 @@
+/* ==========================================================================
+   Interface da Ficha do Personagem (D&D 5.5e + Custom / Homebrew)
+   Preserva o foco de inputs/textareas ao editar e sincroniza em tempo real.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var DND = root.DND = root.DND || {};
+  var utils = DND.utils;
+  var stateMod = DND.state;
+
+  var sheetSubTab = 'main'; // 'main' | 'combat' | 'bag'
+
+  function getActiveCharacter() {
+    var tabId = stateMod.data.settings.activeTab;
+    return stateMod.getCharacterById(tabId);
+  }
+
+  function touchChar(ch, immediateSync) {
+    ch.updatedAt = Date.now();
+    stateMod.save();
+    if (DND.sync) {
+      DND.sync.publishCharacterUpdate(ch.id, Boolean(immediateSync));
+    }
+  }
+
+  function updateComputedReadouts(ch) {
+    var profEl = document.getElementById('sheet-prof-val');
+    if (profEl) {
+      profEl.textContent = utils.formatMod(stateMod.getProfBonus(ch));
+    }
+    var initEl = document.getElementById('sheet-init-btn');
+    if (initEl) {
+      initEl.textContent = 'Iniciativa ' + utils.formatMod(stateMod.getInitiativeTotal(ch));
+    }
+    var passEl = document.getElementById('sheet-passive-perc');
+    if (passEl) {
+      passEl.textContent = String(stateMod.getPassivePerception(ch));
+    }
+
+    for (var i = 0; i < stateMod.ABILITIES.length; i++) {
+      var ab = stateMod.ABILITIES[i];
+      var abBtn = document.getElementById('ab-mod-' + ab.key);
+      if (abBtn) {
+        abBtn.textContent = utils.formatMod(utils.mod(ch.abilities[ab.key]));
+      }
+      var saveVal = document.getElementById('save-val-' + ab.key);
+      if (saveVal) {
+        saveVal.textContent = utils.formatMod(stateMod.getSaveTotal(ch, ab.key));
+      }
+    }
+
+    for (var s = 0; s < stateMod.SKILLS.length; s++) {
+      var sk = stateMod.SKILLS[s];
+      var skEl = document.getElementById('skill-val-' + sk.key);
+      if (skEl) {
+        skEl.textContent = utils.formatMod(stateMod.getSkillTotal(ch, sk));
+      }
+    }
+
+    // Atualizar barra de PV e badge na aba sem reconstruir inputs
+    var hpReadout = document.getElementById('sheet-hp-readout');
+    if (hpReadout) {
+      hpReadout.textContent = ch.hp + ' / ' + ch.hpMax + (ch.hpTemp > 0 ? ' (+' + ch.hpTemp + ' temp)' : '');
+    }
+    var hpBar = document.getElementById('sheet-hp-bar');
+    if (hpBar) {
+      var pct = utils.clampNum(Math.round((ch.hp / Math.max(1, ch.hpMax)) * 100), 0, 100);
+      hpBar.style.width = pct + '%';
+      hpBar.className = 'hp-bar-fill' + (pct <= 25 ? ' is-low' : (pct <= 55 ? ' is-mid' : ''));
+    }
+    var tabMini = document.getElementById('tab-hp-' + ch.id);
+    if (tabMini) {
+      tabMini.textContent = ch.hp + '/' + ch.hpMax;
+    }
+  }
+
+  function renderCombatBanner() {
+    var combat = stateMod.data.combat;
+    if (!combat || !combat.entries || combat.entries.length === 0) {
+      return '';
+    }
+    var chips = '';
+    for (var i = 0; i < combat.entries.length; i++) {
+      var e = combat.entries[i];
+      if (e.visibleToPlayers === false && stateMod.data.settings.role !== 'dm') continue;
+      var activeCls = i === combat.activeIndex ? ' is-current' : '';
+      var hpHint = '';
+      if (e.showHpToPlayers && e.hp !== undefined) {
+        hpHint = ' (' + e.hp + '/' + e.hpMax + ')';
+      } else if (e.hpStatus) {
+        hpHint = ' [' + e.hpStatus + ']';
+      }
+      chips += '<span class="combat-turn-chip' + activeCls + '">' +
+        utils.escapeHtml(e.init) + ' &bull; ' + utils.escapeHtml(e.name + hpHint) +
+      '</span>';
+    }
+    return '' +
+      '<div class="combat-banner">' +
+        '<div class="row-between" style="margin-bottom:6px;">' +
+          '<strong>&#9876; Combate Ativo &mdash; Rodada ' + utils.toInt(combat.round, 1) + '</strong>' +
+          '<span class="muted">Ordem de Iniciativa</span>' +
+        '</div>' +
+        '<div class="row-wrap">' + chips + '</div>' +
+      '</div>';
+  }
+
+  function renderHeaderCard(ch) {
+    var prof = stateMod.getProfBonus(ch);
+    return '' +
+      '<div class="card">' +
+        '<div class="grid-3">' +
+          '<div class="field-group">' +
+            '<label class="field-label">Personagem</label>' +
+            '<input type="text" data-char-field="name" value="' + utils.escapeHtml(ch.name) + '">' +
+          '</div>' +
+          '<div class="field-group">' +
+            '<label class="field-label">Classe &amp; Subclasse (livre/custom)</label>' +
+            '<input type="text" data-char-field="className" value="' + utils.escapeHtml(ch.className) + '" placeholder="Ex: Guerreiro, Classe Custom...">' +
+          '</div>' +
+          '<div class="field-group">' +
+            '<label class="field-label">Espécie (5.5e) &amp; Antecedente</label>' +
+            '<div class="row-wrap">' +
+              '<input type="text" data-char-field="species" value="' + utils.escapeHtml(ch.species) + '" placeholder="Espécie" style="flex:1 1 90px;">' +
+              '<input type="text" data-char-field="background" value="' + utils.escapeHtml(ch.background) + '" placeholder="Antecedente" style="flex:1 1 90px;">' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="row-between" style="flex-wrap:wrap; margin-top:4px;">' +
+          '<div class="row-wrap">' +
+            '<span class="badge">Nível <input type="number" min="1" max="30" data-char-int="level" value="' + ch.level + '" style="width:54px; display:inline-block; padding:2px 6px; margin-left:4px;"></span>' +
+            '<span class="badge badge-gold">Prof: <strong id="sheet-prof-val">' + utils.formatMod(prof) + '</strong></span>' +
+            '<span class="badge">Jogador: <input type="text" data-char-field="playerName" value="' + utils.escapeHtml(ch.playerName) + '" placeholder="Nome" style="width:110px; display:inline-block; padding:2px 6px; margin-left:4px;"></span>' +
+            '<button type="button" class="btn btn-sm btn-ghost ' + (ch.heroicInspiration ? 'is-active' : '') + '" data-sheet-action="toggle-inspiration">' +
+              (ch.heroicInspiration ? '&#11088; Inspiração Heroica' : '&#9734; Inspiração') +
+            '</button>' +
+          '</div>' +
+          '<div class="row-wrap">' +
+            '<button type="button" class="btn btn-sm btn-heal" data-sheet-action="short-rest">Descanso Curto</button>' +
+            '<button type="button" class="btn btn-sm btn-arcane" data-sheet-action="long-rest">Descanso Longo</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" data-sheet-action="delete-char" title="Excluir personagem">Excluir</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderCombatStrip(ch) {
+    var pct = utils.clampNum(Math.round((ch.hp / Math.max(1, ch.hpMax)) * 100), 0, 100);
+    var fillCls = 'hp-bar-fill' + (pct <= 25 ? ' is-low' : (pct <= 55 ? ' is-mid' : ''));
+    var initTotal = stateMod.getInitiativeTotal(ch);
+
+    var condHtml = '';
+    var shownConds = stateMod.CONDITIONS_55E.slice();
+    var c;
+    for (c = 0; c < ch.conditions.length; c++) {
+      if (shownConds.indexOf(ch.conditions[c]) === -1) {
+        shownConds.push(ch.conditions[c]);
+      }
+    }
+    for (c = 0; c < shownConds.length; c++) {
+      var condName = shownConds[c];
+      var active = ch.conditions.indexOf(condName) !== -1;
+      condHtml += '<button type="button" class="chip-btn' + (active ? ' is-active' : '') + '" data-toggle-cond="' + utils.escapeHtml(condName) + '">' + utils.escapeHtml(condName) + '</button>';
+    }
+
+    var dsOk = '';
+    var dsFail = '';
+    for (var d = 1; d <= 3; d++) {
+      dsOk += '<button type="button" class="pip-btn' + (ch.deathSaves.ok >= d ? ' is-ok' : '') + '" data-ds-type="ok" data-ds-val="' + d + '">&#10003;</button>';
+      dsFail += '<button type="button" class="pip-btn' + (ch.deathSaves.fail >= d ? ' is-fail' : '') + '" data-ds-type="fail" data-ds-val="' + d + '">&#10005;</button>';
+    }
+
+    return '' +
+      '<div class="card">' +
+        '<div class="grid-2">' +
+          '<div>' +
+            '<div class="row-between">' +
+              '<span class="field-label" style="margin:0;">Pontos de Vida (PV)</span>' +
+              '<span id="sheet-hp-readout" class="hp-big-readout">' + ch.hp + ' / ' + ch.hpMax + (ch.hpTemp > 0 ? ' (+' + ch.hpTemp + ' temp)' : '') + '</span>' +
+            '</div>' +
+            '<div class="hp-bar-track"><div id="sheet-hp-bar" class="' + fillCls + '" style="width:' + pct + '%;"></div></div>' +
+            '<div class="hp-controls-row" style="margin-top:6px;">' +
+              '<button type="button" class="btn btn-sm btn-danger" data-hp-delta="-5">-5</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-hp-delta="-1">-1</button>' +
+              '<button type="button" class="btn btn-sm btn-heal" data-hp-delta="1">+1</button>' +
+              '<button type="button" class="btn btn-sm btn-heal" data-hp-delta="5">+5</button>' +
+              '<input id="sheet-hp-custom-amt" type="number" placeholder="Valor" style="width:74px;">' +
+              '<button type="button" class="btn btn-sm btn-danger" data-sheet-action="apply-dmg">Dano</button>' +
+              '<button type="button" class="btn btn-sm btn-heal" data-sheet-action="apply-heal">Cura</button>' +
+            '</div>' +
+            '<div class="grid-3" style="margin-top:8px;">' +
+              '<div><label class="field-label">PV Atual</label><input type="number" data-char-int="hp" value="' + ch.hp + '"></div>' +
+              '<div><label class="field-label">PV Máx</label><input type="number" min="1" data-char-int="hpMax" value="' + ch.hpMax + '"></div>' +
+              '<div><label class="field-label">PV Temp</label><input type="number" min="0" data-char-int="hpTemp" value="' + ch.hpTemp + '"></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div>' +
+            '<div class="grid-3">' +
+              '<div><label class="field-label">CA</label><input type="number" data-char-int="ac" value="' + ch.ac + '"></div>' +
+              '<div><label class="field-label">Deslocamento</label><input type="text" data-char-field="speed" value="' + utils.escapeHtml(ch.speed) + '"></div>' +
+              '<div><label class="field-label">Dados de Vida</label><input type="text" data-char-field="hitDice" value="' + utils.escapeHtml(ch.hitDice) + '"></div>' +
+            '</div>' +
+            '<div class="row-wrap" style="margin-top:8px;">' +
+              '<button id="sheet-init-btn" type="button" class="btn btn-sm btn-primary" data-sheet-action="roll-init">Iniciativa ' + utils.formatMod(initTotal) + '</button>' +
+              '<span class="badge">Bônus Init: <input type="number" data-char-int="initBonus" value="' + ch.initBonus + '" style="width:52px; display:inline-block; padding:2px 5px; margin-left:4px;"></span>' +
+              '<span class="badge">Exaustão 5.5e (-2/nív): <input type="number" min="0" max="6" data-char-int="exhaustion" value="' + ch.exhaustion + '" style="width:48px; display:inline-block; padding:2px 5px; margin-left:4px;"></span>' +
+            '</div>' +
+            '<div class="row-between" style="margin-top:8px; flex-wrap:wrap;">' +
+              '<div class="row-wrap"><span class="muted">Salvaguardas Morte:</span>' + dsOk + '<span style="margin:0 4px;">/</span>' + dsFail + '</div>' +
+              '<button type="button" class="btn btn-xs btn-ghost" data-sheet-action="roll-death-save">Rolar Morte</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-color);">' +
+          '<div class="row-between" style="margin-bottom:6px; flex-wrap:wrap;">' +
+            '<span class="field-label" style="margin:0;">Condições Ativas</span>' +
+            '<div class="row-wrap">' +
+              '<input id="sheet-custom-cond" type="text" placeholder="Condição custom..." style="width:150px; padding:3px 8px; min-height:30px;">' +
+              '<button type="button" class="btn btn-xs" data-sheet-action="add-custom-cond">+ Add</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="row-wrap">' + condHtml + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderMainStatsSection(ch) {
+    var abCards = '';
+    for (var i = 0; i < stateMod.ABILITIES.length; i++) {
+      var ab = stateMod.ABILITIES[i];
+      var score = ch.abilities[ab.key];
+      var m = utils.mod(score);
+      abCards += '' +
+        '<div class="ability-card">' +
+          '<div class="ability-name">' + ab.label + '</div>' +
+          '<button id="ab-mod-' + ab.key + '" type="button" class="ability-mod-btn" data-roll-ability="' + ab.key + '" title="Rolar teste de ' + ab.full + '">' + utils.formatMod(m) + '</button>' +
+          '<input class="ability-score-input" type="number" min="1" max="30" data-char-ability="' + ab.key + '" value="' + score + '">' +
+        '</div>';
+    }
+
+    var saveRows = '';
+    for (var s = 0; s < stateMod.ABILITIES.length; s++) {
+      var sav = stateMod.ABILITIES[s];
+      var isProf = ch.saves[sav.key] ? 1 : 0;
+      var sTot = stateMod.getSaveTotal(ch, sav.key);
+      saveRows += '' +
+        '<div class="skill-row">' +
+          '<div class="skill-left">' +
+            '<button type="button" class="prof-dot-btn' + (isProf ? ' prof-1' : '') + '" data-toggle-save="' + sav.key + '" title="Alternar proficiência">' + (isProf ? '&#9679;' : '') + '</button>' +
+            '<button type="button" class="skill-roll-btn" data-roll-save="' + sav.key + '">' +
+              '<span>' + sav.full + '</span>' +
+              '<span id="save-val-' + sav.key + '" class="skill-mod-val">' + utils.formatMod(sTot) + '</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var skillRows = '';
+    for (var k = 0; k < stateMod.SKILLS.length; k++) {
+      var sk = stateMod.SKILLS[k];
+      var rank = utils.toInt(ch.skills[sk.key], 0);
+      var skTot = stateMod.getSkillTotal(ch, sk);
+      var symbol = rank === 2 ? '&#9672;' : (rank === 1 ? '&#9679;' : '');
+      var rankCls = rank === 2 ? ' prof-2' : (rank === 1 ? ' prof-1' : '');
+      skillRows += '' +
+        '<div class="skill-row">' +
+          '<div class="skill-left">' +
+            '<button type="button" class="prof-dot-btn' + rankCls + '" data-cycle-skill="' + sk.key + '" title="Nenhum / Proficiente / Especialista">' + symbol + '</button>' +
+            '<button type="button" class="skill-roll-btn" data-roll-skill="' + sk.key + '">' +
+              '<span>' + sk.label + ' <span class="muted">(' + sk.ab.toUpperCase() + ')</span></span>' +
+              '<span id="skill-val-' + sk.key + '" class="skill-mod-val">' + utils.formatMod(skTot) + '</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    return '' +
+      '<div class="card">' +
+        '<div class="card-header"><h3 class="card-title">Atributos</h3><span class="muted">Toque no modificador para rolar</span></div>' +
+        '<div class="grid-6">' + abCards + '</div>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<div class="card">' +
+          '<div class="card-header">' +
+            '<h3 class="card-title">Salvaguardas</h3>' +
+            '<span class="badge">Percepção Passiva: <strong id="sheet-passive-perc">' + stateMod.getPassivePerception(ch) + '</strong></span>' +
+          '</div>' +
+          saveRows +
+          '<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-color);">' +
+            '<label class="field-label">Bônus de Proficiência Custom (opcional)</label>' +
+            '<input type="number" data-char-prof-override="1" value="' + (ch.profOverride !== null && ch.profOverride !== undefined ? ch.profOverride : '') + '" placeholder="Automático pela tabela de nível">' +
+          '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-header"><h3 class="card-title">Perícias</h3><span class="muted">&#9679; Prof. | &#9672; Espec.</span></div>' +
+          skillRows +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderCombatAndMagicSection(ch) {
+    // Ataques & Maestrias de Arma (5.5e)
+    var atkHtml = '';
+    if (ch.attacks.length === 0) {
+      atkHtml = '<p class="muted">Nenhum ataque cadastrado ainda.</p>';
+    } else {
+      for (var i = 0; i < ch.attacks.length; i++) {
+        var atk = ch.attacks[i];
+        atkHtml += '' +
+          '<div class="entry-card">' +
+            '<div class="entry-card-top">' +
+              '<input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="name" value="' + utils.escapeHtml(atk.name) + '" placeholder="Nome do ataque/magia" style="font-weight:700; flex:1 1 auto; margin-right:8px;">' +
+              '<div class="row-wrap">' +
+                '<button type="button" class="btn btn-xs btn-primary" data-roll-atk-hit="' + i + '">Acerto ' + utils.escapeHtml(atk.bonus || '+0') + '</button>' +
+                '<button type="button" class="btn btn-xs btn-danger" data-roll-atk-dmg="' + i + '">Dano ' + utils.escapeHtml(atk.damage || '1d6') + '</button>' +
+                '<button type="button" class="btn btn-xs btn-ghost" data-del-arr="attacks" data-idx="' + i + '">&#10005;</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid-3">' +
+              '<div><label class="field-label">Bônus Acerto</label><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="bonus" value="' + utils.escapeHtml(atk.bonus) + '" placeholder="+5"></div>' +
+              '<div><label class="field-label">Fórmula Dano</label><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="damage" value="' + utils.escapeHtml(atk.damage) + '" placeholder="1d8+3"></div>' +
+              '<div><label class="field-label">Maestria 5.5e / Tag</label><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="mastery" value="' + utils.escapeHtml(atk.mastery) + '" placeholder="Ex: Derrubar, Vex..."></div>' +
+            '</div>' +
+            '<div style="margin-top:6px;"><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="notes" value="' + utils.escapeHtml(atk.notes) + '" placeholder="Notas (alcance, tipo de dano, efeito custom...)"></div>' +
+          '</div>';
+      }
+    }
+
+    // Espaços de Magia
+    var slotsHtml = '';
+    for (var lvl = 1; lvl <= 9; lvl++) {
+      var key = String(lvl);
+      var slot = ch.spellSlots[key] || { used: 0, max: 0 };
+      var pips = '';
+      for (var p = 1; p <= slot.max; p++) {
+        var used = p <= slot.used;
+        pips += '<button type="button" class="pip-btn' + (used ? ' is-slot-used' : '') + '" data-slot-key="' + key + '" data-slot-pip="' + p + '"></button>';
+      }
+      slotsHtml += '' +
+        '<div class="row-between" style="padding:4px 0; border-bottom:1px solid var(--border-color);">' +
+          '<div class="row-wrap">' +
+            '<strong style="min-width:54px;">' + lvl + 'º Cír.</strong>' +
+            '<span class="muted">Máx:</span>' +
+            '<input type="number" min="0" max="9" data-slot-max="' + key + '" value="' + slot.max + '" style="width:52px; padding:2px 6px;">' +
+          '</div>' +
+          '<div class="row-wrap">' + (pips || '<span class="muted">&mdash;</span>') + '</div>' +
+        '</div>';
+    }
+    var pact = ch.spellSlots.pact || { used: 0, max: 0, level: 1 };
+    var pactPips = '';
+    for (var pp = 1; pp <= pact.max; pp++) {
+      pactPips += '<button type="button" class="pip-btn' + (pp <= pact.used ? ' is-slot-used' : '') + '" data-slot-key="pact" data-slot-pip="' + pp + '"></button>';
+    }
+    slotsHtml += '' +
+      '<div class="row-between" style="padding:6px 0 0 0;">' +
+        '<div class="row-wrap">' +
+          '<strong style="min-width:54px;">Pacto</strong>' +
+          '<span class="muted">Nív:</span><input type="number" min="1" max="5" data-pact-level="1" value="' + (pact.level || 1) + '" style="width:46px; padding:2px 5px;">' +
+          '<span class="muted">Máx:</span><input type="number" min="0" max="6" data-slot-max="pact" value="' + pact.max + '" style="width:46px; padding:2px 5px;">' +
+        '</div>' +
+        '<div class="row-wrap">' + (pactPips || '<span class="muted">&mdash;</span>') + '</div>' +
+      '</div>';
+
+    // Habilidades, Talentos, Magias & Recursos Custom
+    var featHtml = '';
+    if (ch.features.length === 0) {
+      featHtml = '<p class="muted">Adicione habilidades de classe, talentos (Origin Feats), magias ou poderes customizados.</p>';
+    } else {
+      for (var f = 0; f < ch.features.length; f++) {
+        var ft = ch.features[f];
+        featHtml += '' +
+          '<div class="entry-card">' +
+            '<div class="entry-card-top">' +
+              '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="name" value="' + utils.escapeHtml(ft.name) + '" placeholder="Nome da habilidade/magia" style="font-weight:700; flex:1 1 auto; margin-right:8px;">' +
+              '<button type="button" class="btn btn-xs btn-ghost" data-del-arr="features" data-idx="' + f + '">&#10005;</button>' +
+            '</div>' +
+            '<div class="row-wrap" style="margin-bottom:6px;">' +
+              '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="category" value="' + utils.escapeHtml(ft.category) + '" placeholder="Categoria (Classe, Magia, Custom)" style="width:150px;">' +
+              '<span class="badge">Usos: ' + ft.uses + '/' + ft.maxUses + '</span>' +
+              '<button type="button" class="btn btn-xs" data-feat-use="-1" data-idx="' + f + '">-1</button>' +
+              '<button type="button" class="btn btn-xs" data-feat-use="1" data-idx="' + f + '">+1</button>' +
+              '<span class="muted">Máx:</span><input type="number" min="0" data-arr-int="features" data-idx="' + f + '" data-prop="maxUses" value="' + ft.maxUses + '" style="width:56px; padding:3px 6px;">' +
+              '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="recharge" value="' + utils.escapeHtml(ft.recharge) + '" placeholder="Recarga (Curto/Longo)" style="width:130px;">' +
+            '</div>' +
+            '<textarea data-arr="features" data-idx="' + f + '" data-prop="description" placeholder="Descrição / regras..." style="min-height:52px;">' + utils.escapeHtml(ft.description) + '</textarea>' +
+          '</div>';
+      }
+    }
+
+    return '' +
+      '<div class="card">' +
+        '<div class="card-header">' +
+          '<h3 class="card-title">Ataques &amp; Maestrias de Arma</h3>' +
+          '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="add-attack">+ Ataque</button>' +
+        '</div>' +
+        atkHtml +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<div class="card">' +
+          '<div class="card-header"><h3 class="card-title">Espaços de Magia</h3><span class="muted">Toque nos quadrados para gastar</span></div>' +
+          slotsHtml +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-header">' +
+            '<h3 class="card-title">Habilidades, Magias &amp; Custom</h3>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="add-feature">+ Habilidade</button>' +
+          '</div>' +
+          featHtml +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderBagAndNotesSection(ch) {
+    var invHtml = '';
+    if (ch.inventory.length === 0) {
+      invHtml = '<p class="muted">Mochila vazia. Adicione equipamentos, poções ou itens customizados.</p>';
+    } else {
+      for (var i = 0; i < ch.inventory.length; i++) {
+        var item = ch.inventory[i];
+        invHtml += '' +
+          '<div class="entry-card">' +
+            '<div class="entry-card-top">' +
+              '<input type="text" data-arr="inventory" data-idx="' + i + '" data-prop="name" value="' + utils.escapeHtml(item.name) + '" placeholder="Nome do item" style="font-weight:700; flex:1 1 auto; margin-right:8px;">' +
+              '<div class="row-wrap">' +
+                '<button type="button" class="btn btn-xs" data-inv-qty="-1" data-idx="' + i + '">-</button>' +
+                '<span class="badge">x' + utils.toInt(item.qty, 1) + '</span>' +
+                '<button type="button" class="btn btn-xs" data-inv-qty="1" data-idx="' + i + '">+</button>' +
+                '<button type="button" class="btn btn-xs btn-ghost ' + (item.attuned ? 'is-active' : '') + '" data-inv-attune="' + i + '">' + (item.attuned ? 'Sintonizado' : 'Sintonizar') + '</button>' +
+                '<button type="button" class="btn btn-xs btn-ghost" data-del-arr="inventory" data-idx="' + i + '">&#10005;</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<input type="text" data-arr="inventory" data-idx="' + i + '" data-prop="tag" value="' + utils.escapeHtml(item.tag) + '" placeholder="Tipo/Raridade (ex: Mágico Custom)">' +
+              '<input type="text" data-arr="inventory" data-idx="' + i + '" data-prop="notes" value="' + utils.escapeHtml(item.notes) + '" placeholder="Efeito, peso, cargas...">' +
+            '</div>' +
+          '</div>';
+      }
+    }
+
+    var cur = ch.currency || { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 };
+    return '' +
+      '<div class="grid-2">' +
+        '<div class="card">' +
+          '<div class="card-header">' +
+            '<h3 class="card-title">Inventário &amp; Itens Custom</h3>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="add-item">+ Item</button>' +
+          '</div>' +
+          '<div class="row-wrap" style="margin-bottom:10px;">' +
+            '<span class="badge">PC <input type="number" min="0" data-currency="pc" value="' + cur.pc + '" style="width:54px; display:inline-block; padding:2px 5px; margin-left:3px;"></span>' +
+            '<span class="badge">PP <input type="number" min="0" data-currency="pp" value="' + cur.pp + '" style="width:54px; display:inline-block; padding:2px 5px; margin-left:3px;"></span>' +
+            '<span class="badge">PE <input type="number" min="0" data-currency="pe" value="' + cur.pe + '" style="width:54px; display:inline-block; padding:2px 5px; margin-left:3px;"></span>' +
+            '<span class="badge badge-gold">PO <input type="number" min="0" data-currency="po" value="' + cur.po + '" style="width:60px; display:inline-block; padding:2px 5px; margin-left:3px;"></span>' +
+            '<span class="badge">PL <input type="number" min="0" data-currency="pl" value="' + cur.pl + '" style="width:54px; display:inline-block; padding:2px 5px; margin-left:3px;"></span>' +
+          '</div>' +
+          invHtml +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-header"><h3 class="card-title">Anotações do Personagem</h3><span class="muted">Salvo automaticamente</span></div>' +
+          '<textarea data-char-field="notes" placeholder="História, aliados, pistas da sessão, poderes especiais..." style="min-height:240px;">' + utils.escapeHtml(ch.notes) + '</textarea>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function render() {
+    var main = document.getElementById('app-main');
+    if (!main) return;
+    var ch = getActiveCharacter();
+    if (!ch) {
+      main.innerHTML = '<div class="card"><p class="muted">Nenhum personagem selecionado. Clique em "+ Personagem" acima.</p></div>';
+      return;
+    }
+
+    var html = '' +
+      renderCombatBanner() +
+      renderHeaderCard(ch) +
+      renderCombatStrip(ch) +
+      '<div class="subtabs">' +
+        '<button type="button" class="btn btn-sm btn-ghost ' + (sheetSubTab === 'main' ? 'is-active' : '') + '" data-subtab="main">&#128220; Atributos &amp; Perícias</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost ' + (sheetSubTab === 'combat' ? 'is-active' : '') + '" data-subtab="combat">&#9876; Ataques, Magias &amp; Habilidades</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost ' + (sheetSubTab === 'bag' ? 'is-active' : '') + '" data-subtab="bag">&#127890; Inventário &amp; Notas</button>' +
+      '</div>';
+
+    if (sheetSubTab === 'main') {
+      html += renderMainStatsSection(ch);
+    } else if (sheetSubTab === 'combat') {
+      html += renderCombatAndMagicSection(ch);
+    } else {
+      html += renderBagAndNotesSection(ch);
+    }
+
+    main.innerHTML = html;
+
+    var tabMini = document.getElementById('tab-hp-' + ch.id);
+    if (tabMini) {
+      tabMini.textContent = ch.hp + '/' + ch.hpMax;
+    }
+    var tabName = document.getElementById('tab-name-' + ch.id);
+    if (tabName) {
+      tabName.textContent = ch.name || 'Personagem';
+    }
+  }
+
+  function handleMainClick(ev) {
+    var ch = getActiveCharacter();
+    if (!ch) return;
+
+    var target = ev.target;
+    while (target && target !== document.getElementById('app-main')) {
+      if (target.tagName === 'BUTTON') break;
+      target = target.parentNode;
+    }
+    if (!target || target.tagName !== 'BUTTON') return;
+
+    var subtab = target.getAttribute('data-subtab');
+    if (subtab) {
+      sheetSubTab = subtab;
+      render();
+      return;
+    }
+
+    var hpDelta = target.getAttribute('data-hp-delta');
+    if (hpDelta !== null) {
+      var d = utils.toInt(hpDelta, 0);
+      ch.hp = utils.clampNum(ch.hp + d, 0, Math.max(1, ch.hpMax));
+      touchChar(ch, true);
+      render();
+      return;
+    }
+
+    var cond = target.getAttribute('data-toggle-cond');
+    if (cond !== null) {
+      var idx = ch.conditions.indexOf(cond);
+      if (idx === -1) ch.conditions.push(cond);
+      else ch.conditions.splice(idx, 1);
+      touchChar(ch, true);
+      render();
+      return;
+    }
+
+    var dsType = target.getAttribute('data-ds-type');
+    if (dsType) {
+      var val = utils.toInt(target.getAttribute('data-ds-val'), 1);
+      ch.deathSaves[dsType] = ch.deathSaves[dsType] === val ? val - 1 : val;
+      touchChar(ch, true);
+      render();
+      return;
+    }
+
+    var rollAb = target.getAttribute('data-roll-ability');
+    if (rollAb) {
+      var m = utils.mod(ch.abilities[rollAb]);
+      var formula = '1d20' + (m === 0 ? '' : (m > 0 ? '+' + m : String(m)));
+      DND.uiDice.quickRoll(formula, 'Teste de ' + rollAb.toUpperCase(), ch.name);
+      return;
+    }
+
+    var togSave = target.getAttribute('data-toggle-save');
+    if (togSave) {
+      ch.saves[togSave] = ch.saves[togSave] ? 0 : 1;
+      touchChar(ch, true);
+      render();
+      return;
+    }
+
+    var rollSave = target.getAttribute('data-roll-save');
+    if (rollSave) {
+      var st = stateMod.getSaveTotal(ch, rollSave);
+      DND.uiDice.quickRoll('1d20' + (st === 0 ? '' : (st > 0 ? '+' + st : String(st))), 'Salvaguarda ' + rollSave.toUpperCase(), ch.name);
+      return;
+    }
+
+    var cycSkill = target.getAttribute('data-cycle-skill');
+    if (cycSkill) {
+      ch.skills[cycSkill] = (utils.toInt(ch.skills[cycSkill], 0) + 1) % 3;
+      touchChar(ch, true);
+      render();
+      return;
+    }
+
+    var rollSkill = target.getAttribute('data-roll-skill');
+    if (rollSkill) {
+      var skObj = null;
+      for (var i = 0; i < stateMod.SKILLS.length; i++) {
+        if (stateMod.SKILLS[i].key === rollSkill) {
+          skObj = stateMod.SKILLS[i];
+          break;
+        }
+      }
+      if (skObj) {
+        var skTot = stateMod.getSkillTotal(ch, skObj);
+        DND.uiDice.quickRoll('1d20' + (skTot === 0 ? '' : (skTot > 0 ? '+' + skTot : String(skTot))), skObj.label, ch.name);
+      }
+      return;
+    }
+
+    var atkHitIdx = target.getAttribute('data-roll-atk-hit');
+    if (atkHitIdx !== null) {
+      var atkH = ch.attacks[utils.toInt(atkHitIdx, 0)];
+      if (atkH) {
+        var b = String(atkH.bonus || '+0').trim();
+        if (b && b.charAt(0) !== '+' && b.charAt(0) !== '-') b = '+' + b;
+        DND.uiDice.quickRoll('1d20' + b, 'Acerto: ' + atkH.name, ch.name);
+      }
+      return;
+    }
+
+    var atkDmgIdx = target.getAttribute('data-roll-atk-dmg');
+    if (atkDmgIdx !== null) {
+      var atkD = ch.attacks[utils.toInt(atkDmgIdx, 0)];
+      if (atkD) {
+        DND.uiDice.quickRoll(atkD.damage || '1d6', 'Dano: ' + atkD.name, ch.name, 'normal');
+      }
+      return;
+    }
+
+    var slotKey = target.getAttribute('data-slot-key');
+    if (slotKey) {
+      var pip = utils.toInt(target.getAttribute('data-slot-pip'), 1);
+      var slotObj = ch.spellSlots[slotKey];
+      if (slotObj) {
+        slotObj.used = slotObj.used === pip ? pip - 1 : pip;
+        touchChar(ch, true);
+        render();
+      }
+      return;
+    }
+
+    var featUse = target.getAttribute('data-feat-use');
+    if (featUse !== null) {
+      var fIdx = utils.toInt(target.getAttribute('data-idx'), 0);
+      var ft = ch.features[fIdx];
+      if (ft) {
+        ft.uses = utils.clampNum(utils.toInt(ft.uses, 0) + utils.toInt(featUse, 0), 0, Math.max(0, utils.toInt(ft.maxUses, 0)));
+        touchChar(ch, true);
+        render();
+      }
+      return;
+    }
+
+    var invQty = target.getAttribute('data-inv-qty');
+    if (invQty !== null) {
+      var iIdx = utils.toInt(target.getAttribute('data-idx'), 0);
+      var itm = ch.inventory[iIdx];
+      if (itm) {
+        itm.qty = Math.max(0, utils.toInt(itm.qty, 1) + utils.toInt(invQty, 0));
+        touchChar(ch, true);
+        render();
+      }
+      return;
+    }
+
+    var invAtt = target.getAttribute('data-inv-attune');
+    if (invAtt !== null) {
+      var aIdx = utils.toInt(invAtt, 0);
+      if (ch.inventory[aIdx]) {
+        ch.inventory[aIdx].attuned = !ch.inventory[aIdx].attuned;
+        touchChar(ch, true);
+        render();
+      }
+      return;
+    }
+
+    var delArr = target.getAttribute('data-del-arr');
+    if (delArr && Array.isArray(ch[delArr])) {
+      var dIdx = utils.toInt(target.getAttribute('data-idx'), -1);
+      if (dIdx >= 0) {
+        ch[delArr].splice(dIdx, 1);
+        touchChar(ch, true);
+        render();
+      }
+      return;
+    }
+
+    var action = target.getAttribute('data-sheet-action');
+    if (action === 'toggle-inspiration') {
+      ch.heroicInspiration = !ch.heroicInspiration;
+      touchChar(ch, true);
+      render();
+    } else if (action === 'apply-dmg' || action === 'apply-heal') {
+      var amtEl = document.getElementById('sheet-hp-custom-amt');
+      var amt = Math.abs(utils.toInt(amtEl ? amtEl.value : 0, 0));
+      if (amt > 0) {
+        if (action === 'apply-dmg') {
+          var rem = amt;
+          if (ch.hpTemp > 0) {
+            var absorbed = Math.min(ch.hpTemp, rem);
+            ch.hpTemp -= absorbed;
+            rem -= absorbed;
+          }
+          ch.hp = Math.max(0, ch.hp - rem);
+        } else {
+          ch.hp = Math.min(Math.max(1, ch.hpMax), ch.hp + amt);
+        }
+        touchChar(ch, true);
+        render();
+      }
+    } else if (action === 'roll-init') {
+      var initB = stateMod.getInitiativeTotal(ch);
+      DND.uiDice.quickRoll('1d20' + (initB === 0 ? '' : (initB > 0 ? '+' + initB : String(initB))), 'Iniciativa', ch.name);
+    } else if (action === 'roll-death-save') {
+      var r = DND.uiDice.quickRoll('1d20', 'Salvaguarda contra a Morte', ch.name);
+      if (r && !r.error) {
+        if (r.total === 20) {
+          ch.hp = Math.max(1, ch.hp);
+          ch.deathSaves = { ok: 0, fail: 0 };
+        } else if (r.total === 1) {
+          ch.deathSaves.fail = Math.min(3, ch.deathSaves.fail + 2);
+        } else if (r.total >= 10) {
+          ch.deathSaves.ok = Math.min(3, ch.deathSaves.ok + 1);
+        } else {
+          ch.deathSaves.fail = Math.min(3, ch.deathSaves.fail + 1);
+        }
+        touchChar(ch, true);
+        render();
+      }
+    } else if (action === 'add-custom-cond') {
+      var condInp = document.getElementById('sheet-custom-cond');
+      var txt = condInp ? condInp.value.trim() : '';
+      if (txt && ch.conditions.indexOf(txt) === -1) {
+        ch.conditions.push(txt);
+        touchChar(ch, true);
+        render();
+      }
+    } else if (action === 'short-rest') {
+      for (var sf = 0; sf < ch.features.length; sf++) {
+        if (String(ch.features[sf].recharge || '').toLowerCase().indexOf('curto') !== -1) {
+          ch.features[sf].uses = ch.features[sf].maxUses;
+        }
+      }
+      if (ch.spellSlots.pact) ch.spellSlots.pact.used = 0;
+      touchChar(ch, true);
+      utils.showToast('Descanso Curto aplicado para ' + ch.name);
+      render();
+    } else if (action === 'long-rest') {
+      ch.hp = ch.hpMax;
+      ch.hpTemp = 0;
+      ch.deathSaves = { ok: 0, fail: 0 };
+      ch.exhaustion = Math.max(0, utils.toInt(ch.exhaustion, 0) - 1);
+      for (var k in ch.spellSlots) {
+        if (Object.prototype.hasOwnProperty.call(ch.spellSlots, k)) {
+          ch.spellSlots[k].used = 0;
+        }
+      }
+      for (var lf = 0; lf < ch.features.length; lf++) {
+        ch.features[lf].uses = ch.features[lf].maxUses;
+      }
+      touchChar(ch, true);
+      utils.showToast('Descanso Longo aplicado para ' + ch.name);
+      render();
+    } else if (action === 'add-attack') {
+      ch.attacks.push({ id: utils.uid('atk'), name: 'Novo Ataque', bonus: '+3', damage: '1d6+1', mastery: '', notes: '' });
+      touchChar(ch, true);
+      render();
+    } else if (action === 'add-feature') {
+      ch.features.push({ id: utils.uid('feat'), name: 'Nova Habilidade', category: 'Custom', uses: 1, maxUses: 1, recharge: 'Descanso Longo', description: '' });
+      touchChar(ch, true);
+      render();
+    } else if (action === 'add-item') {
+      ch.inventory.push({ id: utils.uid('inv'), name: 'Novo Item', qty: 1, tag: 'Equipamento', attuned: false, notes: '' });
+      touchChar(ch, true);
+      render();
+    } else if (action === 'delete-char') {
+      if (stateMod.data.characters.length <= 1) {
+        utils.showToast('Mantenha pelo menos 1 personagem na mesa.');
+        return;
+      }
+      if (confirm('Excluir a ficha de "' + ch.name + '"?')) {
+        var deletedId = ch.id;
+        stateMod.data.characters = stateMod.data.characters.filter(function (c) { return c.id !== deletedId; });
+        stateMod.data.settings.activeTab = stateMod.data.settings.role === 'dm'
+          ? 'dm'
+          : stateMod.data.characters[0].id;
+        stateMod.save();
+        if (DND.sync) DND.sync.publishCharacterDelete(deletedId);
+        stateMod.emit('change', { source: 'local_delete' });
+      }
+    }
+  }
+
+  function handleMainInput(ev) {
+    var ch = getActiveCharacter();
+    if (!ch) return;
+    var el = ev.target;
+    if (!el || !el.getAttribute) return;
+
+    var field = el.getAttribute('data-char-field');
+    if (field) {
+      ch[field] = el.value;
+      if (field === 'name') {
+        var tabLabel = document.getElementById('tab-name-' + ch.id);
+        if (tabLabel) tabLabel.textContent = el.value || 'Sem Nome';
+      }
+      touchChar(ch, false);
+      return;
+    }
+
+    var intField = el.getAttribute('data-char-int');
+    if (intField) {
+      ch[intField] = utils.toInt(el.value, intField === 'level' || intField === 'hpMax' ? 1 : 0);
+      if (intField === 'level') ch.level = utils.clampNum(ch.level, 1, 30);
+      if (intField === 'exhaustion') ch.exhaustion = utils.clampNum(ch.exhaustion, 0, 6);
+      updateComputedReadouts(ch);
+      touchChar(ch, false);
+      return;
+    }
+
+    var abKey = el.getAttribute('data-char-ability');
+    if (abKey) {
+      ch.abilities[abKey] = utils.clampNum(utils.toInt(el.value, 10), 1, 30);
+      updateComputedReadouts(ch);
+      touchChar(ch, false);
+      return;
+    }
+
+    if (el.getAttribute('data-char-prof-override')) {
+      ch.profOverride = el.value.trim() === '' ? null : utils.toInt(el.value, 2);
+      updateComputedReadouts(ch);
+      touchChar(ch, false);
+      return;
+    }
+
+    var arrName = el.getAttribute('data-arr');
+    if (arrName && Array.isArray(ch[arrName])) {
+      var idx = utils.toInt(el.getAttribute('data-idx'), 0);
+      var prop = el.getAttribute('data-prop');
+      if (ch[arrName][idx]) {
+        ch[arrName][idx][prop] = el.value;
+        touchChar(ch, false);
+      }
+      return;
+    }
+
+    var arrIntName = el.getAttribute('data-arr-int');
+    if (arrIntName && Array.isArray(ch[arrIntName])) {
+      var iIdx = utils.toInt(el.getAttribute('data-idx'), 0);
+      var iProp = el.getAttribute('data-prop');
+      if (ch[arrIntName][iIdx]) {
+        ch[arrIntName][iIdx][iProp] = Math.max(0, utils.toInt(el.value, 0));
+        touchChar(ch, false);
+      }
+      return;
+    }
+
+    var curKey = el.getAttribute('data-currency');
+    if (curKey) {
+      ch.currency[curKey] = Math.max(0, utils.toInt(el.value, 0));
+      touchChar(ch, false);
+      return;
+    }
+
+    var slotMaxKey = el.getAttribute('data-slot-max');
+    if (slotMaxKey) {
+      var maxVal = utils.clampNum(utils.toInt(el.value, 0), 0, 9);
+      ch.spellSlots[slotMaxKey].max = maxVal;
+      if (ch.spellSlots[slotMaxKey].used > maxVal) ch.spellSlots[slotMaxKey].used = maxVal;
+      touchChar(ch, true);
+      render();
+      return;
+    }
+
+    if (el.getAttribute('data-pact-level')) {
+      ch.spellSlots.pact.level = utils.clampNum(utils.toInt(el.value, 1), 1, 5);
+      touchChar(ch, false);
+    }
+  }
+
+  function bindEvents() {
+    var main = document.getElementById('app-main');
+    if (!main) return;
+    main.addEventListener('click', function (ev) {
+      if (stateMod.data.settings.activeTab !== 'dm') {
+        handleMainClick(ev);
+      }
+    });
+    main.addEventListener('input', function (ev) {
+      if (stateMod.data.settings.activeTab !== 'dm') {
+        handleMainInput(ev);
+      }
+    });
+  }
+
+  DND.uiSheet = {
+    bindEvents: bindEvents,
+    render: render
+  };
+})(typeof window !== 'undefined' ? window : global);

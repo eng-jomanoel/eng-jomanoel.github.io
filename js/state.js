@@ -1,0 +1,535 @@
+/* ==========================================================================
+   Modelo de Estado D&D 5.5e (2024) + Custom/Homebrew, Persistência & Eventos
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var DND = root.DND = root.DND || {};
+  var utils = DND.utils;
+
+  var STORAGE_KEY = 'dnd55_mesa_state_v1';
+  var DM_NOTES_KEY = 'dnd55_mesa_dm_notes_v1';
+
+  var ABILITIES = [
+    { key: 'for', label: 'FOR', full: 'Força' },
+    { key: 'des', label: 'DES', full: 'Destreza' },
+    { key: 'con', label: 'CON', full: 'Constituição' },
+    { key: 'int', label: 'INT', full: 'Inteligência' },
+    { key: 'sab', label: 'SAB', full: 'Sabedoria' },
+    { key: 'car', label: 'CAR', full: 'Carisma' }
+  ];
+
+  var SKILLS = [
+    { key: 'acrobacia', label: 'Acrobacia', ab: 'des' },
+    { key: 'arcanismo', label: 'Arcanismo', ab: 'int' },
+    { key: 'atletismo', label: 'Atletismo', ab: 'for' },
+    { key: 'atuacao', label: 'Atuação', ab: 'car' },
+    { key: 'enganacao', label: 'Enganação', ab: 'car' },
+    { key: 'furtividade', label: 'Furtividade', ab: 'des' },
+    { key: 'historia', label: 'História', ab: 'int' },
+    { key: 'intimidacao', label: 'Intimidação', ab: 'car' },
+    { key: 'intuicao', label: 'Intuição', ab: 'sab' },
+    { key: 'investigacao', label: 'Investigação', ab: 'int' },
+    { key: 'lidar_animais', label: 'Lidar com Animais', ab: 'sab' },
+    { key: 'medicina', label: 'Medicina', ab: 'sab' },
+    { key: 'natureza', label: 'Natureza', ab: 'int' },
+    { key: 'percepcao', label: 'Percepção', ab: 'sab' },
+    { key: 'persuasao', label: 'Persuasão', ab: 'car' },
+    { key: 'prestidigitacao', label: 'Prestidigitação', ab: 'des' },
+    { key: 'religiao', label: 'Religião', ab: 'int' },
+    { key: 'sobrevivencia', label: 'Sobrevivência', ab: 'sab' }
+  ];
+
+  var CONDITIONS_55E = [
+    'Agarrado',
+    'Amedrontado',
+    'Atordoado',
+    'Caído',
+    'Cego',
+    'Enfeitiçado',
+    'Envenenado',
+    'Impedido',
+    'Incapacitado',
+    'Inconsciente',
+    'Invisível',
+    'Paralisado',
+    'Petrificado',
+    'Surdo'
+  ];
+
+  function createEmptySpellSlots() {
+    var slots = {};
+    for (var i = 1; i <= 9; i++) {
+      slots[String(i)] = { used: 0, max: 0 };
+    }
+    slots.pact = { used: 0, max: 0, level: 1 };
+    return slots;
+  }
+
+  function createDefaultCharacter(overrides) {
+    var o = overrides || {};
+    var skillsMap = {};
+    for (var i = 0; i < SKILLS.length; i++) {
+      skillsMap[SKILLS[i].key] = 0;
+    }
+
+    var base = {
+      id: o.id || utils.uid('char'),
+      name: o.name || 'Novo Personagem',
+      playerName: o.playerName || '',
+      className: o.className || 'Aventureiro (Custom)',
+      species: o.species || 'Humano',
+      background: o.background || '',
+      level: utils.toInt(o.level, 1),
+      profOverride: o.profOverride !== undefined ? o.profOverride : null,
+      heroicInspiration: Boolean(o.heroicInspiration),
+
+      hp: o.hp !== undefined ? o.hp : 12,
+      hpMax: o.hpMax !== undefined ? o.hpMax : 12,
+      hpTemp: o.hpTemp !== undefined ? o.hpTemp : 0,
+      ac: o.ac !== undefined ? o.ac : 12,
+      initBonus: o.initBonus !== undefined ? o.initBonus : 0,
+      speed: o.speed || '9 m',
+      hitDice: o.hitDice || '1d10',
+      deathSaves: o.deathSaves || { ok: 0, fail: 0 },
+      exhaustion: o.exhaustion || 0,
+      conditions: o.conditions ? o.conditions.slice() : [],
+
+      abilities: o.abilities || {
+        for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10
+      },
+      saves: o.saves || {
+        for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0
+      },
+      skills: o.skills || skillsMap,
+
+      attacks: o.attacks || [],
+      spellSlots: o.spellSlots || createEmptySpellSlots(),
+      features: o.features || [],
+      currency: o.currency || { pc: 0, pp: 0, pe: 0, po: 15, pl: 0 },
+      inventory: o.inventory || [],
+      notes: o.notes || '',
+      updatedAt: o.updatedAt || Date.now()
+    };
+
+    return base;
+  }
+
+  function createSeedCharacters() {
+    var khel = createDefaultCharacter({
+      id: 'char_exemplo_1',
+      name: 'Kaelen Forjaforte',
+      playerName: 'Jogador 1',
+      className: 'Guerreiro (Campeão)',
+      species: 'Anão',
+      background: 'Soldado',
+      level: 3,
+      heroicInspiration: true,
+      hp: 31,
+      hpMax: 31,
+      hpTemp: 0,
+      ac: 18,
+      initBonus: 0,
+      speed: '9 m',
+      hitDice: '3d10',
+      abilities: { for: 16, des: 12, con: 16, int: 10, sab: 12, car: 8 },
+      saves: { for: 1, des: 0, con: 1, int: 0, sab: 0, car: 0 },
+      attacks: [
+        {
+          id: utils.uid('atk'),
+          name: 'Machado de Batalha',
+          bonus: '+5',
+          damage: '1d8+3',
+          mastery: 'Derrubar (Topple)',
+          notes: 'Versátil (1d10+3). Maestria 5.5e: teste de CON ou cai.'
+        },
+        {
+          id: utils.uid('atk'),
+          name: 'Azagaia',
+          bonus: '+5',
+          damage: '1d6+3',
+          mastery: 'Lentidão (Slow)',
+          notes: 'Arremesso 9/36 m.'
+        }
+      ],
+      features: [
+        {
+          id: utils.uid('feat'),
+          name: 'Retomar o Fôlego',
+          category: 'Classe',
+          uses: 2,
+          maxUses: 2,
+          recharge: 'Descanso Curto',
+          description: 'Ação Bônus: recupera 1d10 + nível de guerreiro PV.'
+        },
+        {
+          id: utils.uid('feat'),
+          name: 'Surto de Ação',
+          category: 'Classe',
+          uses: 1,
+          maxUses: 1,
+          recharge: 'Descanso Curto',
+          description: 'Recebe uma ação adicional no turno.'
+        }
+      ],
+      inventory: [
+        { id: utils.uid('inv'), name: 'Cota de Malha + Escudo', qty: 1, tag: 'Armadura', attuned: false, notes: 'CA 18 total' },
+        { id: utils.uid('inv'), name: 'Poção de Cura', qty: 2, tag: 'Consumível', attuned: false, notes: '2d4+2 PV' }
+      ],
+      notes: 'Exemplo pronto — edite livremente ou adicione itens e habilidades customizadas!'
+    });
+    khel.skills.atletismo = 1;
+    khel.skills.intimidacao = 1;
+    khel.skills.percepcao = 1;
+
+    var lyra = createDefaultCharacter({
+      id: 'char_exemplo_2',
+      name: 'Lyra Ventoluna',
+      playerName: 'Jogador 2',
+      className: 'Maga (Ilusionista)',
+      species: 'Elfa',
+      background: 'Sábia',
+      level: 3,
+      hp: 20,
+      hpMax: 20,
+      hpTemp: 0,
+      ac: 14,
+      initBonus: 0,
+      speed: '9 m',
+      hitDice: '3d6',
+      abilities: { for: 8, des: 14, con: 14, int: 17, sab: 12, car: 10 },
+      saves: { for: 0, des: 0, con: 0, int: 1, sab: 1, car: 0 },
+      attacks: [
+        {
+          id: utils.uid('atk'),
+          name: 'Raio de Fogo (Truque)',
+          bonus: '+5',
+          damage: '1d10',
+          mastery: 'Fogo',
+          notes: 'Alcance 36 m.'
+        }
+      ],
+      features: [
+        {
+          id: utils.uid('feat'),
+          name: 'Recuperação Arcana',
+          category: 'Classe',
+          uses: 1,
+          maxUses: 1,
+          recharge: 'Descanso Longo',
+          description: 'Recupera espaços de magia em descanso curto (soma até metade do nível).'
+        },
+        {
+          id: utils.uid('feat'),
+          name: 'Mísseis Mágicos',
+          category: 'Magia',
+          uses: 0,
+          maxUses: 0,
+          recharge: 'Espaço 1+',
+          description: '3 dardos de 1d4+1 de energia que acertam automaticamente.'
+        }
+      ],
+      inventory: [
+        { id: utils.uid('inv'), name: 'Grimório Prateado', qty: 1, tag: 'Foco Arcano', attuned: false, notes: '' },
+        { id: utils.uid('inv'), name: 'Amuleto da Névoa (Homebrew)', qty: 1, tag: 'Mágico Custom', attuned: true, notes: '1x/dia: Passos Nebulosos' }
+      ],
+      notes: 'Ficha de exemplo para testes.'
+    });
+    lyra.spellSlots['1'] = { used: 0, max: 4 };
+    lyra.spellSlots['2'] = { used: 0, max: 2 };
+    lyra.skills.arcanismo = 2;
+    lyra.skills.investigacao = 1;
+    lyra.skills.historia = 1;
+
+    return [khel, lyra];
+  }
+
+  function createDefaultDmNotes() {
+    return [
+      {
+        id: 'dm_note_sessao',
+        title: 'Sessão Atual',
+        content: 'Anote aqui segredos, armadilhas, CDs e ganchos. Estas notas ficam 100% locais no seu aparelho e nunca são enviadas aos jogadores.'
+      },
+      {
+        id: 'dm_note_npcs',
+        title: 'NPCs & Encontros',
+        content: '- Taberneiro Barnabé: sabe sobre os sumiços na mina.\n- Chefe Goblin Klarg: PV 21, CA 15.'
+      },
+      {
+        id: 'dm_note_custom',
+        title: 'Itens & Regras Custom',
+        content: 'Espaço para listar homebrew da campanha (armas, bênçãos, regras da casa 5.5e).'
+      }
+    ];
+  }
+
+  // Estado reativo principal
+  var state = {
+    characters: [],
+    combat: {
+      round: 1,
+      activeIndex: 0,
+      entries: []
+    },
+    diceLog: [],
+    dmNotes: [],
+    settings: {
+      theme: 'dark',
+      role: 'dm',
+      activeTab: 'dm',
+      roomCode: '',
+      displayName: 'Mestre',
+      brokerIndex: 0
+    }
+  };
+
+  var _listeners = {};
+
+  function on(eventName, fn) {
+    if (!_listeners[eventName]) {
+      _listeners[eventName] = [];
+    }
+    _listeners[eventName].push(fn);
+  }
+
+  function emit(eventName, payload) {
+    var list = _listeners[eventName];
+    if (!list) return;
+    for (var i = 0; i < list.length; i++) {
+      try {
+        list[i](payload);
+      } catch (e) {
+        if (typeof console !== 'undefined' && console.error) {
+          console.error('Erro em listener [' + eventName + ']:', e);
+        }
+      }
+    }
+  }
+
+  function getProfBonus(charObj) {
+    if (charObj && charObj.profOverride !== null && charObj.profOverride !== undefined && charObj.profOverride !== '') {
+      return utils.toInt(charObj.profOverride, 2);
+    }
+    return utils.profBonus(charObj ? charObj.level : 1);
+  }
+
+  function getSaveTotal(charObj, abKey) {
+    var score = charObj.abilities && charObj.abilities[abKey] !== undefined ? charObj.abilities[abKey] : 10;
+    var base = utils.mod(score);
+    var prof = charObj.saves && charObj.saves[abKey] ? getProfBonus(charObj) : 0;
+    var exh = utils.toInt(charObj.exhaustion, 0) * -2; // Regra 5.5e: -2 por nível de exaustão em testes d20
+    return base + prof + exh;
+  }
+
+  function getSkillTotal(charObj, skillObj) {
+    var score = charObj.abilities && charObj.abilities[skillObj.ab] !== undefined ? charObj.abilities[skillObj.ab] : 10;
+    var base = utils.mod(score);
+    var rank = charObj.skills && charObj.skills[skillObj.key] ? utils.toInt(charObj.skills[skillObj.key], 0) : 0;
+    var prof = rank * getProfBonus(charObj);
+    var exh = utils.toInt(charObj.exhaustion, 0) * -2;
+    return base + prof + exh;
+  }
+
+  function getInitiativeTotal(charObj) {
+    var desScore = charObj.abilities && charObj.abilities.des !== undefined ? charObj.abilities.des : 10;
+    return utils.mod(desScore) + utils.toInt(charObj.initBonus, 0);
+  }
+
+  function getPassivePerception(charObj) {
+    var percSkill = null;
+    for (var i = 0; i < SKILLS.length; i++) {
+      if (SKILLS[i].key === 'percepcao') {
+        percSkill = SKILLS[i];
+        break;
+      }
+    }
+    return 10 + (percSkill ? getSkillTotal(charObj, percSkill) : 0);
+  }
+
+  function getCharacterById(id) {
+    for (var i = 0; i < state.characters.length; i++) {
+      if (state.characters[i].id === id) {
+        return state.characters[i];
+      }
+    }
+    return null;
+  }
+
+  function normalizeCharacter(raw) {
+    var c = createDefaultCharacter(raw);
+    if (raw && raw.spellSlots) {
+      var defSlots = createEmptySpellSlots();
+      var k;
+      for (k in defSlots) {
+        if (Object.prototype.hasOwnProperty.call(defSlots, k) && raw.spellSlots[k]) {
+          defSlots[k] = {
+            used: utils.toInt(raw.spellSlots[k].used, 0),
+            max: utils.toInt(raw.spellSlots[k].max, 0),
+            level: raw.spellSlots[k].level !== undefined ? utils.toInt(raw.spellSlots[k].level, 1) : undefined
+          };
+        }
+      }
+      c.spellSlots = defSlots;
+    }
+    return c;
+  }
+
+  function save() {
+    var payload = {
+      characters: state.characters,
+      combat: state.combat,
+      diceLog: state.diceLog.slice(0, 40),
+      settings: state.settings
+    };
+    utils.lsSet(STORAGE_KEY, JSON.stringify(payload));
+  }
+
+  function saveDmNotes() {
+    utils.lsSet(DM_NOTES_KEY, JSON.stringify(state.dmNotes));
+  }
+
+  function load() {
+    var raw = utils.lsGet(STORAGE_KEY, '');
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.characters)) {
+          state.characters = parsed.characters.map(normalizeCharacter);
+        }
+        if (parsed && parsed.combat && Array.isArray(parsed.combat.entries)) {
+          state.combat = {
+            round: utils.toInt(parsed.combat.round, 1),
+            activeIndex: utils.toInt(parsed.combat.activeIndex, 0),
+            entries: parsed.combat.entries
+          };
+        }
+        if (parsed && Array.isArray(parsed.diceLog)) {
+          state.diceLog = parsed.diceLog.slice(0, 40);
+        }
+        if (parsed && parsed.settings) {
+          var s = parsed.settings;
+          state.settings.theme = s.theme === 'light' ? 'light' : 'dark';
+          state.settings.role = s.role === 'player' ? 'player' : 'dm';
+          state.settings.activeTab = s.activeTab || (state.settings.role === 'dm' ? 'dm' : '');
+          state.settings.roomCode = s.roomCode || '';
+          state.settings.displayName = s.displayName || (state.settings.role === 'dm' ? 'Mestre' : 'Jogador');
+          state.settings.brokerIndex = utils.toInt(s.brokerIndex, 0);
+        }
+      } catch (e) {
+        state.characters = createSeedCharacters();
+      }
+    } else {
+      state.characters = createSeedCharacters();
+    }
+
+    if (state.characters.length === 0) {
+      state.characters = createSeedCharacters();
+    }
+
+    var rawDm = utils.lsGet(DM_NOTES_KEY, '');
+    if (rawDm) {
+      try {
+        var dmParsed = JSON.parse(rawDm);
+        if (Array.isArray(dmParsed) && dmParsed.length > 0) {
+          state.dmNotes = dmParsed;
+        } else {
+          state.dmNotes = createDefaultDmNotes();
+        }
+      } catch (e2) {
+        state.dmNotes = createDefaultDmNotes();
+      }
+    } else {
+      state.dmNotes = createDefaultDmNotes();
+    }
+
+    // Garantir aba válida
+    if (state.settings.role === 'player' && state.settings.activeTab === 'dm') {
+      state.settings.activeTab = state.characters[0] ? state.characters[0].id : '';
+    }
+    if (state.settings.activeTab !== 'dm' && !getCharacterById(state.settings.activeTab)) {
+      state.settings.activeTab = state.settings.role === 'dm' ? 'dm' : (state.characters[0] ? state.characters[0].id : '');
+    }
+  }
+
+  function addDiceRoll(rollObj) {
+    if (!rollObj || !rollObj.id) return false;
+    for (var i = 0; i < state.diceLog.length; i++) {
+      if (state.diceLog[i].id === rollObj.id) {
+        return false; // já existe
+      }
+    }
+    state.diceLog.unshift(rollObj);
+    if (state.diceLog.length > 40) {
+      state.diceLog = state.diceLog.slice(0, 40);
+    }
+    save();
+    emit('dice', rollObj);
+    return true;
+  }
+
+  function exportJson() {
+    return JSON.stringify({
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      characters: state.characters,
+      combat: state.combat,
+      dmNotes: state.dmNotes
+    }, null, 2);
+  }
+
+  function importJson(jsonStr) {
+    var parsed = JSON.parse(jsonStr);
+    if (!parsed || !Array.isArray(parsed.characters)) {
+      throw new Error('Arquivo JSON inválido (sem lista de personagens).');
+    }
+    state.characters = parsed.characters.map(normalizeCharacter);
+    if (parsed.combat && Array.isArray(parsed.combat.entries)) {
+      state.combat = parsed.combat;
+    }
+    if (Array.isArray(parsed.dmNotes) && parsed.dmNotes.length > 0) {
+      state.dmNotes = parsed.dmNotes;
+      saveDmNotes();
+    }
+    if (state.settings.activeTab !== 'dm' && !getCharacterById(state.settings.activeTab)) {
+      state.settings.activeTab = state.settings.role === 'dm' ? 'dm' : (state.characters[0] ? state.characters[0].id : '');
+    }
+    save();
+    emit('change', { source: 'import' });
+  }
+
+  function resetToExamples() {
+    state.characters = createSeedCharacters();
+    state.combat = { round: 1, activeIndex: 0, entries: [] };
+    state.diceLog = [];
+    if (state.settings.activeTab !== 'dm') {
+      state.settings.activeTab = state.characters[0].id;
+    }
+    save();
+    emit('change', { source: 'reset' });
+  }
+
+  DND.state = {
+    ABILITIES: ABILITIES,
+    SKILLS: SKILLS,
+    CONDITIONS_55E: CONDITIONS_55E,
+    data: state,
+    createDefaultCharacter: createDefaultCharacter,
+    normalizeCharacter: normalizeCharacter,
+    getProfBonus: getProfBonus,
+    getSaveTotal: getSaveTotal,
+    getSkillTotal: getSkillTotal,
+    getInitiativeTotal: getInitiativeTotal,
+    getPassivePerception: getPassivePerception,
+    getCharacterById: getCharacterById,
+    load: load,
+    save: save,
+    saveDmNotes: saveDmNotes,
+    addDiceRoll: addDiceRoll,
+    exportJson: exportJson,
+    importJson: importJson,
+    resetToExamples: resetToExamples,
+    on: on,
+    emit: emit
+  };
+})(typeof window !== 'undefined' ? window : global);

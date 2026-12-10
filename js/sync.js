@@ -1,0 +1,440 @@
+/* ==========================================================================
+   Sincronização em Tempo Real por Código de Sala (P2P / Host DM via MQTT WSS)
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var DND = root.DND = root.DND || {};
+  var utils = DND.utils;
+  var stateMod = DND.state;
+  var MqttClient = DND.MqttLite.MqttClient;
+
+  var clientId = utils.uid('peer');
+  var status = 'offline'; // 'offline' | 'connecting' | 'connected' | 'reconnecting'
+  var currentBroker = DND.MqttLite.DEFAULT_BROKERS[0];
+  var peers = {}; // { peerId: { name, role, lastSeen } }
+  var client = null;
+  var presenceTimer = null;
+
+  function generateRoomCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var code = '';
+    for (var i = 0; i < 6; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  }
+
+  function cleanRoomCode(code) {
+    return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  }
+
+  function getTopic(roomCode) {
+    return 'dnd55-mesa-v1/' + cleanRoomCode(roomCode) + '/bus';
+  }
+
+  function getHpStatusLabel(hp, hpMax) {
+    var max = Math.max(1, utils.toInt(hpMax, 1));
+    var cur = utils.toInt(hp, 0);
+    if (cur <= 0) return 'Caído';
+    var pct = cur / max;
+    if (pct <= 0.25) return 'Crítico';
+    if (pct <= 0.6) return 'Ferido';
+    return 'Saudável';
+  }
+
+  /**
+   * Remove notas secretas do DM, inimigos ocultos e PVs ocultos antes de enviar aos jogadores.
+   */
+  function buildSanitizedCombat() {
+    var combat = stateMod.data.combat || { round: 1, activeIndex: 0, entries: [] };
+    var entries = combat.entries || [];
+    var activeEntry = entries[combat.activeIndex] || null;
+    var activeId = activeEntry ? activeEntry.id : null;
+
+    var visible = [];
+    var newActiveIdx = 0;
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      if (e.visibleToPlayers === false) {
+        continue;
+      }
+      var copy = {
+        id: e.id,
+        name: e.name,
+        init: e.init,
+        type: e.type,
+        charId: e.charId || '',
+        visibleToPlayers: true,
+        showHpToPlayers: Boolean(e.showHpToPlayers),
+        conditions: e.conditions ? e.conditions.slice() : [],
+        hpStatus: getHpStatusLabel(e.hp, e.hpMax)
+      };
+      if (e.showHpToPlayers) {
+        copy.hp = e.hp;
+        copy.hpMax = e.hpMax;
+        copy.ac = e.ac;
+      }
+      if (e.id === activeId) {
+        newActiveIdx = visible.length;
+      }
+      visible.push(copy);
+    }
+
+    return {
+      round: combat.round || 1,
+      activeIndex: newActiveIdx,
+      entries: visible
+    };
+  }
+
+  function sendPacket(type, payload) {
+    var code = cleanRoomCode(stateMod.data.settings.roomCode);
+    if (!code || !client || !client.isConnected) return false;
+    var envelope = JSON.stringify({
+      v: 1,
+      type: type,
+      sender: clientId,
+      senderName: stateMod.data.settings.displayName || (stateMod.data.settings.role === 'dm' ? 'Mestre' : 'Jogador'),
+      senderRole: stateMod.data.settings.role,
+      ts: Date.now(),
+      payload: payload || {}
+    });
+    return client.publish(getTopic(code), envelope);
+  }
+
+  function broadcastFullSync() {
+    if (stateMod.data.settings.role !== 'dm') return;
+    var publicRolls = [];
+    for (var i = 0; i < stateMod.data.diceLog.length; i++) {
+      if (!stateMod.data.diceLog[i].secret) {
+        publicRolls.push(stateMod.data.diceLog[i]);
+      }
+    }
+    sendPacket('full_sync', {
+      characters: stateMod.data.characters,
+      combat: buildSanitizedCombat(),
+      diceLog: publicRolls.slice(0, 30)
+    });
+  }
+
+  var _debouncedCharPublish = utils.debounce(function (charId) {
+    var ch = stateMod.getCharacterById(charId);
+    if (ch) {
+      sendPacket('char_update', { character: ch });
+    }
+  }, 260);
+
+  function publishCharacterUpdate(charId, immediate) {
+    if (immediate) {
+      var ch = stateMod.getCharacterById(charId);
+      if (ch) {
+        sendPacket('char_update', { character: ch });
+      }
+    } else {
+      _debouncedCharPublish(charId);
+    }
+  }
+
+  function publishCharacterAdd(charObj) {
+    sendPacket('char_add', { character: charObj });
+  }
+
+  function publishCharacterDelete(charId) {
+    sendPacket('char_delete', { charId: charId });
+  }
+
+  function publishCombatUpdate() {
+    if (stateMod.data.settings.role !== 'dm') return;
+    sendPacket('combat_update', { combat: buildSanitizedCombat() });
+  }
+
+  function publishDiceRoll(rollObj) {
+    if (!rollObj || rollObj.secret) return;
+    sendPacket('dice_roll', { roll: rollObj });
+  }
+
+  function pruneOldPeers() {
+    var now = Date.now();
+    var changed = false;
+    for (var k in peers) {
+      if (Object.prototype.hasOwnProperty.call(peers, k)) {
+        if (now - peers[k].lastSeen > 60000) {
+          delete peers[k];
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      stateMod.emit('sync_status', getStatusInfo());
+    }
+  }
+
+  function handleIncomingMessage(topic, rawPayload) {
+    var msg;
+    try {
+      msg = JSON.parse(rawPayload);
+    } catch (e) {
+      return;
+    }
+    if (!msg || !msg.type || msg.sender === clientId) {
+      return;
+    }
+
+    // Atualizar presença
+    if (msg.type === 'bye') {
+      delete peers[msg.sender];
+      stateMod.emit('sync_status', getStatusInfo());
+      return;
+    }
+
+    peers[msg.sender] = {
+      name: msg.senderName || 'Mesa',
+      role: msg.senderRole || 'player',
+      lastSeen: Date.now()
+    };
+
+    var p = msg.payload || {};
+
+    if (msg.type === 'hello') {
+      sendPacket('presence', {});
+      if (stateMod.data.settings.role === 'dm') {
+        broadcastFullSync();
+      }
+      stateMod.emit('sync_status', getStatusInfo());
+      return;
+    }
+
+    if (msg.type === 'presence') {
+      stateMod.emit('sync_status', getStatusInfo());
+      return;
+    }
+
+    if (msg.type === 'full_sync') {
+      // Jogadores aceitam o estado da mesa vindo do DM
+      if (stateMod.data.settings.role !== 'dm') {
+        if (Array.isArray(p.characters) && p.characters.length > 0) {
+          stateMod.data.characters = p.characters.map(stateMod.normalizeCharacter);
+          if (stateMod.data.settings.activeTab !== 'dm' && !stateMod.getCharacterById(stateMod.data.settings.activeTab)) {
+            stateMod.data.settings.activeTab = stateMod.data.characters[0].id;
+          }
+        }
+        if (p.combat) {
+          stateMod.data.combat = p.combat;
+        }
+        if (Array.isArray(p.diceLog)) {
+          for (var i = p.diceLog.length - 1; i >= 0; i--) {
+            stateMod.addDiceRoll(p.diceLog[i]);
+          }
+        }
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_full_sync' });
+      }
+      return;
+    }
+
+    if (msg.type === 'char_update' && p.character && p.character.id) {
+      var incoming = stateMod.normalizeCharacter(p.character);
+      var existing = stateMod.getCharacterById(incoming.id);
+      if (!existing) {
+        stateMod.data.characters.push(incoming);
+      } else if ((incoming.updatedAt || 0) >= (existing.updatedAt || 0)) {
+        for (var idx = 0; idx < stateMod.data.characters.length; idx++) {
+          if (stateMod.data.characters[idx].id === incoming.id) {
+            stateMod.data.characters[idx] = incoming;
+            break;
+          }
+        }
+      }
+      stateMod.save();
+      stateMod.emit('change', { source: 'remote_char', charId: incoming.id });
+      return;
+    }
+
+    if (msg.type === 'char_add' && p.character && p.character.id) {
+      if (!stateMod.getCharacterById(p.character.id)) {
+        stateMod.data.characters.push(stateMod.normalizeCharacter(p.character));
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_char_add' });
+      }
+      return;
+    }
+
+    if (msg.type === 'char_delete' && p.charId) {
+      var filtered = [];
+      for (var j = 0; j < stateMod.data.characters.length; j++) {
+        if (stateMod.data.characters[j].id !== p.charId) {
+          filtered.push(stateMod.data.characters[j]);
+        }
+      }
+      if (filtered.length !== stateMod.data.characters.length) {
+        stateMod.data.characters = filtered;
+        if (stateMod.data.settings.activeTab === p.charId) {
+          stateMod.data.settings.activeTab = stateMod.data.settings.role === 'dm'
+            ? 'dm'
+            : (filtered[0] ? filtered[0].id : '');
+        }
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_char_delete' });
+      }
+      return;
+    }
+
+    if (msg.type === 'combat_update' && p.combat) {
+      if (stateMod.data.settings.role !== 'dm') {
+        stateMod.data.combat = p.combat;
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_combat' });
+      }
+      return;
+    }
+
+    if (msg.type === 'dice_roll' && p.roll) {
+      stateMod.addDiceRoll(p.roll);
+    }
+  }
+
+  function connectRoom(roomCode) {
+    var code = cleanRoomCode(roomCode);
+    if (!code) return;
+
+    stateMod.data.settings.roomCode = code;
+    stateMod.save();
+    peers = {};
+
+    if (client) {
+      client.disconnect();
+    }
+
+    client = new MqttClient({
+      clientId: clientId,
+      brokerIndex: stateMod.data.settings.brokerIndex || 0,
+      onStatus: function (st, brokerInfo) {
+        status = st;
+        currentBroker = brokerInfo;
+        if (st === 'connected') {
+          sendPacket('hello', {});
+          if (stateMod.data.settings.role === 'dm') {
+            setTimeout(broadcastFullSync, 350);
+          }
+        }
+        stateMod.emit('sync_status', getStatusInfo());
+      },
+      onMessage: handleIncomingMessage
+    });
+
+    client.subscribe(getTopic(code));
+    client.connect();
+
+    if (presenceTimer) clearInterval(presenceTimer);
+    presenceTimer = setInterval(function () {
+      if (client && client.isConnected) {
+        sendPacket('presence', {});
+        pruneOldPeers();
+      }
+    }, 20000);
+  }
+
+  function createRoom() {
+    var code = generateRoomCode();
+    stateMod.data.settings.role = 'dm';
+    if (!stateMod.data.settings.displayName || stateMod.data.settings.displayName === 'Jogador') {
+      stateMod.data.settings.displayName = 'Mestre';
+    }
+    stateMod.save();
+    connectRoom(code);
+    return code;
+  }
+
+  function joinRoom(roomCode, displayName) {
+    var code = cleanRoomCode(roomCode);
+    if (!code) return false;
+    stateMod.data.settings.role = 'player';
+    if (displayName) {
+      stateMod.data.settings.displayName = displayName;
+    } else if (!stateMod.data.settings.displayName || stateMod.data.settings.displayName === 'Mestre') {
+      stateMod.data.settings.displayName = 'Jogador';
+    }
+    if (stateMod.data.settings.activeTab === 'dm') {
+      stateMod.data.settings.activeTab = stateMod.data.characters[0] ? stateMod.data.characters[0].id : '';
+    }
+    stateMod.save();
+    stateMod.emit('change', { source: 'role_change' });
+    connectRoom(code);
+    return true;
+  }
+
+  function leaveRoom() {
+    if (presenceTimer) {
+      clearInterval(presenceTimer);
+      presenceTimer = null;
+    }
+    if (client && client.isConnected) {
+      sendPacket('bye', {});
+    }
+    if (client) {
+      client.disconnect();
+      client = null;
+    }
+    peers = {};
+    status = 'offline';
+    stateMod.data.settings.roomCode = '';
+    stateMod.save();
+    stateMod.emit('sync_status', getStatusInfo());
+  }
+
+  function switchBroker(brokerIndex) {
+    stateMod.data.settings.brokerIndex = utils.toInt(brokerIndex, 0);
+    stateMod.save();
+    if (stateMod.data.settings.roomCode) {
+      connectRoom(stateMod.data.settings.roomCode);
+    }
+  }
+
+  function getStatusInfo() {
+    var peerList = [];
+    for (var k in peers) {
+      if (Object.prototype.hasOwnProperty.call(peers, k)) {
+        peerList.push(peers[k]);
+      }
+    }
+    return {
+      status: status,
+      roomCode: stateMod.data.settings.roomCode || '',
+      broker: currentBroker,
+      peers: peerList
+    };
+  }
+
+  // Reconexão automática ao acordar o iPad do modo repouso
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && stateMod.data.settings.roomCode && client && !client.isConnected) {
+        client.connect();
+      }
+    });
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', function () {
+      if (stateMod.data.settings.roomCode && client && !client.isConnected) {
+        client.connect();
+      }
+    });
+  }
+
+  DND.sync = {
+    createRoom: createRoom,
+    joinRoom: joinRoom,
+    connectRoom: connectRoom,
+    leaveRoom: leaveRoom,
+    switchBroker: switchBroker,
+    broadcastFullSync: broadcastFullSync,
+    publishCharacterUpdate: publishCharacterUpdate,
+    publishCharacterAdd: publishCharacterAdd,
+    publishCharacterDelete: publishCharacterDelete,
+    publishCombatUpdate: publishCombatUpdate,
+    publishDiceRoll: publishDiceRoll,
+    getStatusInfo: getStatusInfo,
+    cleanRoomCode: cleanRoomCode
+  };
+})(typeof window !== 'undefined' ? window : global);

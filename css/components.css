@@ -1,0 +1,647 @@
+/* ==========================================================================
+   Componentes da Interface (Header, Abas, Ficha, DM, Dados, Modais)
+   Compatível com Safari 12.1 (sem flex gap, sem backdrop-filter)
+   ========================================================================== */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cabeçalho Superior */
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.brand-emblem {
+  font-size: 22px;
+  color: var(--accent-primary);
+  margin-right: 8px;
+}
+
+.brand-title {
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.header-actions > * {
+  margin-left: 6px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  font-weight: 600;
+}
+
+.icon-btn > span + span {
+  margin-left: 5px;
+}
+
+.dice-toggle-btn.is-active {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary-bg);
+  color: var(--accent-primary);
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background-color: var(--text-muted);
+}
+
+.pill-btn.status-connected {
+  border-color: var(--accent-heal);
+}
+.pill-btn.status-connected .status-dot {
+  background-color: var(--accent-heal);
+}
+
+.pill-btn.status-connecting .status-dot,
+.pill-btn.status-reconnecting .status-dot {
+  background-color: var(--accent-warn);
+}
+
+.pill-btn.status-error .status-dot {
+  background-color: var(--accent-danger);
+}
+
+@media (max-width: 520px) {
+  .btn-label-hide-sm {
+    display: none;
+  }
+}
+
+/* Barra de Abas Horizontal */
+.tab-bar-wrap {
+  background-color: var(--bg-card);
+  border-bottom: 2px solid var(--border-color);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: stretch;
+  padding: 6px 10px 0 10px;
+  white-space: nowrap;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  margin-right: 6px;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.tab-btn.is-active {
+  background-color: var(--bg-page);
+  color: var(--accent-primary);
+  border-color: var(--border-color);
+  margin-bottom: -2px;
+  padding-bottom: 8px;
+}
+
+.tab-btn-dm.is-active {
+  color: var(--accent-primary);
+}
+
+.tab-hp-mini {
+  margin-left: 6px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.tab-btn-add {
+  color: var(--accent-primary);
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  min-height: 34px;
+  margin-bottom: 6px;
+  align-self: center;
+}
+
+/* Área principal + Gaveta de Dados */
+.workspace-body {
+  display: flex;
+  flex: 1 1 auto;
+  position: relative;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 12px;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Gaveta de Dados */
+.dice-drawer {
+  width: 320px;
+  flex-shrink: 0;
+  background-color: var(--bg-card);
+  border-left: 1px solid var(--border-color);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.dice-drawer.is-closed {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .dice-drawer {
+    position: fixed;
+    top: 55px;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 340px;
+    z-index: 40;
+    box-shadow: var(--shadow-modal);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.dice-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-gap: 6px;
+  margin-bottom: 10px;
+}
+
+.die-btn {
+  min-height: 40px;
+  font-weight: 700;
+  border-radius: 7px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.die-btn:active {
+  background-color: var(--accent-primary-bg);
+  border-color: var(--accent-primary);
+}
+
+.dice-feed {
+  margin-top: 10px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  max-height: 440px;
+}
+
+.roll-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  margin-bottom: 8px;
+}
+
+.roll-item.is-crit {
+  border-color: var(--accent-heal);
+  background-color: var(--accent-heal-bg);
+}
+
+.roll-item.is-fumble {
+  border-color: var(--accent-danger);
+  background-color: var(--accent-danger-bg);
+}
+
+.roll-total {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: Georgia, serif;
+}
+
+.roll-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Banner de Combate Ativo (na ficha dos jogadores) */
+.combat-banner {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--accent-primary);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.combat-turn-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.combat-turn-chip.is-current {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary-bg);
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+/* Sub-abas na Ficha (útil no celular/retrato) */
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -3px -3px 12px -3px;
+}
+
+.subtabs .btn {
+  margin: 3px;
+}
+
+/* Barra de Vida e Combate */
+.hp-bar-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--hp-bar-bg);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.hp-bar-fill {
+  height: 100%;
+  background-color: var(--hp-high);
+  transition: width 0.2s ease;
+}
+
+.hp-bar-fill.is-mid {
+  background-color: var(--hp-mid);
+}
+
+.hp-bar-fill.is-low {
+  background-color: var(--hp-low);
+}
+
+.hp-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: -3px;
+}
+
+.hp-controls-row > * {
+  margin: 3px;
+}
+
+.hp-big-readout {
+  font-size: 22px;
+  font-weight: 800;
+  font-family: Georgia, serif;
+}
+
+/* Cartões de Atributos (FOR, DES, CON, INT, SAB, CAR) */
+.ability-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.ability-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.ability-mod-btn {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 4px;
+  border-radius: 6px;
+  font-size: 20px;
+  font-weight: 800;
+  font-family: Georgia, serif;
+  color: var(--accent-primary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.ability-score-input {
+  text-align: center;
+  padding: 4px;
+  font-weight: 600;
+}
+
+/* Salvaguardas e Perícias */
+.skill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.skill-row:last-child {
+  border-bottom: none;
+}
+
+.skill-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.prof-dot-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-input);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.prof-dot-btn.prof-1 {
+  background-color: var(--accent-primary-bg);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.prof-dot-btn.prof-2 {
+  background-color: var(--accent-arcane-bg);
+  border-color: var(--accent-arcane);
+  color: var(--accent-arcane);
+}
+
+.skill-roll-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  text-align: left;
+  padding: 4px 6px;
+  border-radius: 6px;
+  min-height: 32px;
+}
+
+.skill-roll-btn:active {
+  background-color: var(--bg-elevated);
+}
+
+.skill-mod-val {
+  font-weight: 700;
+  color: var(--accent-primary);
+  margin-left: 8px;
+}
+
+/* Condições e Testes contra a Morte */
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+
+.chip-btn.is-active {
+  background-color: var(--accent-danger-bg);
+  border-color: var(--accent-danger);
+  color: var(--accent-danger);
+}
+
+.pip-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-input);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.pip-btn.is-ok {
+  background-color: var(--accent-heal);
+  border-color: var(--accent-heal);
+  color: #fff;
+}
+
+.pip-btn.is-fail {
+  background-color: var(--accent-danger);
+  border-color: var(--accent-danger);
+  color: #fff;
+}
+
+.pip-btn.is-slot-used {
+  background-color: var(--accent-arcane);
+  border-color: var(--accent-arcane);
+  color: #fff;
+}
+
+/* Listas de Ataques, Habilidades e Itens */
+.entry-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.entry-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+/* Painel DM: Party Overview & Combate */
+.party-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .party-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1020px) {
+  .party-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.party-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.combat-row {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.combat-row.is-active-turn {
+  border-color: var(--accent-primary);
+  box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+.combat-row.is-hidden-player {
+  opacity: 0.78;
+  border-style: dashed;
+}
+
+/* Modais (sem <dialog>, compatível com Safari 12) */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.68);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.modal-box {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+  box-shadow: var(--shadow-modal);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.room-code-display {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--accent-primary);
+  background-color: var(--bg-elevated);
+  border: 1px dashed var(--accent-primary);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  margin: 8px 0;
+}
+
+/* Notificações Toast */
+.toast-root {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  z-index: 120;
+  pointer-events: none;
+}
+
+.toast-msg {
+  background-color: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--accent-primary);
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}

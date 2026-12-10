@@ -1,0 +1,51 @@
+# Grimório da Mesa — D&D 5.5e
+
+Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **GitHub Pages**, com uma aba exclusiva para o **DM** e uma aba para cada **personagem**, pensada especialmente para rodar liso no **iPad Air 1 (iOS 12 / Safari 12)** sem precisar instalar nada ou configurar backend.
+
+## O que já vem pronto nesta base
+
+- **Aba do DM (`🛡️ DM`)**:
+  - **Visão Geral do Grupo**: cartões com PV atual/máximo, barra de vida, botões rápidos de dano/cura (`-5`, `-1`, `+1`, `+5`), CA, Percepção Passiva, Inspiração Heroica e condições.
+  - **Rastreador de Combate & Iniciativa**: puxar o grupo automaticamente rolando iniciativa, adicionar monstros/NPCs, ordenar, avançar turno/rodada, ocultar inimigos ou esconder PV exato dos jogadores (mostrando apenas *Saudável / Ferido / Crítico / Caído*).
+  - **Notas Privadas Locais**: abas de anotações salvas **exclusivamente no aparelho do DM** (`localStorage` separado) — nunca são enviadas aos jogadores.
+  - **Backup JSON**: exportar e importar a campanha inteira em um arquivo `.json`.
+- **Abas dos Jogadores (Fichas 5.5e + Custom/Homebrew)**:
+  - Campos livres para classe, subclasse, espécie, antecedente e bônus de proficiência customizado.
+  - Atributos, salvaguardas, 18 perícias em PT-BR (com alternância Nenhum / ● Proficiente / ◈ Especialista), Percepção Passiva e Exaustão 5.5e (`-2` por nível).
+  - Controle completo de PV, PV temporário, Testes contra a Morte, Condições (padrão 5.5e + custom), Descanso Curto e Descanso Longo.
+  - **Ataques & Maestrias de Arma**, **Espaços de Magia (1º ao 9º + Pacto)**, **Habilidades/Magias customizáveis** e **Inventário + Moedas**.
+- **Rolador de Dados Integrado (`🎲 Dados`)**:
+  - Toque em qualquer atributo, perícia, salvaguarda, iniciativa ou ataque para rolar direto, com suporte a Vantagem/Desvantagem, fórmulas como `2d6+4` ou `4d6kh3` e opção de **Rolagem Secreta (só DM)**.
+- **Tempo Real por Código de Sala (sem servidor próprio)**:
+  - O DM cria uma sala e gera um código de 6 caracteres (ou copia o link `?sala=CODIGO`).
+  - Os jogadores entram pelo celular/PC e veem atualizações de fichas, iniciativa e rolagens em tempo real via MQTT sobre WebSocket (`WSS`).
+- **Temas Taverna Escura / Pergaminho Claro**: botão no topo para alternar a qualquer momento.
+
+## Como hospedar no GitHub Pages
+
+1. Suba todos os arquivos deste repositório para o GitHub.
+2. Vá em **Settings → Pages** no repositório.
+3. Em **Build and deployment**, escolha **Deploy from a branch**, selecione `main` (ou `master`) e pasta `/ (root)`.
+4. Abra o link gerado (`https://seu-usuario.github.io/seu-repo/`) no Safari do seu **iPad Air 1**.
+5. *(Opcional no iPad)*: Toque em **Compartilhar → Adicionar à Tela de Início** para usar em tela cheia como aplicativo.
+
+## Estrutura modular para futuras expansões
+
+```text
+├── index.html          # Shell principal e carregamento dos módulos
+├── manifest.json       # Suporte PWA / Tela de Início no iPad
+├── css/
+│   ├── themes.css      # Variáveis dos temas escuro e pergaminho
+│   ├── base.css        # Grid responsivo e tipografia (Safari 12 safe)
+│   └── components.css  # Componentes de ficha, DM, dados e modais
+└── js/
+    ├── utils.js        # Utilitários, escape HTML, UTF-8 e localStorage
+    ├── dice.js         # Parser e rolador de fórmulas de dados
+    ├── state.js        # Modelo de dados D&D 5.5e + persistência local
+    ├── mqtt-lite.js    # Cliente MQTT 3.1.1 puro sobre WebSocket
+    ├── sync.js         # Protocolo de sala P2P e sanitização do DM
+    ├── ui-dice.js      # Gaveta de dados e feed da mesa
+    ├── ui-sheet.js     # Ficha do personagem
+    ├── ui-dm.js        # Painel do DM
+    └── app.js          # Bootstrap, abas, tema e modal de sala
+```
