@@ -57,6 +57,7 @@
         condBadges += '<span class="badge badge-danger">' + utils.escapeHtml(ch.conditions[c]) + '</span> ';
       }
 
+      var safeCharId = utils.escapeHtml(ch.id);
       cards += '' +
         '<div class="party-card">' +
           '<div class="row-between">' +
@@ -64,18 +65,18 @@
               '<strong>' + utils.escapeHtml(ch.name) + '</strong>' +
               '<div class="muted">' + utils.escapeHtml(ch.className) + ' &bull; Nív ' + ch.level + '</div>' +
             '</div>' +
-            '<button type="button" class="btn btn-xs btn-ghost" data-dm-open-char="' + utils.escapeHtml(ch.id) + '">Abrir Ficha</button>' +
+            '<button type="button" class="btn btn-xs btn-ghost" data-dm-open-char="' + safeCharId + '">Abrir Ficha</button>' +
           '</div>' +
           '<div class="row-between" style="margin-top:6px;">' +
-            '<span id="dm-party-hp-' + ch.id + '"><strong>' + ch.hp + '/' + ch.hpMax + '</strong>' + (ch.hpTemp > 0 ? ' (+' + ch.hpTemp + ')' : '') + ' PV</span>' +
+            '<span id="dm-party-hp-' + safeCharId + '"><strong>' + ch.hp + '/' + ch.hpMax + '</strong>' + (ch.hpTemp > 0 ? ' (+' + ch.hpTemp + ')' : '') + ' PV</span>' +
             '<span class="muted">CA ' + ch.ac + ' &bull; PP ' + stateMod.getPassivePerception(ch) + (ch.heroicInspiration ? ' &bull; &#11088;' : '') + '</span>' +
           '</div>' +
           '<div class="hp-bar-track"><div class="' + barCls + '" style="width:' + pct + '%;"></div></div>' +
           '<div class="row-wrap">' +
-            '<button type="button" class="btn btn-xs btn-danger" data-dm-char-hp="-5" data-char-id="' + ch.id + '">-5</button>' +
-            '<button type="button" class="btn btn-xs btn-danger" data-dm-char-hp="-1" data-char-id="' + ch.id + '">-1</button>' +
-            '<button type="button" class="btn btn-xs btn-heal" data-dm-char-hp="1" data-char-id="' + ch.id + '">+1</button>' +
-            '<button type="button" class="btn btn-xs btn-heal" data-dm-char-hp="5" data-char-id="' + ch.id + '">+5</button>' +
+            '<button type="button" class="btn btn-xs btn-danger" data-dm-char-hp="-5" data-char-id="' + safeCharId + '">-5</button>' +
+            '<button type="button" class="btn btn-xs btn-danger" data-dm-char-hp="-1" data-char-id="' + safeCharId + '">-1</button>' +
+            '<button type="button" class="btn btn-xs btn-heal" data-dm-char-hp="1" data-char-id="' + safeCharId + '">+1</button>' +
+            '<button type="button" class="btn btn-xs btn-heal" data-dm-char-hp="5" data-char-id="' + safeCharId + '">+5</button>' +
           '</div>' +
           (condBadges ? '<div style="margin-top:6px;">' + condBadges + '</div>' : '') +
         '</div>';
@@ -87,6 +88,7 @@
           '<h3 class="card-title">&#128737; Visão Geral do Grupo</h3>' +
           '<div class="row-wrap">' +
             '<button type="button" class="btn btn-sm btn-primary" data-dm-action="sync-all">&#128260; Sincronizar Mesa</button>' +
+            '<button type="button" class="btn btn-sm" data-dm-action="open-print">&#128424; Imprimir Folha do DM</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="add-char">+ Personagem</button>' +
           '</div>' +
         '</div>' +
@@ -523,6 +525,10 @@
     } else if (action === 'open-bestiary') {
       if (DND.uiMonsterBuilder) {
         DND.uiMonsterBuilder.open();
+      }
+    } else if (action === 'open-print') {
+      if (DND.uiPrint) {
+        DND.uiPrint.open();
       }
     } else if (action === 'sort-combat') {
       stateMod.data.combat.entries.sort(function (a, b) {

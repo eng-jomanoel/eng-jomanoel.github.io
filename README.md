@@ -22,6 +22,9 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
   - **🐉 Bestiário Custom & Construtor de Monstros 5.5e**: 6 monstros prontos em PT-BR + criação/edição de fichas de monstro com **⚡ Auto-preencher por ND** (`0` a `20`), rolagens em 1 toque (iniciativa, atributos, ataque e dano) e envio direto para o **Combate** (com ND/XP) ou **Mapa Tático** (token colorido).
   - **⚡ Macros Dinâmicos de Rolagem**: atalhos personalizáveis com variáveis dinâmicas do personagem (`@for`, `@des`, `@con`, `@int`, `@sab`, `@car`, `@prof`, `@lvl`, `@dc`, `@satk`), limpeza automática de sinais, suporte a macros multi-etapa com `;` (ex: Ataque + Dano), modo Normal/Vantagem/Desvantagem e exportação/importação JSON.
   - **📊 Resumo da Sessão, Estatísticas de Dados & Crônica Markdown**: análise ao vivo das rolagens (total, críticos `20`, falhas `1`, média do d20, sorte por jogador — ocultando rolagens secretas para jogadores) e gerador de **Crônica em Markdown** pronta para copiar, baixar `.md` ou salvar no Diário, respeitando a privacidade DM vs Jogador.
+- **Grimório Offline 5.5e (`📖 Grimório Offline 5.5e`) & Impressão / PDF (`🖨️ Imprimir / PDF`)**:
+  - **📖 Grimório Offline 5.5e PT-BR & Upcast**: 44 magias essenciais 5.5e em PT-BR (Truques a 5º Círculo) disponíveis 100% offline, com filtros por círculo/escola/classe/concentração/ritual, calculadora automática de **Upcast** por nível de espaço, botão **➕ Adicionar à Ficha**, **🎲 Rolar** direto na gaveta de dados e **🧠 Concentrar** integrado à ficha.
+  - **🖨️ Ficha Imprimível / PDF & Folha Resumo do DM**: gere e imprima (ou baixe `.html` no iPad/iOS) fichas completas em layout limpo `@media print` ou a **Folha Resumo do Grupo para o DM** com CA, PV, passivas, idiomas e relógios.
 - **Mapa Tático em Tempo Real (`🗺️ Mapa`)**:
   - **Gerador Procedural + Fundo Próprio + Múltiplas Cenas + Zoom (`75%`–`150%`)**: alterne entre cenas (*Masmorra*, *Floresta*, *Taverna*, *Grade Limpa* ou foto própria).
   - **Tokens, Auras, Barras de PV & Controle**: cada jogador importa sua foto circular, move com arrasto ou setas do teclado (`Arrow Keys`) e ajusta aura/luz; tokens exibem **mini barras de PV**, pontos de concentração/condições, e o DM ajusta PV direto pelo inspetor do mapa.
@@ -78,6 +81,8 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
     ├── ui-monster-builder.js # Bestiário custom e construtor de fichas de monstro 5.5e
     ├── ui-session-recap.js   # Estatísticas de dados da sessão e exportador Markdown
     ├── ui-macros.js    # Macros dinâmicos de rolagem (@for, @prof, @dc) com JSON
+    ├── ui-spellbook.js # Grimório offline 5.5e PT-BR (44 magias) e rolador de upcast
+    ├── ui-print.js     # Exportador de ficha imprimível/PDF e folha resumo do DM
     ├── ui-loot.js      # Gerenciador de loot do DM e coleta dos jogadores
     ├── ui-shops.js     # Lojas customizadas e compra com moedas
     ├── ui-dm-tools.js  # Modelos de encontro, handouts e geradores

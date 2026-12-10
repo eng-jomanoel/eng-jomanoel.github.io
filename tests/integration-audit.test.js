@@ -736,23 +736,12 @@
   assert.strictEqual(sanClocks.length, 1, 'buildSanitizedClocks deve remover relogios com visibleToPlayers === false');
   assert.strictEqual(sanClocks[0].id, 'clk_vis');
   assert.strictEqual(JSON.stringify(sanClocks).indexOf('SEGREDO_RELOGIO_CULTO'), -1);
-  if (sanClocks[0].notes && sanClocks[0].notes.indexOf('SEGREDO_NOTA_RELOGIO_VISIVEL') !== -1) {
-    recordFinding(
-      'js/sync.js:164-173 (buildSanitizedClocks)',
-      'Visible clock DM notes are cloned verbatim to players instead of stripped (while ui-search.js:377 and ui-session-recap.js:364 treat clock.notes as DM-only).'
-    );
-  }
+  assert.strictEqual(sanClocks[0].notes || '', '', 'buildSanitizedClocks deve remover notas privadas do DM em relogios visiveis');
+  assert.strictEqual(JSON.stringify(sanClocks).indexOf('SEGREDO_NOTA_RELOGIO_VISIVEL'), -1, 'Nota privada do relogio nao pode vazar para jogadores');
 
-  // 4B. Verifica sanitizacao de combate (direto se exportado, e sempre via publishCombatUpdate + broadcastFullSync)
-  var sanCombatDirect = null;
-  if (typeof syncMod.buildSanitizedCombat === 'function') {
-    sanCombatDirect = syncMod.buildSanitizedCombat();
-  } else {
-    recordFinding(
-      'js/sync.js:914-953 (DND.sync exports)',
-      'buildSanitizedCombat is defined at js/sync.js:49 but missing from the DND.sync export object (all other buildSanitized* helpers are exported).'
-    );
-  }
+  // 4B. Verifica sanitizacao de combate (direto exportado em DND.sync + via publishCombatUpdate e broadcastFullSync)
+  assert.strictEqual(typeof syncMod.buildSanitizedCombat, 'function', 'DND.sync.buildSanitizedCombat deve estar exportado');
+  var sanCombatDirect = syncMod.buildSanitizedCombat();
 
   publishedPackets = [];
   syncMod.connectRoom('TEST99');
@@ -1043,25 +1032,28 @@
 
   recordPass('DND.uiSearch e DND.uiSessionRecap tratam payloads XSS hostis com seguranca (sem excecoes e com HTML escapado)');
 
-  // Verificacao estatica adicional em js/ui-dm.js para ch.id nao escapado (nao falha suite, registra achado real)
+  // Verificacao estatica de seguranca em js/ui-dm.js para ch.id escapado em atributos HTML
   var uiDmSrc = fs.readFileSync(path.join(JS_DIR, 'ui-dm.js'), 'utf8');
-  if (/data-char-id="\'\s*\+\s*ch\.id\s*\+\s*\'"/.test(uiDmSrc) || /id="dm-party-hp-\'\s*\+\s*ch\.id\s*\+\s*\'"/.test(uiDmSrc)) {
-    recordFinding(
-      'js/ui-dm.js:70,75-78 (renderPartyOverview)',
-      'Unescaped ch.id interpolated into id="dm-party-hp-..." and data-char-id="..." attributes (line 67 escapes ch.id, lines 70 & 75-78 do not; crafted imported JSON/MQTT char.id allows attribute breakout XSS).'
-    );
-  }
+  assert.strictEqual(
+    /data-char-id="\'\s*\+\s*ch\.id\s*\+\s*\'"/.test(uiDmSrc) || /id="dm-party-hp-\'\s*\+\s*ch\.id\s*\+\s*\'"/.test(uiDmSrc),
+    false,
+    'js/ui-dm.js nao pode interpolar ch.id sem escapeHtml em atributos HTML'
+  );
 
-  // Smoke check de carregamento dos demais modulos Wave 1 / Wave 2 em Node
+  // Smoke check de carregamento dos demais modulos Wave 1 / Wave 2 / Wave 3 em Node
   require(path.join(JS_DIR, 'ui-tables.js'));
   require(path.join(JS_DIR, 'ui-party-hud.js'));
   require(path.join(JS_DIR, 'ui-monster-builder.js'));
   require(path.join(JS_DIR, 'ui-macros.js'));
+  require(path.join(JS_DIR, 'ui-spellbook.js'));
+  require(path.join(JS_DIR, 'ui-print.js'));
   assert.strictEqual(typeof DND.uiTables.rollTable, 'function', 'DND.uiTables deve carregar sem erros');
   assert.strictEqual(typeof DND.uiPartyHud.getPartySummary, 'function', 'DND.uiPartyHud deve carregar sem erros');
   assert.strictEqual(typeof DND.uiMonsterBuilder.estimateStatsForCr, 'function', 'DND.uiMonsterBuilder deve carregar sem erros');
   assert.strictEqual(typeof DND.uiMacros.resolveMacroFormula, 'function', 'DND.uiMacros deve carregar sem erros');
-  recordPass('Smoke integration check: ui-tables, ui-party-hud, ui-monster-builder e ui-macros carregam e exportam APIs em Node');
+  assert.strictEqual(typeof DND.uiSpellbook.computeUpcastFormula, 'function', 'DND.uiSpellbook deve carregar sem erros');
+  assert.strictEqual(typeof DND.uiPrint.buildPrintableSheetHtml, 'function', 'DND.uiPrint deve carregar sem erros');
+  recordPass('Smoke integration check: ui-tables, ui-party-hud, ui-monster-builder, ui-macros, ui-spellbook e ui-print carregam e exportam APIs em Node');
 
   console.log('\n=== RESUMO DA AUDITORIA ===');
   console.log('Verificacoes aprovadas: ' + passedChecks);

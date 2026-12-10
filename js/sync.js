@@ -166,7 +166,9 @@
     var out = [];
     for (var i = 0; i < clocks.length; i++) {
       if (clocks[i] && clocks[i].visibleToPlayers !== false) {
-        out.push(utils.deepClone(clocks[i]));
+        var copy = utils.deepClone(clocks[i]);
+        copy.notes = '';
+        out.push(copy);
       }
     }
     return out;
@@ -918,6 +920,7 @@
     leaveRoom: leaveRoom,
     switchBroker: switchBroker,
     broadcastFullSync: broadcastFullSync,
+    buildSanitizedCombat: buildSanitizedCombat,
     buildSanitizedLoot: buildSanitizedLoot,
     buildSanitizedShops: buildSanitizedShops,
     buildSanitizedHandouts: buildSanitizedHandouts,
