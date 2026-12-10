@@ -252,6 +252,13 @@
       });
     }
 
+    var compBtn = document.getElementById('btn-compendium');
+    if (compBtn) {
+      compBtn.addEventListener('click', function () {
+        if (DND.uiCompendium) DND.uiCompendium.open();
+      });
+    }
+
     var roomBtn = document.getElementById('btn-room-sync');
     if (roomBtn) {
       roomBtn.addEventListener('click', openRoomModal);
@@ -384,6 +391,7 @@
     applyTheme(stateMod.data.settings.theme);
 
     DND.uiDice.bindEvents();
+    if (DND.uiCompendium) DND.uiCompendium.bindEvents();
     DND.uiSheet.bindEvents();
     DND.uiDm.bindEvents();
     bindGlobalEvents();

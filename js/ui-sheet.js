@@ -474,6 +474,7 @@
 
     var html = '' +
       renderCombatBanner() +
+      (DND.uiLoot ? DND.uiLoot.renderPlayerLootBanner(ch) : '') +
       renderHeaderCard(ch) +
       renderCombatStrip(ch) +
       '<div class="subtabs">' +
@@ -517,6 +518,10 @@
     if (subtab) {
       sheetSubTab = subtab;
       render();
+      return;
+    }
+
+    if (DND.uiLoot && DND.uiLoot.handlePlayerClaimClick(target, ch)) {
       return;
     }
 

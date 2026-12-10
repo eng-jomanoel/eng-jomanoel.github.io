@@ -244,6 +244,54 @@
     return [khel, lyra];
   }
 
+  function createDefaultChest(overrides) {
+    var o = overrides || {};
+    var coins = o.coins || {};
+    return {
+      id: o.id || utils.uid('chest'),
+      name: o.name || 'Baú de Tesouro',
+      revealed: Boolean(o.revealed),
+      coins: {
+        pc: Math.max(0, utils.toInt(coins.pc, 0)),
+        pp: Math.max(0, utils.toInt(coins.pp, 0)),
+        pe: Math.max(0, utils.toInt(coins.pe, 0)),
+        po: Math.max(0, utils.toInt(coins.po, 0)),
+        pl: Math.max(0, utils.toInt(coins.pl, 0))
+      },
+      items: Array.isArray(o.items) ? o.items.map(function (it) {
+        return {
+          id: (it && it.id) || utils.uid('loot'),
+          name: (it && it.name) || 'Item',
+          qty: Math.max(0, utils.toInt(it && it.qty, 1)),
+          tag: (it && it.tag) || 'Equipamento',
+          notes: (it && it.notes) || '',
+          weight: Math.max(1, utils.toInt(it && it.weight, 1)),
+          claimedBy: (it && it.claimedBy) || ''
+        };
+      }) : [],
+      updatedAt: o.updatedAt || Date.now()
+    };
+  }
+
+  function normalizeChest(raw) {
+    return createDefaultChest(raw);
+  }
+
+  function createSeedChests() {
+    return [
+      createDefaultChest({
+        id: 'chest_exemplo_1',
+        name: 'Baú de Exemplo (Oculto)',
+        revealed: false,
+        coins: { pc: 0, pp: 15, pe: 0, po: 25, pl: 0 },
+        items: [
+          { id: utils.uid('loot'), name: 'Poção de Cura', qty: 2, tag: 'Consumível', notes: 'Recupera 2d4+2 PV.', weight: 3, claimedBy: '' },
+          { id: utils.uid('loot'), name: 'Adaga Prateada', qty: 1, tag: 'Arma', notes: '1d4 perfurante (prata contra licantropos).', weight: 1, claimedBy: '' }
+        ]
+      })
+    ];
+  }
+
   function createDefaultDmNotes() {
     return [
       {
@@ -273,6 +321,7 @@
       entries: []
     },
     diceLog: [],
+    lootChests: [],
     dmNotes: [],
     settings: {
       theme: 'dark',
@@ -356,6 +405,61 @@
     return null;
   }
 
+  function getChestById(id) {
+    for (var i = 0; i < state.lootChests.length; i++) {
+      if (state.lootChests[i].id === id) {
+        return state.lootChests[i];
+      }
+    }
+    return null;
+  }
+
+  function addItemToCharacterInventory(charObj, itemData) {
+    if (!charObj || !itemData) return;
+    if (!Array.isArray(charObj.inventory)) {
+      charObj.inventory = [];
+    }
+    var qtyToAdd = Math.max(1, utils.toInt(itemData.qty, 1));
+    var nameNorm = String(itemData.name || 'Item').trim();
+    var tagNorm = String(itemData.tag || 'Equipamento').trim();
+
+    for (var i = 0; i < charObj.inventory.length; i++) {
+      var existing = charObj.inventory[i];
+      if (String(existing.name || '').trim().toLowerCase() === nameNorm.toLowerCase() &&
+          String(existing.tag || '').trim().toLowerCase() === tagNorm.toLowerCase()) {
+        existing.qty = Math.max(0, utils.toInt(existing.qty, 0)) + qtyToAdd;
+        if (itemData.notes && !existing.notes) {
+          existing.notes = itemData.notes;
+        }
+        charObj.updatedAt = Date.now();
+        return;
+      }
+    }
+
+    charObj.inventory.push({
+      id: utils.uid('inv'),
+      name: nameNorm,
+      qty: qtyToAdd,
+      tag: tagNorm,
+      attuned: Boolean(itemData.attuned),
+      notes: itemData.notes || ''
+    });
+    charObj.updatedAt = Date.now();
+  }
+
+  function addCoinsToCharacter(charObj, coinsObj) {
+    if (!charObj || !coinsObj) return;
+    if (!charObj.currency) {
+      charObj.currency = { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 };
+    }
+    var keys = ['pc', 'pp', 'pe', 'po', 'pl'];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      charObj.currency[k] = Math.max(0, utils.toInt(charObj.currency[k], 0)) + Math.max(0, utils.toInt(coinsObj[k], 0));
+    }
+    charObj.updatedAt = Date.now();
+  }
+
   function normalizeCharacter(raw) {
     var c = createDefaultCharacter(raw);
     if (raw && raw.spellSlots) {
@@ -380,6 +484,7 @@
       characters: state.characters,
       combat: state.combat,
       diceLog: state.diceLog.slice(0, 40),
+      lootChests: state.lootChests,
       settings: state.settings
     };
     utils.lsSet(STORAGE_KEY, JSON.stringify(payload));
@@ -407,6 +512,11 @@
         if (parsed && Array.isArray(parsed.diceLog)) {
           state.diceLog = parsed.diceLog.slice(0, 40);
         }
+        if (parsed && Array.isArray(parsed.lootChests)) {
+          state.lootChests = parsed.lootChests.map(normalizeChest);
+        } else {
+          state.lootChests = [];
+        }
         if (parsed && parsed.settings) {
           var s = parsed.settings;
           state.settings.theme = s.theme === 'light' ? 'light' : 'dark';
@@ -418,9 +528,11 @@
         }
       } catch (e) {
         state.characters = createSeedCharacters();
+        state.lootChests = createSeedChests();
       }
     } else {
       state.characters = createSeedCharacters();
+      state.lootChests = createSeedChests();
     }
 
     if (state.characters.length === 0) {
@@ -470,10 +582,11 @@
 
   function exportJson() {
     return JSON.stringify({
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       characters: state.characters,
       combat: state.combat,
+      lootChests: state.lootChests,
       dmNotes: state.dmNotes
     }, null, 2);
   }
@@ -486,6 +599,9 @@
     state.characters = parsed.characters.map(normalizeCharacter);
     if (parsed.combat && Array.isArray(parsed.combat.entries)) {
       state.combat = parsed.combat;
+    }
+    if (Array.isArray(parsed.lootChests)) {
+      state.lootChests = parsed.lootChests.map(normalizeChest);
     }
     if (Array.isArray(parsed.dmNotes) && parsed.dmNotes.length > 0) {
       state.dmNotes = parsed.dmNotes;
@@ -502,6 +618,7 @@
     state.characters = createSeedCharacters();
     state.combat = { round: 1, activeIndex: 0, entries: [] };
     state.diceLog = [];
+    state.lootChests = createSeedChests();
     if (state.settings.activeTab !== 'dm') {
       state.settings.activeTab = state.characters[0].id;
     }
@@ -516,12 +633,17 @@
     data: state,
     createDefaultCharacter: createDefaultCharacter,
     normalizeCharacter: normalizeCharacter,
+    createDefaultChest: createDefaultChest,
+    normalizeChest: normalizeChest,
     getProfBonus: getProfBonus,
     getSaveTotal: getSaveTotal,
     getSkillTotal: getSkillTotal,
     getInitiativeTotal: getInitiativeTotal,
     getPassivePerception: getPassivePerception,
     getCharacterById: getCharacterById,
+    getChestById: getChestById,
+    addItemToCharacterInventory: addItemToCharacterInventory,
+    addCoinsToCharacter: addCoinsToCharacter,
     load: load,
     save: save,
     saveDmNotes: saveDmNotes,

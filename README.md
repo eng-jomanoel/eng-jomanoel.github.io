@@ -6,9 +6,12 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
 
 - **Aba do DM (`🛡️ DM`)**:
   - **Visão Geral do Grupo**: cartões com PV atual/máximo, barra de vida, botões rápidos de dano/cura (`-5`, `-1`, `+1`, `+5`), CA, Percepção Passiva, Inspiração Heroica e condições.
-  - **Rastreador de Combate & Iniciativa**: puxar o grupo automaticamente rolando iniciativa, adicionar monstros/NPCs, ordenar, avançar turno/rodada, ocultar inimigos ou esconder PV exato dos jogadores (mostrando apenas *Saudável / Ferido / Crítico / Caído*).
+  - **Rastreador de Combate & Iniciativa**: puxar o grupo automaticamente rolando iniciativa, adicionar monstros/NPCs (ou importar direto do Compêndio Open5e com ficha/notas privadas), ordenar, avançar turno/rodada e controlar a visibilidade dos inimigos e PVs.
+  - **Gerenciador de Loot & Tabelas**: monte baús ocultos, gere tesouros rápidos por faixa de nível, sorteie 1 item da tabela, envie itens direto para um personagem ou **revele o baú em tempo real** para os jogadores coletarem moedas e itens nas fichas.
   - **Notas Privadas Locais**: abas de anotações salvas **exclusivamente no aparelho do DM** (`localStorage` separado) — nunca são enviadas aos jogadores.
   - **Backup JSON**: exportar e importar a campanha inteira em um arquivo `.json`.
+- **Compêndio D&D (`📖 Compêndio` via Open5e API)**:
+  - Pesquise monstros, magias, itens mágicos, poções, armas, armaduras e equipamentos (com tradução rápida de termos comuns de PT-BR para EN) e importe em 1 toque para o combate, mochila, ataques ou baú de loot.
 - **Abas dos Jogadores (Fichas 5.5e + Custom/Homebrew)**:
   - Campos livres para classe, subclasse, espécie, antecedente e bônus de proficiência customizado.
   - Atributos, salvaguardas, 18 perícias em PT-BR (com alternância Nenhum / ● Proficiente / ◈ Especialista), Percepção Passiva e Exaustão 5.5e (`-2` por nível).
@@ -44,7 +47,10 @@ Interface leve para mestrar sessões de **D&D 5.5e (2024)** diretamente no **Git
     ├── state.js        # Modelo de dados D&D 5.5e + persistência local
     ├── mqtt-lite.js    # Cliente MQTT 3.1.1 puro sobre WebSocket
     ├── sync.js         # Protocolo de sala P2P e sanitização do DM
+    ├── compendium.js   # Cliente da API Open5e + conversores 5.5e
     ├── ui-dice.js      # Gaveta de dados e feed da mesa
+    ├── ui-compendium.js# Modal de busca e importação do Compêndio
+    ├── ui-loot.js      # Gerenciador de loot do DM e coleta dos jogadores
     ├── ui-sheet.js     # Ficha do personagem
     ├── ui-dm.js        # Painel do DM
     └── app.js          # Bootstrap, abas, tema e modal de sala

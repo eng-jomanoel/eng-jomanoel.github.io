@@ -10,6 +10,7 @@
   var stateMod = DND.state;
 
   var activeDmNoteId = '';
+  var expandedCombatNotes = {};
 
   function ensureActiveNote() {
     var notes = stateMod.data.dmNotes || [];
@@ -130,9 +131,16 @@
                   (e.showHpToPlayers ? '&#10084; PV Numérico Visível' : '&#128154; Só Status (Ferido/Crítico)') +
                 '</button>' +
                 '<button type="button" class="btn btn-xs btn-ghost" data-cmb-set-turn="' + i + '">Definir Turno</button>' +
+                '<button type="button" class="btn btn-xs btn-ghost ' + (expandedCombatNotes[e.id] ? 'is-active' : '') + '" data-cmb-toggle-notes="' + utils.escapeHtml(e.id) + '">&#128203; Ficha/Notas</button>' +
               '</div>' +
               '<button type="button" class="btn btn-xs btn-danger" data-cmb-del="' + i + '">Remover</button>' +
             '</div>' +
+            (expandedCombatNotes[e.id] ? (
+              '<div class="combat-notes-panel">' +
+                '<label class="field-label">Notas / Statblock Privado (só DM)</label>' +
+                '<textarea data-cmb-idx="' + i + '" data-cmb-field="notes" placeholder="Ataques, PV, habilidades do monstro..." style="min-height:92px;">' + utils.escapeHtml(e.notes || '') + '</textarea>' +
+              '</div>'
+            ) : '') +
           '</div>';
       }
     }
@@ -144,6 +152,7 @@
           '<div class="row-wrap">' +
             '<button type="button" class="btn btn-sm" data-dm-action="pull-party">+ Puxar Grupo</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="add-npc">+ Monstro/NPC</button>' +
+            '<button type="button" class="btn btn-sm btn-arcane" data-dm-action="search-monster">&#128214; Buscar Monstro (API)</button>' +
             '<button type="button" class="btn btn-sm" data-dm-action="sort-combat">Ordenar</button>' +
             '<button type="button" class="btn btn-sm btn-primary" data-dm-action="next-turn">Próximo Turno &rarr;</button>' +
             '<button type="button" class="btn btn-sm btn-danger" data-dm-action="clear-combat">Limpar</button>' +
@@ -205,6 +214,7 @@
     main.innerHTML = '' +
       renderPartySection() +
       renderCombatTrackerSection() +
+      (DND.uiLoot ? DND.uiLoot.renderDmLootSection() : '') +
       renderPrivateNotesAndToolsSection();
   }
 
@@ -269,6 +279,17 @@
       stateMod.data.combat.activeIndex = utils.toInt(setTurn, 0);
       syncCombatOut();
       render();
+      return;
+    }
+
+    var toggleNotesId = target.getAttribute('data-cmb-toggle-notes');
+    if (toggleNotesId) {
+      expandedCombatNotes[toggleNotesId] = !expandedCombatNotes[toggleNotesId];
+      render();
+      return;
+    }
+
+    if (DND.uiLoot && DND.uiLoot.handleDmLootClick(target)) {
       return;
     }
 
@@ -341,10 +362,15 @@
         charId: '',
         visibleToPlayers: true,
         showHpToPlayers: false,
-        conditions: []
+        conditions: [],
+        notes: ''
       });
       syncCombatOut();
       render();
+    } else if (action === 'search-monster') {
+      if (DND.uiCompendium) {
+        DND.uiCompendium.open({ category: 'creatures' });
+      }
     } else if (action === 'sort-combat') {
       stateMod.data.combat.entries.sort(function (a, b) {
         return utils.toInt(b.init, 0) - utils.toInt(a.init, 0);
@@ -431,6 +457,11 @@
       if (prop) entry[prop] = el.value;
       if (intProp) entry[intProp] = utils.toInt(el.value, 0);
       syncCombatOut();
+      return;
+    }
+
+    if (DND.uiLoot) {
+      DND.uiLoot.handleDmLootInput(el);
     }
   }
 

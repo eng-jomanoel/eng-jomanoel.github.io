@@ -645,3 +645,56 @@
   box-shadow: var(--shadow-card);
   text-align: center;
 }
+
+/* Compêndio Open5e, Notas Privadas de Monstros & Espólio Revelado */
+.modal-box-wide {
+  max-width: 760px;
+}
+
+.compendium-results {
+  max-height: 52vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.compendium-detail {
+  margin: 8px 0 0 0;
+  padding: 8px;
+  border-radius: 6px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.combat-notes-panel {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.loot-player-banner {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-card);
+}
+
+.loot-banner-chest {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.loot-banner-chest:last-child {
+  margin-bottom: 0;
+}
+
+.loot-player-row {
+  padding: 6px 0;
+  border-top: 1px solid var(--border-color);
+}

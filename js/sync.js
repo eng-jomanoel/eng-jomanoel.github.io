@@ -88,6 +88,20 @@
     };
   }
 
+  /**
+   * Retorna apenas baús de espólio revelados pelo DM. Baús ocultos nunca saem do aparelho do DM.
+   */
+  function buildSanitizedLoot() {
+    var chests = stateMod.data.lootChests || [];
+    var out = [];
+    for (var i = 0; i < chests.length; i++) {
+      if (chests[i] && chests[i].revealed) {
+        out.push(utils.deepClone(chests[i]));
+      }
+    }
+    return out;
+  }
+
   function sendPacket(type, payload) {
     var code = cleanRoomCode(stateMod.data.settings.roomCode);
     if (!code || !client || !client.isConnected) return false;
@@ -114,6 +128,7 @@
     sendPacket('full_sync', {
       characters: stateMod.data.characters,
       combat: buildSanitizedCombat(),
+      lootChests: buildSanitizedLoot(),
       diceLog: publicRolls.slice(0, 30)
     });
   }
@@ -147,6 +162,16 @@
   function publishCombatUpdate() {
     if (stateMod.data.settings.role !== 'dm') return;
     sendPacket('combat_update', { combat: buildSanitizedCombat() });
+  }
+
+  function publishLootUpdate() {
+    if (stateMod.data.settings.role !== 'dm') return;
+    sendPacket('loot_update', { lootChests: buildSanitizedLoot() });
+  }
+
+  function publishLootClaim(claimObj) {
+    if (!claimObj) return;
+    sendPacket('loot_claim', claimObj);
   }
 
   function publishDiceRoll(rollObj) {
@@ -222,6 +247,9 @@
         if (p.combat) {
           stateMod.data.combat = p.combat;
         }
+        if (Array.isArray(p.lootChests)) {
+          stateMod.data.lootChests = p.lootChests.map(stateMod.normalizeChest);
+        }
         if (Array.isArray(p.diceLog)) {
           for (var i = p.diceLog.length - 1; i >= 0; i--) {
             stateMod.addDiceRoll(p.diceLog[i]);
@@ -285,6 +313,43 @@
         stateMod.data.combat = p.combat;
         stateMod.save();
         stateMod.emit('change', { source: 'remote_combat' });
+      }
+      return;
+    }
+
+    if (msg.type === 'loot_update' && Array.isArray(p.lootChests)) {
+      if (stateMod.data.settings.role !== 'dm') {
+        stateMod.data.lootChests = p.lootChests.map(stateMod.normalizeChest);
+        stateMod.save();
+        stateMod.emit('change', { source: 'remote_loot' });
+      }
+      return;
+    }
+
+    if (msg.type === 'loot_claim' && p.chestId) {
+      if (stateMod.data.settings.role === 'dm') {
+        var chest = stateMod.getChestById(p.chestId);
+        if (chest && chest.revealed) {
+          var who = p.charName || msg.senderName || 'Jogador';
+          if (p.claimCoins) {
+            chest.coins = { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 };
+            chest.updatedAt = Date.now();
+          } else if (p.itemId) {
+            for (var li = 0; li < chest.items.length; li++) {
+              var itm = chest.items[li];
+              if (itm.id === p.itemId && itm.qty > 0) {
+                var takeQty = Math.min(itm.qty, Math.max(1, utils.toInt(p.qty, 1)));
+                itm.qty -= takeQty;
+                itm.claimedBy = itm.claimedBy ? (itm.claimedBy + ', ' + who) : who;
+                chest.updatedAt = Date.now();
+                break;
+              }
+            }
+          }
+          stateMod.save();
+          publishLootUpdate();
+          stateMod.emit('change', { source: 'remote_loot_claim' });
+        }
       }
       return;
     }
@@ -429,10 +494,13 @@
     leaveRoom: leaveRoom,
     switchBroker: switchBroker,
     broadcastFullSync: broadcastFullSync,
+    buildSanitizedLoot: buildSanitizedLoot,
     publishCharacterUpdate: publishCharacterUpdate,
     publishCharacterAdd: publishCharacterAdd,
     publishCharacterDelete: publishCharacterDelete,
     publishCombatUpdate: publishCombatUpdate,
+    publishLootUpdate: publishLootUpdate,
+    publishLootClaim: publishLootClaim,
     publishDiceRoll: publishDiceRoll,
     getStatusInfo: getStatusInfo,
     cleanRoomCode: cleanRoomCode
