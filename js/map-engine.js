@@ -9,6 +9,26 @@
   var utils = DND.utils;
 
   var _imgCache = {};
+  var _imgCacheOrder = [];
+  var IMG_CACHE_MAX = 12;
+
+  function touchImgCacheKey(key) {
+    var idx = _imgCacheOrder.indexOf(key);
+    if (idx !== -1) {
+      _imgCacheOrder.splice(idx, 1);
+    }
+    _imgCacheOrder.push(key);
+    while (_imgCacheOrder.length > IMG_CACHE_MAX) {
+      var oldest = _imgCacheOrder.shift();
+      if (oldest && _imgCache[oldest]) {
+        if (_imgCache[oldest].img) {
+          _imgCache[oldest].img.onload = null;
+          _imgCache[oldest].img.onerror = null;
+        }
+        delete _imgCache[oldest];
+      }
+    }
+  }
 
   function mulberry32(seed) {
     var a = utils.toInt(seed, 4219) >>> 0;
@@ -25,6 +45,7 @@
     if (!src) return null;
     var entry = _imgCache[src];
     if (entry) {
+      touchImgCacheKey(src);
       return entry.loaded ? entry.img : null;
     }
     var img = new Image();
@@ -33,6 +54,7 @@
     }
     var rec = { img: img, loaded: false, error: false };
     _imgCache[src] = rec;
+    touchImgCacheKey(src);
     img.onload = function () {
       rec.loaded = true;
       if (onLoad) onLoad();
@@ -85,6 +107,8 @@
           canvas.width = dw;
           canvas.height = dh;
           var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#24211E';
+          ctx.fillRect(0, 0, dw, dh);
           ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
           try {
             var dataUrl = canvas.toDataURL('image/jpeg', quality || 0.72);
@@ -428,6 +452,21 @@
     }
   }
 
+  function isTokenHiddenByFog(tok, fogLookup) {
+    if (!tok || !fogLookup) return false;
+    var sz = utils.clampNum(utils.toInt(tok.size, 1), 1, 3);
+    var baseX = utils.toInt(tok.x, 0);
+    var baseY = utils.toInt(tok.y, 0);
+    for (var dx = 0; dx < sz; dx++) {
+      for (var dy = 0; dy < sz; dy++) {
+        if (!fogLookup[(baseX + dx) + ',' + (baseY + dy)]) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   function getInitials(name) {
     var parts = String(name || '?').trim().split(/\s+/);
     if (parts.length >= 2) {
@@ -539,7 +578,7 @@
       var tok = tokens[t];
       if (!tok) continue;
       if (!isDm && tok.visibleToPlayers === false) continue;
-      if (!isDm && tok.type === 'npc' && fogLookup[tok.x + ',' + tok.y]) continue;
+      if (!isDm && tok.type === 'npc' && isTokenHiddenByFog(tok, fogLookup)) continue;
 
       var drawX = tok.x;
       var drawY = tok.y;
@@ -715,7 +754,7 @@
       ctx.stroke();
       ctx.restore();
 
-      var rText = distCells + ' quad. (' + distMeters + ' m / ' + distFeet + ' ft)';
+      var rText = distCells + ' quad. (' + distMeters + ' m / ' + distFeet + ' pés)';
       ctx.font = 'bold 12px sans-serif';
       var rW = ctx.measureText(rText).width + 12;
       var rMx = utils.clampNum((rx1 + rx2) * 0.5 - rW * 0.5, 4, logicalW - rW - 4);
@@ -783,7 +822,6 @@
   }
 
   DND.mapEngine = {
-    mulberry32: mulberry32,
     compressImageFile: compressImageFile,
     renderMap: renderMap
   };

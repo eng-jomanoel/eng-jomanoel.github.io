@@ -98,12 +98,17 @@
 
     // Mode: levelup
     rootEl.setAttribute('data-owner', 'levelup');
-    var nextLevel = utils.clampNum(utils.toInt(ch.level, 1) + 1, 2, 30);
-    var curProf = utils.profBonus(ch.level);
-    var nextProf = utils.profBonus(nextLevel);
+    var oldLevel = utils.clampNum(utils.toInt(ch.level, 1), 1, 30);
+    var nextLevel = utils.clampNum(oldLevel + 1, 2, 30);
+    var curProf = stateMod.getProfBonus(ch);
+    var nextProf = stateMod.getProfBonus({ level: nextLevel, profOverride: ch.profOverride });
+    var conDelta = (uiState.asi1 === 'con' ? 1 : 0) + (uiState.asi2 === 'con' ? 1 : 0);
+    var newConScore = Math.min(30, utils.toInt(ch.abilities.con, 10) + conDelta);
+    var newConMod = utils.mod(newConScore);
+    var retroHp = Math.max(0, newConMod - conMod) * oldLevel;
     var avgBase = Math.floor(dieSides / 2) + 1;
-    var avgTotal = Math.max(1, avgBase + conMod);
-    var rollTotal = uiState.rolledHpVal !== null ? Math.max(1, uiState.rolledHpVal + conMod) : null;
+    var avgTotal = Math.max(1, avgBase + newConMod) + retroHp;
+    var rollTotal = uiState.rolledHpVal !== null ? (Math.max(1, uiState.rolledHpVal + newConMod) + retroHp) : null;
     var isAsiLevel = nextLevel === 4 || nextLevel === 8 || nextLevel === 12 || nextLevel === 16 || nextLevel === 19;
 
     var abOpts = '<option value="">(Nenhum)</option>';
@@ -127,17 +132,17 @@
           '</div>' +
 
           '<div class="card" style="background-color:var(--bg-elevated);">' +
-            '<label class="field-label">Ganho de PV Máximo</label>' +
+            '<label class="field-label">Ganho de PV Máximo' + (retroHp > 0 ? ' (inclui +' + retroHp + ' retroativo de CON)' : '') + '</label>' +
             '<div class="row-wrap">' +
               '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.hpMethod === 'avg' ? 'is-active' : '') + '" data-lvl-hp="avg">Média Fixa (+' + avgTotal + ' PV)</button>' +
               '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.hpMethod === 'roll' ? 'is-active' : '') + '" data-lvl-hp="roll">' +
-                (rollTotal !== null ? ('Rolado: +' + rollTotal + ' PV') : ('Rolar 1d' + dieSides + ' ' + utils.formatMod(conMod))) +
+                (rollTotal !== null ? ('Rolado: +' + rollTotal + ' PV') : ('Rolar 1d' + dieSides + ' ' + utils.formatMod(newConMod))) +
               '</button>' +
             '</div>' +
           '</div>' +
 
           '<div class="card" style="background-color:var(--bg-elevated);">' +
-            '<label class="field-label">Melhoria de Atributo / Talento ' + (isAsiLevel ? '(Nível de ASI/Talento 5.5e!)' : '(opcional)') + '</label>' +
+            '<label class="field-label">Aumento de Atributo / Talento ' + (isAsiLevel ? '(Nível de Aumento de Atributo / Talento 5.5e!)' : '(opcional)') + '</label>' +
             '<div class="grid-2">' +
               '<select id="lvl-asi-1">' + abOpts + '</select>' +
               '<select id="lvl-asi-2">' + abOpts + '</select>' +
@@ -239,29 +244,35 @@
       }
 
       if (t.getAttribute('data-lvl-confirm')) {
-        var nextLvl = utils.clampNum(utils.toInt(ch.level, 1) + 1, 2, 30);
+        var oldLvl = utils.clampNum(utils.toInt(ch.level, 1), 1, 30);
+        var nextLvl = utils.clampNum(oldLvl + 1, 2, 30);
         var dieS = stateMod.parseHitDieSides(ch.hitDice);
-        var conMod = utils.mod(ch.abilities.con);
-        var hpGain = uiState.hpMethod === 'roll' && uiState.rolledHpVal !== null
-          ? Math.max(1, uiState.rolledHpVal + conMod)
-          : Math.max(1, Math.floor(dieS / 2) + 1 + conMod);
+        var oldConMod = utils.mod(ch.abilities.con);
 
         var a1 = document.getElementById('lvl-asi-1');
         var a2 = document.getElementById('lvl-asi-2');
         var fn = document.getElementById('lvl-feat-name');
         var fd = document.getElementById('lvl-feat-desc');
 
-        ch.level = nextLvl;
-        ch.hitDice = nextLvl + 'd' + dieS;
-        ch.hpMax = Math.max(1, utils.toInt(ch.hpMax, 10) + hpGain);
-        ch.hp = Math.min(ch.hpMax, utils.toInt(ch.hp, 0) + hpGain);
-
+        // Aplica aumentos de atributo antes de calcular o ganho de PV (incl. retroativo de CON)
         if (a1 && a1.value && ch.abilities[a1.value] !== undefined) {
           ch.abilities[a1.value] = Math.min(30, ch.abilities[a1.value] + 1);
         }
         if (a2 && a2.value && ch.abilities[a2.value] !== undefined) {
           ch.abilities[a2.value] = Math.min(30, ch.abilities[a2.value] + 1);
         }
+
+        var newConMod = utils.mod(ch.abilities.con);
+        var baseHpGain = uiState.hpMethod === 'roll' && uiState.rolledHpVal !== null
+          ? Math.max(1, uiState.rolledHpVal + newConMod)
+          : Math.max(1, Math.floor(dieS / 2) + 1 + newConMod);
+        var retroHpGain = Math.max(0, newConMod - oldConMod) * oldLvl;
+        var hpGain = baseHpGain + retroHpGain;
+
+        ch.level = nextLvl;
+        ch.hitDice = nextLvl + 'd' + dieS;
+        ch.hpMax = Math.max(1, utils.toInt(ch.hpMax, 10) + hpGain);
+        ch.hp = Math.min(ch.hpMax, utils.toInt(ch.hp, 0) + hpGain);
         if (fn && fn.value.trim()) {
           ch.features.push({
             id: utils.uid('feat'),
@@ -287,8 +298,14 @@
 
     rootEl.addEventListener('change', function (ev) {
       if (rootEl.getAttribute('data-owner') !== 'levelup') return;
-      if (ev.target && ev.target.id === 'lvl-asi-1') uiState.asi1 = ev.target.value;
-      if (ev.target && ev.target.id === 'lvl-asi-2') uiState.asi2 = ev.target.value;
+      if (ev.target && ev.target.id === 'lvl-asi-1') {
+        uiState.asi1 = ev.target.value;
+        render();
+      }
+      if (ev.target && ev.target.id === 'lvl-asi-2') {
+        uiState.asi2 = ev.target.value;
+        render();
+      }
     });
 
     rootEl.addEventListener('input', function (ev) {

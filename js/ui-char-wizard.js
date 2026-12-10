@@ -11,12 +11,12 @@
 
   var SPECIES_55E = [
     'Humano', 'Elfo', 'Anão', 'Pequenino', 'Draconato',
-    'Gnomo', 'Orc', 'Tiefling', 'Golias', 'Aasimar', 'Custom'
+    'Gnomo', 'Orc', 'Tiefling', 'Golias', 'Aasimar', 'Personalizado'
   ];
 
   var BACKGROUNDS_55E = [
     'Soldado', 'Sábio', 'Acólito', 'Criminoso', 'Guarda', 'Guia',
-    'Nobre', 'Artesão', 'Mercador', 'Marinheiro', 'Eremita', 'Viajante', 'Outro'
+    'Nobre', 'Artesão', 'Mercador', 'Marinheiro', 'Eremita', 'Viajante', 'Personalizado'
   ];
 
   var CLASSES_55E = [
@@ -24,7 +24,7 @@
       name: 'Guerreiro', hitDie: 10, saves: ['for', 'con'], baseAc: 16, spellAbility: '', caster: 'none',
       priority: ['for', 'con', 'des', 'sab', 'car', 'int'],
       prof: 'Todas as armaduras, Escudos, Armas Simples e Marciais',
-      weapon: { name: 'Espada Longa', bonus: '+5', damage: '1d8+3', mastery: 'Atordoar (Sap)', notes: 'Versátil (1d10).' },
+      weapon: { name: 'Espada Longa', bonus: '+5', damage: '1d8+3', mastery: 'Debilitar (Sap)', notes: 'Versátil (1d10).' },
       feature: { name: 'Retomar Fôlego (Second Wind)', category: 'Classe', uses: 2, maxUses: 2, recharge: 'Descanso Curto', description: 'Ação Bônus: recupera 1d10 + nível de Guerreiro em PV.' }
     },
     {
@@ -38,7 +38,7 @@
       name: 'Paladino', hitDie: 10, saves: ['sab', 'car'], baseAc: 17, spellAbility: 'car', caster: 'half',
       priority: ['for', 'car', 'con', 'sab', 'des', 'int'],
       prof: 'Todas as armaduras, Escudos, Armas Simples e Marciais',
-      weapon: { name: 'Espada Longa', bonus: '+5', damage: '1d8+3', mastery: 'Atordoar (Sap)', notes: 'Pode canalizar Destruição Divina ao acertar.' },
+      weapon: { name: 'Espada Longa', bonus: '+5', damage: '1d8+3', mastery: 'Debilitar (Sap)', notes: 'Pode canalizar Destruição Divina ao acertar.' },
       feature: { name: 'Cura pelas Mãos', category: 'Classe', uses: 5, maxUses: 5, recharge: 'Descanso Longo', description: 'Reserva de cura igual a 5 x nível do Paladino.' }
     },
     {
@@ -66,7 +66,7 @@
       name: 'Clérigo', hitDie: 8, saves: ['sab', 'car'], baseAc: 16, spellAbility: 'sab', caster: 'full',
       priority: ['sab', 'con', 'for', 'des', 'car', 'int'],
       prof: 'Armaduras Leves e Médias, Escudos, Armas Simples',
-      weapon: { name: 'Chama Sagrada (Truque)', bonus: 'CD 13', damage: '1d8 Radiante', mastery: 'Salv. DES', notes: 'Alcance 18 m; ignora cobertura.' },
+      weapon: { name: 'Chama Sagrada (Truque)', bonus: '+5', damage: '1d8', mastery: 'Salv. DES', notes: 'Dano radiante; alcance 18 m; ignora cobertura (Salvaguarda de DES).' },
       feature: { name: 'Canalizar Divindade', category: 'Classe', uses: 2, maxUses: 2, recharge: 'Descanso Curto', description: 'Expulsar Mortos-Vivos ou efeito sagrado do domínio.' }
     },
     {
@@ -80,14 +80,14 @@
       name: 'Mago', hitDie: 6, saves: ['int', 'sab'], baseAc: 12, spellAbility: 'int', caster: 'full',
       priority: ['int', 'con', 'des', 'sab', 'car', 'for'],
       prof: 'Adagas, Dardos, Fundas, Bordões, Bestas Leves',
-      weapon: { name: 'Raio de Fogo (Truque)', bonus: '+5', damage: '1d10 Fogo', mastery: 'Truque', notes: 'Alcance 36 m.' },
+      weapon: { name: 'Raio de Fogo (Truque)', bonus: '+5', damage: '1d10', mastery: 'Truque', notes: 'Dano de fogo; alcance 36 m.' },
       feature: { name: 'Recuperação Arcana', category: 'Classe', uses: 1, maxUses: 1, recharge: 'Descanso Longo', description: '1x/dia ao fim de descanso curto, recupera espaços de magia.' }
     },
     {
       name: 'Feiticeiro', hitDie: 6, saves: ['con', 'car'], baseAc: 12, spellAbility: 'car', caster: 'full',
       priority: ['car', 'con', 'des', 'sab', 'int', 'for'],
       prof: 'Adagas, Dardos, Fundas, Bordões, Bestas Leves',
-      weapon: { name: 'Orbe Cromática / Raio de Gelo', bonus: '+5', damage: '1d8 Frio', mastery: 'Lentidão', notes: 'Reduz deslocamento em 3 m.' },
+      weapon: { name: 'Orbe Cromática / Raio de Gelo', bonus: '+5', damage: '1d8', mastery: 'Lentidão', notes: 'Dano de frio; reduz deslocamento em 3 m.' },
       feature: { name: 'Feitiçaria Inata & Pontos', category: 'Classe', uses: 2, maxUses: 2, recharge: 'Descanso Longo', description: 'Ação Bônus para vantagem em ataques mágicos e +1 na CD por 1 min.' }
     },
     {
@@ -101,11 +101,11 @@
       name: 'Bruxo', hitDie: 8, saves: ['sab', 'car'], baseAc: 13, spellAbility: 'car', caster: 'pact',
       priority: ['car', 'con', 'des', 'sab', 'int', 'for'],
       prof: 'Armaduras Leves, Armas Simples',
-      weapon: { name: 'Rajada Mística (Eldritch Blast)', bonus: '+5', damage: '1d10 Energia', mastery: 'Truque', notes: 'Alcance 36 m.' },
+      weapon: { name: 'Rajada Mística (Eldritch Blast)', bonus: '+5', damage: '1d10', mastery: 'Truque', notes: 'Dano de energia; alcance 36 m.' },
       feature: { name: 'Magia de Pacto', category: 'Classe', uses: 0, maxUses: 0, recharge: 'Descanso Curto', description: 'Espaços de pacto recuperados em Descanso Curto.' }
     },
     {
-      name: 'Aventureiro (Custom)', hitDie: 8, saves: ['con', 'des'], baseAc: 12, spellAbility: '', caster: 'none',
+      name: 'Aventureiro (Personalizado)', hitDie: 8, saves: ['con', 'des'], baseAc: 12, spellAbility: '', caster: 'none',
       priority: ['for', 'des', 'con', 'int', 'sab', 'car'],
       prof: '',
       weapon: null,
@@ -155,6 +155,20 @@
     return Math.max(lvl, lvl1Hp + (lvl - 1) * perLvl);
   }
 
+  function calculateInitialAc(cls, abilities) {
+    var ab = abilities || {};
+    var desMod = utils.mod(ab.des !== undefined ? ab.des : 10);
+    var acVal = cls ? cls.baseAc : 10;
+    if (cls && (cls.name === 'Mago' || cls.name === 'Feiticeiro' || cls.name === 'Aventureiro (Personalizado)')) {
+      acVal = 10 + desMod;
+    } else if (cls && cls.name === 'Monge') {
+      acVal = 10 + desMod + utils.mod(ab.sab !== undefined ? ab.sab : 10);
+    } else if (cls && cls.name === 'Bárbaro') {
+      acVal = 10 + desMod + utils.mod(ab.con !== undefined ? ab.con : 10);
+    }
+    return Math.max(10, acVal);
+  }
+
   function buildSpellSlotsForCaster(casterType, level) {
     var slots = {};
     for (var s = 1; s <= 9; s++) {
@@ -170,7 +184,6 @@
     }
     if (casterType === 'full' || casterType === 'half') {
       var eff = casterType === 'half' ? Math.ceil(lvl / 2) : lvl;
-      if (casterType === 'half' && lvl < 2) eff = 1;
       slots['1'].max = eff >= 3 ? 4 : (eff >= 2 ? 3 : 2);
       if (eff >= 3) slots['2'].max = eff >= 4 ? 3 : 2;
       if (eff >= 5) slots['3'].max = eff >= 6 ? 3 : 2;
@@ -196,7 +209,7 @@
     uiState.method = 'standard';
     uiState.abilities = applyScoresByPriority(STANDARD_ARRAY, cls.priority);
     uiState.lastRolled = [];
-    render();
+    render(true);
   }
 
   function close() {
@@ -208,7 +221,7 @@
     }
   }
 
-  function render() {
+  function render(shouldFocusName) {
     var rootEl = document.getElementById('extra-modal-root');
     if (!rootEl) return;
     if (!uiState.isOpen) {
@@ -219,6 +232,7 @@
 
     var cls = getClassInfo(uiState.className);
     var previewHp = calculateInitialHp(cls, uiState.level, uiState.abilities.con);
+    var previewAc = calculateInitialAc(cls, uiState.abilities);
     var xpStart = stateMod.XP_THRESHOLDS[uiState.level] || 0;
 
     var speciesOpts = '';
@@ -289,7 +303,7 @@
             '</div>' +
             '<div class="row-wrap">' +
               '<span class="badge badge-gold">PV Inicial: ' + previewHp + ' (d' + cls.hitDie + ')</span>' +
-              '<span class="badge" style="margin-left:6px;">CA Base: ' + cls.baseAc + '</span>' +
+              '<span class="badge" style="margin-left:6px;">CA Base: ' + previewAc + '</span>' +
               '<span class="badge" style="margin-left:6px;">XP: ' + xpStart + '</span>' +
             '</div>' +
           '</div>' +
@@ -316,9 +330,11 @@
         '</div>' +
       '</div>';
 
-    var nameInp = document.getElementById('wiz-name');
-    if (nameInp && !uiState.name) {
-      setTimeout(function () { if (nameInp) nameInp.focus(); }, 30);
+    if (shouldFocusName) {
+      var nameInp = document.getElementById('wiz-name');
+      if (nameInp && !uiState.name) {
+        setTimeout(function () { if (nameInp) nameInp.focus(); }, 30);
+      }
     }
   }
 
@@ -378,15 +394,7 @@
       });
     }
 
-    var desMod = utils.mod(uiState.abilities.des);
-    var acVal = cls.baseAc;
-    if (cls.name === 'Mago' || cls.name === 'Feiticeiro' || cls.name === 'Aventureiro (Custom)') {
-      acVal = 10 + desMod;
-    } else if (cls.name === 'Monge') {
-      acVal = 10 + desMod + utils.mod(uiState.abilities.sab);
-    } else if (cls.name === 'Bárbaro') {
-      acVal = 10 + desMod + utils.mod(uiState.abilities.con);
-    }
+    var acVal = calculateInitialAc(cls, uiState.abilities);
 
     var newChar = stateMod.createDefaultCharacter({
       name: String(uiState.name || '').trim() || ('Novo ' + cls.name),
@@ -399,7 +407,7 @@
       spellAbility: cls.spellAbility || '',
       hp: hpMax,
       hpMax: hpMax,
-      ac: Math.max(10, acVal),
+      ac: acVal,
       hitDice: lvl + 'd' + cls.hitDie,
       abilities: utils.deepClone(uiState.abilities),
       saves: saves,
@@ -500,8 +508,6 @@
   DND.uiCharWizard = {
     open: open,
     close: close,
-    bindEvents: bindEvents,
-    CLASSES_55E: CLASSES_55E,
-    SPECIES_55E: SPECIES_55E
+    bindEvents: bindEvents
   };
 })(typeof window !== 'undefined' ? window : global);

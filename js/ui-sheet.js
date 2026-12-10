@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Interface da Ficha do Personagem (D&D 5.5e + Custom / Homebrew)
+   Interface da Ficha do Personagem (D&D 5.5e + Personalizado)
    Preserva o foco de inputs/textareas ao editar e sincroniza em tempo real.
    ========================================================================== */
 (function (root) {
@@ -30,6 +30,64 @@
     }
   }
 
+  function getExhaustionPenalty(ch) {
+    return utils.toInt(ch && ch.exhaustion, 0) * -2;
+  }
+
+  function isConsumableItem(item) {
+    if (!item || utils.toInt(item.qty, 0) <= 0) return false;
+    var combined = (String(item.tag || '') + ' ' + String(item.name || '')).toLowerCase();
+    var keywords = [
+      'consum', 'poção', 'pocao', 'potion', 'elixir',
+      'pergaminho', 'scroll', 'antídoto', 'antidoto',
+      'ração', 'racao', 'munição', 'municao'
+    ];
+    for (var i = 0; i < keywords.length; i++) {
+      if (combined.indexOf(keywords[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function buildSlotPipsHtml(slotKey, slotObj) {
+    var maxVal = utils.toInt(slotObj && slotObj.max, 0);
+    var usedVal = utils.toInt(slotObj && slotObj.used, 0);
+    var pips = '';
+    for (var p = 1; p <= maxVal; p++) {
+      pips += '<button type="button" class="pip-btn' + (p <= usedVal ? ' is-slot-used' : '') + '" data-slot-key="' + slotKey + '" data-slot-pip="' + p + '"></button>';
+    }
+    return pips || '<span class="muted">&mdash;</span>';
+  }
+
+  function filterFeaturesInPlace() {
+    var listEl = document.getElementById('sheet-features-list');
+    if (!listEl) return;
+    var ch = getActiveCharacter();
+    var q = featFilter.trim().toLowerCase();
+    var items = listEl.querySelectorAll('[data-feat-item="1"]');
+    var visibleCount = 0;
+    for (var i = 0; i < items.length; i++) {
+      var idx = utils.toInt(items[i].getAttribute('data-feat-idx'), -1);
+      var ft = ch && ch.features && idx >= 0 ? ch.features[idx] : null;
+      var match = true;
+      if (q && ft) {
+        var nameStr = String(ft.name || '').toLowerCase();
+        var catStr = String(ft.category || '').toLowerCase();
+        match = nameStr.indexOf(q) !== -1 || catStr.indexOf(q) !== -1;
+      }
+      if (match) {
+        items[i].classList.remove('hidden');
+        visibleCount += 1;
+      } else {
+        items[i].classList.add('hidden');
+      }
+    }
+    var emptyEl = document.getElementById('sheet-feat-empty');
+    if (emptyEl) {
+      if (visibleCount === 0) emptyEl.classList.remove('hidden');
+      else emptyEl.classList.add('hidden');
+    }
+  }
+
   function updateComputedReadouts(ch) {
     var profEl = document.getElementById('sheet-prof-val');
     if (profEl) {
@@ -43,9 +101,13 @@
     if (passEl) {
       passEl.textContent = String(stateMod.getPassivePerception(ch));
     }
+    var nextXp = stateMod.getNextLevelXp(ch.level);
+    var nextXpEl = document.getElementById('sheet-next-xp');
+    if (nextXpEl) {
+      nextXpEl.textContent = ch.level >= 20 ? 'MÁX' : String(nextXp);
+    }
     var lvlBtn = document.getElementById('sheet-levelup-btn');
     if (lvlBtn) {
-      var nextXp = stateMod.getNextLevelXp(ch.level);
       var ready = ch.level < 20 && Math.max(0, utils.toInt(ch.xp, 0)) >= nextXp;
       if (ready) {
         lvlBtn.classList.add('btn-level-ready');
@@ -54,6 +116,17 @@
         lvlBtn.classList.remove('btn-level-ready');
         lvlBtn.innerHTML = '&#11014; Subir Nível';
       }
+    }
+
+    var spAb = stateMod.detectDefaultSpellAbility(ch);
+    var spDcEl = document.getElementById('sheet-spell-dc');
+    if (spDcEl) {
+      spDcEl.textContent = String(stateMod.getSpellSaveDc(ch, spAb));
+    }
+    var spAtkBtn = document.getElementById('sheet-spell-atk-btn');
+    if (spAtkBtn) {
+      var spAtkVal = stateMod.getSpellAttackBonus(ch, spAb) + getExhaustionPenalty(ch);
+      spAtkBtn.innerHTML = '&#127922; Ataque Mágico: ' + utils.formatMod(spAtkVal);
     }
 
     for (var i = 0; i < stateMod.ABILITIES.length; i++) {
@@ -162,8 +235,8 @@
             '<input type="text" data-char-field="name" value="' + utils.escapeHtml(ch.name) + '">' +
           '</div>' +
           '<div class="field-group">' +
-            '<label class="field-label">Classe &amp; Subclasse (livre/custom)</label>' +
-            '<input type="text" data-char-field="className" value="' + utils.escapeHtml(ch.className) + '" placeholder="Ex: Guerreiro, Classe Custom...">' +
+            '<label class="field-label">Classe &amp; Subclasse (livre/personalizado)</label>' +
+            '<input type="text" data-char-field="className" value="' + utils.escapeHtml(ch.className) + '" placeholder="Ex: Guerreiro, Classe Personalizada...">' +
           '</div>' +
           '<div class="field-group">' +
             '<label class="field-label">Espécie (5.5e) &amp; Antecedente</label>' +
@@ -177,7 +250,7 @@
           '<div class="row-wrap">' +
             '<span class="badge">Nível <input type="number" min="1" max="30" data-char-int="level" value="' + ch.level + '" style="width:54px; display:inline-block; padding:2px 6px; margin-left:4px;"></span>' +
             '<span class="badge badge-gold">Prof: <strong id="sheet-prof-val">' + utils.formatMod(prof) + '</strong></span>' +
-            '<span class="badge">XP <input type="number" min="0" data-char-int="xp" value="' + curXp + '" style="width:74px; display:inline-block; padding:2px 6px; margin-left:4px;"> / ' + (ch.level >= 20 ? 'MAX' : nextXp) + '</span>' +
+            '<span class="badge">XP <input type="number" min="0" data-char-int="xp" value="' + curXp + '" style="width:74px; display:inline-block; padding:2px 6px; margin-left:4px;"> / <span id="sheet-next-xp">' + (ch.level >= 20 ? 'MÁX' : nextXp) + '</span></span>' +
             '<span class="badge">Jogador: <input type="text" data-char-field="playerName" value="' + utils.escapeHtml(ch.playerName) + '" placeholder="Nome" style="width:110px; display:inline-block; padding:2px 6px; margin-left:4px;"></span>' +
             '<button type="button" class="btn btn-sm btn-ghost ' + (ch.heroicInspiration ? 'is-active' : '') + '" data-sheet-action="toggle-inspiration">' +
               (ch.heroicInspiration ? '&#11088; Inspiração Heroica' : '&#9734; Inspiração') +
@@ -269,7 +342,7 @@
             '</div>' +
             '<div class="row-wrap" style="margin-top:8px;">' +
               '<button id="sheet-init-btn" type="button" class="btn btn-sm btn-primary" data-sheet-action="roll-init">Iniciativa ' + utils.formatMod(initTotal) + '</button>' +
-              '<span class="badge">Bônus Init: <input type="number" data-char-int="initBonus" value="' + ch.initBonus + '" style="width:52px; display:inline-block; padding:2px 5px; margin-left:4px;"></span>' +
+              '<span class="badge">Bônus Iniciativa: <input type="number" data-char-int="initBonus" value="' + ch.initBonus + '" style="width:52px; display:inline-block; padding:2px 5px; margin-left:4px;"></span>' +
               '<span class="badge">Exaustão 5.5e (-2/nív): <input type="number" min="0" max="6" data-char-int="exhaustion" value="' + ch.exhaustion + '" style="width:48px; display:inline-block; padding:2px 5px; margin-left:4px;"></span>' +
             '</div>' +
             '<div class="row-between" style="margin-top:8px; flex-wrap:wrap;">' +
@@ -289,8 +362,8 @@
           '<div class="row-between" style="margin-bottom:6px; flex-wrap:wrap;">' +
             '<span class="field-label" style="margin:0;">Condições Ativas</span>' +
             '<div class="row-wrap">' +
-              '<input id="sheet-custom-cond" type="text" placeholder="Condição custom..." style="width:150px; padding:3px 8px; min-height:30px;">' +
-              '<button type="button" class="btn btn-xs" data-sheet-action="add-custom-cond">+ Add</button>' +
+              '<input id="sheet-custom-cond" type="text" placeholder="Condição personalizada..." style="width:150px; padding:3px 8px; min-height:30px;">' +
+              '<button type="button" class="btn btn-xs" data-sheet-action="add-custom-cond">+ Adicionar</button>' +
             '</div>' +
           '</div>' +
           '<div class="row-wrap">' + condHtml + '</div>' +
@@ -361,7 +434,7 @@
           '</div>' +
           saveRows +
           '<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-color);">' +
-            '<label class="field-label">Bônus de Proficiência Custom (opcional)</label>' +
+            '<label class="field-label">Bônus de Proficiência Personalizado (opcional)</label>' +
             '<input type="number" data-char-prof-override="1" value="' + (ch.profOverride !== null && ch.profOverride !== undefined ? ch.profOverride : '') + '" placeholder="Automático pela tabela de nível">' +
           '</div>' +
         '</div>' +
@@ -385,17 +458,17 @@
             '<div class="entry-card-top">' +
               '<input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="name" value="' + utils.escapeHtml(atk.name) + '" placeholder="Nome do ataque/magia" style="font-weight:700; flex:1 1 auto; margin-right:8px;">' +
               '<div class="row-wrap">' +
-                '<button type="button" class="btn btn-xs btn-primary" data-roll-atk-hit="' + i + '">Acerto ' + utils.escapeHtml(atk.bonus || '+0') + '</button>' +
-                '<button type="button" class="btn btn-xs btn-danger" data-roll-atk-dmg="' + i + '">Dano ' + utils.escapeHtml(atk.damage || '1d6') + '</button>' +
+                '<button type="button" id="atk-hit-btn-' + i + '" class="btn btn-xs btn-primary" data-roll-atk-hit="' + i + '">Acerto ' + utils.escapeHtml(atk.bonus || '+0') + '</button>' +
+                '<button type="button" id="atk-dmg-btn-' + i + '" class="btn btn-xs btn-danger" data-roll-atk-dmg="' + i + '">Dano ' + utils.escapeHtml(atk.damage || '1d6') + '</button>' +
                 '<button type="button" class="btn btn-xs btn-ghost" data-del-arr="attacks" data-idx="' + i + '">&#10005;</button>' +
               '</div>' +
             '</div>' +
             '<div class="grid-3">' +
               '<div><label class="field-label">Bônus Acerto</label><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="bonus" value="' + utils.escapeHtml(atk.bonus) + '" placeholder="+5"></div>' +
               '<div><label class="field-label">Fórmula Dano</label><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="damage" value="' + utils.escapeHtml(atk.damage) + '" placeholder="1d8+3"></div>' +
-              '<div><label class="field-label">Maestria 5.5e / Tag</label><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="mastery" value="' + utils.escapeHtml(atk.mastery) + '" placeholder="Ex: Derrubar, Vex..."></div>' +
+              '<div><label class="field-label">Maestria 5.5e / Etiqueta</label><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="mastery" value="' + utils.escapeHtml(atk.mastery) + '" placeholder="Ex: Derrubar, Vexar..."></div>' +
             '</div>' +
-            '<div style="margin-top:6px;"><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="notes" value="' + utils.escapeHtml(atk.notes) + '" placeholder="Notas (alcance, tipo de dano, efeito custom...)"></div>' +
+            '<div style="margin-top:6px;"><input type="text" data-arr="attacks" data-idx="' + i + '" data-prop="notes" value="' + utils.escapeHtml(atk.notes) + '" placeholder="Notas (alcance, tipo de dano, efeito personalizado...)"></div>' +
           '</div>';
       }
     }
@@ -405,11 +478,6 @@
     for (var lvl = 1; lvl <= 9; lvl++) {
       var key = String(lvl);
       var slot = ch.spellSlots[key] || { used: 0, max: 0 };
-      var pips = '';
-      for (var p = 1; p <= slot.max; p++) {
-        var used = p <= slot.used;
-        pips += '<button type="button" class="pip-btn' + (used ? ' is-slot-used' : '') + '" data-slot-key="' + key + '" data-slot-pip="' + p + '"></button>';
-      }
       slotsHtml += '' +
         '<div class="row-between" style="padding:4px 0; border-bottom:1px solid var(--border-color);">' +
           '<div class="row-wrap">' +
@@ -417,14 +485,10 @@
             '<span class="muted">Máx:</span>' +
             '<input type="number" min="0" max="9" data-slot-max="' + key + '" value="' + slot.max + '" style="width:52px; padding:2px 6px;">' +
           '</div>' +
-          '<div class="row-wrap">' + (pips || '<span class="muted">&mdash;</span>') + '</div>' +
+          '<div id="slot-pips-' + key + '" class="row-wrap">' + buildSlotPipsHtml(key, slot) + '</div>' +
         '</div>';
     }
     var pact = ch.spellSlots.pact || { used: 0, max: 0, level: 1 };
-    var pactPips = '';
-    for (var pp = 1; pp <= pact.max; pp++) {
-      pactPips += '<button type="button" class="pip-btn' + (pp <= pact.used ? ' is-slot-used' : '') + '" data-slot-key="pact" data-slot-pip="' + pp + '"></button>';
-    }
     slotsHtml += '' +
       '<div class="row-between" style="padding:6px 0 0 0;">' +
         '<div class="row-wrap">' +
@@ -432,25 +496,31 @@
           '<span class="muted">Nív:</span><input type="number" min="1" max="5" data-pact-level="1" value="' + (pact.level || 1) + '" style="width:46px; padding:2px 5px;">' +
           '<span class="muted">Máx:</span><input type="number" min="0" max="6" data-slot-max="pact" value="' + pact.max + '" style="width:46px; padding:2px 5px;">' +
         '</div>' +
-        '<div class="row-wrap">' + (pactPips || '<span class="muted">&mdash;</span>') + '</div>' +
+        '<div id="slot-pips-pact" class="row-wrap">' + buildSlotPipsHtml('pact', pact) + '</div>' +
       '</div>';
 
-    // Habilidades, Talentos, Magias & Recursos Custom
+    // Habilidades, Talentos, Magias & Recursos Personalizados
     var featHtml = '';
     var fFilterLow = featFilter.trim().toLowerCase();
+    var visibleFeats = 0;
     if (ch.features.length === 0) {
-      featHtml = '<p class="muted">Adicione habilidades de classe, talentos (Origin Feats), magias ou poderes customizados.</p>';
+      featHtml = '<p class="muted">Adicione habilidades de classe, Talentos de Origem, magias ou poderes personalizados.</p>';
     } else {
+      var featItemsHtml = '';
       for (var f = 0; f < ch.features.length; f++) {
         var ft = ch.features[f];
-        if (fFilterLow && String(ft.name || '').toLowerCase().indexOf(fFilterLow) === -1 && String(ft.category || '').toLowerCase().indexOf(fFilterLow) === -1) {
-          continue;
-        }
+        var isHidden = Boolean(
+          fFilterLow &&
+          String(ft.name || '').toLowerCase().indexOf(fFilterLow) === -1 &&
+          String(ft.category || '').toLowerCase().indexOf(fFilterLow) === -1
+        );
+        if (!isHidden) visibleFeats += 1;
+        var hideCls = isHidden ? ' hidden' : '';
         if (featCardMode) {
-          featHtml += '' +
-            '<div class="spell-card">' +
+          featItemsHtml += '' +
+            '<div class="spell-card' + hideCls + '" data-feat-item="1" data-feat-idx="' + f + '">' +
               '<div class="row-between" style="flex-wrap:wrap; margin-bottom:4px;">' +
-                '<div><strong>' + utils.escapeHtml(ft.name) + '</strong> <span class="badge">' + utils.escapeHtml(ft.category || 'Custom') + '</span></div>' +
+                '<div><strong>' + utils.escapeHtml(ft.name) + '</strong> <span class="badge">' + utils.escapeHtml(ft.category || 'Personalizado') + '</span></div>' +
                 '<div class="row-wrap">' +
                   (ft.maxUses > 0 ? '<span class="badge badge-gold">Usos: ' + ft.uses + '/' + ft.maxUses + '</span>' : '') +
                   '<button type="button" class="btn btn-xs btn-arcane" data-feat-cast="' + f + '">&#10024; Usar / Conjurar</button>' +
@@ -460,15 +530,15 @@
               (ft.description ? '<div style="font-size:13px; white-space:pre-wrap;">' + utils.escapeHtml(ft.description) + '</div>' : '') +
             '</div>';
         } else {
-          featHtml += '' +
-            '<div class="entry-card">' +
+          featItemsHtml += '' +
+            '<div class="entry-card' + hideCls + '" data-feat-item="1" data-feat-idx="' + f + '">' +
               '<div class="entry-card-top">' +
                 '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="name" value="' + utils.escapeHtml(ft.name) + '" placeholder="Nome da habilidade/magia" style="font-weight:700; flex:1 1 auto; margin-right:8px;">' +
                 '<button type="button" class="btn btn-xs btn-ghost" data-del-arr="features" data-idx="' + f + '">&#10005;</button>' +
               '</div>' +
               '<div class="row-wrap" style="margin-bottom:6px;">' +
-                '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="category" value="' + utils.escapeHtml(ft.category) + '" placeholder="Categoria (Classe, Magia, Custom)" style="width:150px;">' +
-                '<span class="badge">Usos: ' + ft.uses + '/' + ft.maxUses + '</span>' +
+                '<input type="text" data-arr="features" data-idx="' + f + '" data-prop="category" value="' + utils.escapeHtml(ft.category) + '" placeholder="Categoria (Classe, Magia, Personalizado)" style="width:150px;">' +
+                '<span id="feat-uses-badge-' + f + '" class="badge">Usos: ' + ft.uses + '/' + ft.maxUses + '</span>' +
                 '<button type="button" class="btn btn-xs" data-feat-use="-1" data-idx="' + f + '">-1</button>' +
                 '<button type="button" class="btn btn-xs" data-feat-use="1" data-idx="' + f + '">+1</button>' +
                 '<span class="muted">Máx:</span><input type="number" min="0" data-arr-int="features" data-idx="' + f + '" data-prop="maxUses" value="' + ft.maxUses + '" style="width:56px; padding:3px 6px;">' +
@@ -478,14 +548,13 @@
             '</div>';
         }
       }
-      if (!featHtml) {
-        featHtml = '<p class="muted">Nenhuma habilidade/magia encontrada no filtro.</p>';
-      }
+      featHtml = '<div id="sheet-features-list">' + featItemsHtml + '</div>' +
+        '<p id="sheet-feat-empty" class="muted' + (visibleFeats > 0 ? ' hidden' : '') + '">Nenhuma habilidade/magia encontrada no filtro.</p>';
     }
 
     var spAb = stateMod.detectDefaultSpellAbility(ch);
     var spDc = stateMod.getSpellSaveDc(ch, spAb);
-    var spAtk = stateMod.getSpellAttackBonus(ch, spAb);
+    var spAtk = stateMod.getSpellAttackBonus(ch, spAb) + getExhaustionPenalty(ch);
     var spAbOpts = '';
     for (var sa = 0; sa < stateMod.ABILITIES.length; sa++) {
       var abItem = stateMod.ABILITIES[sa];
@@ -507,15 +576,15 @@
             '<div class="row-wrap">' +
               '<span class="muted">Atributo:</span>' +
               '<select data-spell-ability="1" style="width:78px; padding:3px 6px; min-height:30px;">' + spAbOpts + '</select>' +
-              '<span class="badge badge-gold">CD Magia: <strong>' + spDc + '</strong></span>' +
+              '<span class="badge badge-gold">CD Magia: <strong id="sheet-spell-dc">' + spDc + '</strong></span>' +
             '</div>' +
-            '<button type="button" class="btn btn-xs btn-arcane" data-sheet-action="roll-spell-atk">&#127922; Ataque Mágico: ' + utils.formatMod(spAtk) + '</button>' +
+            '<button type="button" id="sheet-spell-atk-btn" class="btn btn-xs btn-arcane" data-sheet-action="roll-spell-atk">&#127922; Ataque Mágico: ' + utils.formatMod(spAtk) + '</button>' +
           '</div>' +
           slotsHtml +
         '</div>' +
         '<div class="card">' +
           '<div class="card-header" style="flex-wrap:wrap;">' +
-            '<h3 class="card-title">Habilidades, Magias &amp; Custom</h3>' +
+            '<h3 class="card-title">Habilidades, Magias &amp; Personalizado</h3>' +
             '<div class="row-wrap">' +
               '<button type="button" class="btn btn-xs btn-ghost ' + (featCardMode ? 'is-active' : '') + '" data-sheet-action="toggle-feat-mode">' + (featCardMode ? '&#9998; Editar' : '&#127183; Modo Cartas') + '</button>' +
               '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="add-feature">+ Habilidade</button>' +
@@ -530,16 +599,11 @@
   function renderBagAndNotesSection(ch) {
     var invHtml = '';
     if (ch.inventory.length === 0) {
-      invHtml = '<p class="muted">Mochila vazia. Adicione equipamentos, poções ou itens customizados.</p>';
+      invHtml = '<p class="muted">Mochila vazia. Adicione equipamentos, poções ou itens personalizados.</p>';
     } else {
       for (var i = 0; i < ch.inventory.length; i++) {
         var item = ch.inventory[i];
-        var isConsumable = utils.toInt(item.qty, 0) > 0 && (
-          String(item.tag || '').toLowerCase().indexOf('consum') !== -1 ||
-          String(item.name || '').toLowerCase().indexOf('poção') !== -1 ||
-          String(item.name || '').toLowerCase().indexOf('potion') !== -1 ||
-          /\d+d\d+/i.test(String(item.notes || ''))
-        );
+        var isConsumable = isConsumableItem(item);
         invHtml += '' +
           '<div class="entry-card">' +
             '<div class="entry-card-top">' +
@@ -554,7 +618,7 @@
               '</div>' +
             '</div>' +
             '<div class="grid-2">' +
-              '<input type="text" data-arr="inventory" data-idx="' + i + '" data-prop="tag" value="' + utils.escapeHtml(item.tag) + '" placeholder="Tipo/Raridade (ex: Mágico Custom)">' +
+              '<input type="text" data-arr="inventory" data-idx="' + i + '" data-prop="tag" value="' + utils.escapeHtml(item.tag) + '" placeholder="Tipo/Raridade (ex: Mágico Personalizado)">' +
               '<input type="text" data-arr="inventory" data-idx="' + i + '" data-prop="notes" value="' + utils.escapeHtml(item.notes) + '" placeholder="Efeito, peso, cargas...">' +
             '</div>' +
           '</div>';
@@ -566,7 +630,7 @@
       '<div class="grid-2">' +
         '<div class="card">' +
           '<div class="card-header">' +
-            '<h3 class="card-title">Inventário &amp; Itens Custom</h3>' +
+            '<h3 class="card-title">Inventário &amp; Itens Personalizados</h3>' +
             '<button type="button" class="btn btn-sm btn-primary" data-sheet-action="add-item">+ Item</button>' +
           '</div>' +
           '<div class="row-wrap" style="margin-bottom:10px;">' +
@@ -670,15 +734,24 @@
     var hpDelta = target.getAttribute('data-hp-delta');
     if (hpDelta !== null) {
       var d = utils.toInt(hpDelta, 0);
-      var oldHp = ch.hp;
-      ch.hp = utils.clampNum(ch.hp + d, 0, Math.max(1, ch.hpMax));
-      var lost = oldHp - ch.hp;
-      if (lost > 0 && ch.concentration && ch.concentration.active) {
-        pendingConcCheck = {
-          charId: ch.id,
-          dc: stateMod.getConcentrationDc(lost),
-          spell: ch.concentration.spell || 'Magia'
-        };
+      if (d < 0) {
+        var remDmg = Math.abs(d);
+        var totalDmg = remDmg;
+        if (ch.hpTemp > 0) {
+          var absorbed = Math.min(ch.hpTemp, remDmg);
+          ch.hpTemp -= absorbed;
+          remDmg -= absorbed;
+        }
+        ch.hp = Math.max(0, ch.hp - remDmg);
+        if (totalDmg > 0 && ch.concentration && ch.concentration.active) {
+          pendingConcCheck = {
+            charId: ch.id,
+            dc: stateMod.getConcentrationDc(totalDmg),
+            spell: ch.concentration.spell || 'Magia'
+          };
+        }
+      } else if (d > 0) {
+        ch.hp = utils.clampNum(ch.hp + d, 0, Math.max(1, ch.hpMax));
       }
       touchChar(ch, true);
       render();
@@ -706,7 +779,7 @@
 
     var rollAb = target.getAttribute('data-roll-ability');
     if (rollAb) {
-      var m = utils.mod(ch.abilities[rollAb]);
+      var m = utils.mod(ch.abilities[rollAb]) + getExhaustionPenalty(ch);
       var formula = '1d20' + (m === 0 ? '' : (m > 0 ? '+' + m : String(m)));
       DND.uiDice.quickRoll(formula, 'Teste de ' + rollAb.toUpperCase(), ch.name);
       return;
@@ -756,8 +829,16 @@
       var atkH = ch.attacks[utils.toInt(atkHitIdx, 0)];
       if (atkH) {
         var b = String(atkH.bonus || '+0').trim();
-        if (b && b.charAt(0) !== '+' && b.charAt(0) !== '-') b = '+' + b;
-        DND.uiDice.quickRoll('1d20' + b, 'Acerto: ' + atkH.name, ch.name);
+        var exhPen = getExhaustionPenalty(ch);
+        var atkFormula = '1d20';
+        if (/^[+-]?\d+$/.test(b)) {
+          var totalBonus = parseInt(b, 10) + exhPen;
+          atkFormula += totalBonus === 0 ? '' : (totalBonus > 0 ? '+' + totalBonus : String(totalBonus));
+        } else {
+          if (b && b.charAt(0) !== '+' && b.charAt(0) !== '-') b = '+' + b;
+          atkFormula += b + (exhPen < 0 ? String(exhPen) : '');
+        }
+        DND.uiDice.quickRoll(atkFormula, 'Acerto: ' + atkH.name, ch.name);
       }
       return;
     }
@@ -954,12 +1035,14 @@
       var initB = stateMod.getInitiativeTotal(ch);
       DND.uiDice.quickRoll('1d20' + (initB === 0 ? '' : (initB > 0 ? '+' + initB : String(initB))), 'Iniciativa', ch.name);
     } else if (action === 'roll-death-save') {
-      var r = DND.uiDice.quickRoll('1d20', 'Salvaguarda contra a Morte', ch.name);
+      var dsExh = getExhaustionPenalty(ch);
+      var dsFormula = '1d20' + (dsExh < 0 ? String(dsExh) : '');
+      var r = DND.uiDice.quickRoll(dsFormula, 'Salvaguarda contra a Morte', ch.name);
       if (r && !r.error) {
-        if (r.total === 20) {
+        if (r.isCrit) {
           ch.hp = Math.max(1, ch.hp);
           ch.deathSaves = { ok: 0, fail: 0 };
-        } else if (r.total === 1) {
+        } else if (r.isFumble) {
           ch.deathSaves.fail = Math.min(3, ch.deathSaves.fail + 2);
         } else if (r.total >= 10) {
           ch.deathSaves.ok = Math.min(3, ch.deathSaves.ok + 1);
@@ -980,7 +1063,7 @@
     } else if (action === 'level-up') {
       if (DND.uiLevelUp) DND.uiLevelUp.openLevelUp(ch.id);
     } else if (action === 'roll-spell-atk') {
-      var atkB = stateMod.getSpellAttackBonus(ch);
+      var atkB = stateMod.getSpellAttackBonus(ch) + getExhaustionPenalty(ch);
       DND.uiDice.quickRoll('1d20' + (atkB === 0 ? '' : (atkB > 0 ? '+' + atkB : String(atkB))), 'Ataque Mágico', ch.name);
     } else if (action === 'export-char') {
       var charJson = stateMod.exportCharacterJson(ch.id);
@@ -1005,24 +1088,16 @@
     } else if (action === 'short-rest') {
       if (DND.uiLevelUp) {
         DND.uiLevelUp.openShortRest(ch.id);
-      } else {
-        for (var sf = 0; sf < ch.features.length; sf++) {
-          if (String(ch.features[sf].recharge || '').toLowerCase().indexOf('curto') !== -1) {
-            ch.features[sf].uses = ch.features[sf].maxUses;
-          }
-        }
-        if (ch.spellSlots.pact) ch.spellSlots.pact.used = 0;
-        touchChar(ch, true);
-        utils.showToast('Descanso Curto aplicado para ' + ch.name);
-        render();
       }
     } else if (action === 'long-rest') {
       ch.hp = ch.hpMax;
       ch.hpTemp = 0;
       ch.deathSaves = { ok: 0, fail: 0 };
       ch.exhaustion = Math.max(0, utils.toInt(ch.exhaustion, 0) - 1);
-      var recHd = Math.max(1, Math.floor(utils.toInt(ch.level, 1) / 2));
-      ch.hitDiceUsed = Math.max(0, utils.toInt(ch.hitDiceUsed, 0) - recHd);
+      ch.hitDiceUsed = 0;
+      if (!ch.concentration) ch.concentration = { active: false, spell: '' };
+      ch.concentration.active = false;
+      pendingConcCheck = null;
       for (var k in ch.spellSlots) {
         if (Object.prototype.hasOwnProperty.call(ch.spellSlots, k)) {
           ch.spellSlots[k].used = 0;
@@ -1043,7 +1118,7 @@
       touchChar(ch, true);
       render();
     } else if (action === 'add-feature') {
-      ch.features.push({ id: utils.uid('feat'), name: 'Nova Habilidade', category: 'Custom', uses: 1, maxUses: 1, recharge: 'Descanso Longo', description: '' });
+      ch.features.push({ id: utils.uid('feat'), name: 'Nova Habilidade', category: 'Personalizado', uses: 1, maxUses: 1, recharge: 'Descanso Longo', description: '' });
       touchChar(ch, true);
       render();
     } else if (action === 'add-item') {
@@ -1090,6 +1165,10 @@
       ch[intField] = utils.toInt(el.value, intField === 'level' || intField === 'hpMax' ? 1 : 0);
       if (intField === 'level') ch.level = utils.clampNum(ch.level, 1, 30);
       if (intField === 'exhaustion') ch.exhaustion = utils.clampNum(ch.exhaustion, 0, 6);
+      if (intField === 'hpMax') ch.hpMax = Math.max(1, ch.hpMax);
+      if (intField === 'hp') ch.hp = Math.max(0, ch.hp);
+      if (intField === 'hpTemp') ch.hpTemp = Math.max(0, ch.hpTemp);
+      if (intField === 'xp') ch.xp = Math.max(0, ch.xp);
       updateComputedReadouts(ch);
       touchChar(ch, false);
       return;
@@ -1116,6 +1195,15 @@
       var prop = el.getAttribute('data-prop');
       if (ch[arrName][idx]) {
         ch[arrName][idx][prop] = el.value;
+        if (arrName === 'attacks') {
+          if (prop === 'bonus') {
+            var hitBtn = document.getElementById('atk-hit-btn-' + idx);
+            if (hitBtn) hitBtn.textContent = 'Acerto ' + (el.value || '+0');
+          } else if (prop === 'damage') {
+            var dmgBtn = document.getElementById('atk-dmg-btn-' + idx);
+            if (dmgBtn) dmgBtn.textContent = 'Dano ' + (el.value || '1d6');
+          }
+        }
         touchChar(ch, false);
       }
       return;
@@ -1127,6 +1215,15 @@
       var iProp = el.getAttribute('data-prop');
       if (ch[arrIntName][iIdx]) {
         ch[arrIntName][iIdx][iProp] = Math.max(0, utils.toInt(el.value, 0));
+        if (arrIntName === 'features' && iProp === 'maxUses') {
+          if (ch.features[iIdx].uses > ch.features[iIdx].maxUses) {
+            ch.features[iIdx].uses = ch.features[iIdx].maxUses;
+          }
+          var fBadge = document.getElementById('feat-uses-badge-' + iIdx);
+          if (fBadge) {
+            fBadge.textContent = 'Usos: ' + ch.features[iIdx].uses + '/' + ch.features[iIdx].maxUses;
+          }
+        }
         touchChar(ch, false);
       }
       return;
@@ -1141,11 +1238,16 @@
 
     var slotMaxKey = el.getAttribute('data-slot-max');
     if (slotMaxKey) {
-      var maxVal = utils.clampNum(utils.toInt(el.value, 0), 0, 9);
+      var maxCap = slotMaxKey === 'pact' ? 6 : 9;
+      var maxVal = utils.clampNum(utils.toInt(el.value, 0), 0, maxCap);
+      if (!ch.spellSlots[slotMaxKey]) ch.spellSlots[slotMaxKey] = { used: 0, max: 0 };
       ch.spellSlots[slotMaxKey].max = maxVal;
       if (ch.spellSlots[slotMaxKey].used > maxVal) ch.spellSlots[slotMaxKey].used = maxVal;
-      touchChar(ch, true);
-      render();
+      var pipsWrap = document.getElementById('slot-pips-' + slotMaxKey);
+      if (pipsWrap) {
+        pipsWrap.innerHTML = buildSlotPipsHtml(slotMaxKey, ch.spellSlots[slotMaxKey]);
+      }
+      touchChar(ch, false);
       return;
     }
 
@@ -1157,15 +1259,7 @@
 
     if (el.id === 'sheet-feat-filter') {
       featFilter = el.value;
-      render();
-      var inpAgain = document.getElementById('sheet-feat-filter');
-      if (inpAgain) {
-        inpAgain.focus();
-        if (inpAgain.setSelectionRange) {
-          var len = inpAgain.value.length;
-          inpAgain.setSelectionRange(len, len);
-        }
-      }
+      filterFeaturesInPlace();
       return;
     }
 

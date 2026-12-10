@@ -31,7 +31,6 @@
   --hp-high: #3E8E63;
   --hp-mid: #D48834;
   --hp-low: #C2413B;
-  --hp-temp: #5B8FD6;
 
   --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.35);
   --shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.6);
@@ -64,7 +63,6 @@
   --hp-high: #2D6A4F;
   --hp-mid: #B57314;
   --hp-low: #B3261E;
-  --hp-temp: #3B529A;
 
   --shadow-card: 0 1px 4px rgba(42, 33, 24, 0.12);
   --shadow-modal: 0 8px 24px rgba(42, 33, 24, 0.28);

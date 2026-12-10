@@ -15,7 +15,7 @@
   var uiState = {
     tool: 'move', // 'move' | 'ping' | 'measure' | 'draw' | 'aoe' | 'props' | 'fog'
     drawColor: '#E05246',
-    drawWidth: 3,
+    drawWidth: 4,
     aoeShape: 'circle', // 'circle' | 'cone' | 'line' | 'square'
     aoeMeters: 6,
     aoeColor: '#FF7A2F',
@@ -224,8 +224,10 @@
       if (targetCharId) DND.sync.publishCharacterUpdate(targetCharId, true);
       DND.sync.publishMapTokenAvatar(tokenId, targetCharId, dataUrl);
     }
-    redraw();
-    render();
+    if (stateMod.data.settings.activeTab === 'map') {
+      redraw();
+      render();
+    }
   }
 
   function getClientCoords(ev) {
@@ -250,6 +252,21 @@
     };
   }
 
+  function isTokenHiddenByFog(tok, fogLookup) {
+    if (!tok || !fogLookup) return false;
+    var sz = utils.clampNum(utils.toInt(tok.size, 1), 1, 3);
+    var baseX = utils.toInt(tok.x, 0);
+    var baseY = utils.toInt(tok.y, 0);
+    for (var dx = 0; dx < sz; dx++) {
+      for (var dy = 0; dy < sz; dy++) {
+        if (!fogLookup[(baseX + dx) + ',' + (baseY + dy)]) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   function hitTestToken(gx, gy) {
     var map = getMap();
     var dm = isDm();
@@ -262,7 +279,7 @@
       var tok = map.tokens[i];
       if (!tok) continue;
       if (!dm && tok.visibleToPlayers === false) continue;
-      if (!dm && tok.type === 'npc' && fogLookup[tok.x + ',' + tok.y]) continue;
+      if (!dm && tok.type === 'npc' && isTokenHiddenByFog(tok, fogLookup)) continue;
 
       var sz = utils.clampNum(utils.toInt(tok.size, 1), 1, 3);
       var cx = tok.x + sz * 0.5;
@@ -293,7 +310,7 @@
     return false;
   }
 
-  function onPointerStart(ev) {
+  function onCanvasInputStart(ev) {
     var canvas = getCanvas();
     if (!canvas) return;
     if (ev.type === 'touchstart' && ev.touches && ev.touches.length > 1) {
@@ -402,10 +419,15 @@
       }
       if (existingIdx >= 0) {
         var curProp = map.props[existingIdx];
-        if (curProp.kind === 'door_closed') curProp.kind = 'door_open';
-        else if (curProp.kind === 'door_open') curProp.kind = 'door_closed';
-        else if (curProp.kind === 'door_locked') curProp.kind = 'door_open';
-        else map.props.splice(existingIdx, 1);
+        if (curProp.kind === 'door_closed') {
+          curProp.kind = uiState.propKind === 'door_locked' ? 'door_locked' : 'door_open';
+        } else if (curProp.kind === 'door_open') {
+          curProp.kind = 'door_closed';
+        } else if (curProp.kind === 'door_locked') {
+          curProp.kind = 'door_open';
+        } else {
+          return;
+        }
       } else {
         map.props.push({
           id: utils.uid('prop'),
@@ -433,7 +455,7 @@
     }
   }
 
-  function onPointerMove(ev) {
+  function onCanvasInputMove(ev) {
     if (!uiState.isInteracting) return;
     var canvas = getCanvas();
     if (!canvas) return;
@@ -485,7 +507,7 @@
     }
   }
 
-  function onPointerEnd() {
+  function onCanvasInputEnd() {
     if (!uiState.isInteracting) return;
     uiState.isInteracting = false;
     var map = getMap();
@@ -544,7 +566,7 @@
     var dm = isDm();
     if (!tok) {
       return '<div class="muted">Toque em um token no mapa para inspecionar. ' +
-        (dm ? 'Como DM, você pode mover e editar qualquer token.' : 'Você pode mover o token do seu personagem.') +
+        (dm ? 'Como Mestre, você pode mover e editar qualquer token.' : 'Você pode mover o token do seu personagem.') +
       '</div>';
     }
 
@@ -638,12 +660,12 @@
 
     var toolBtns = '' +
       '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'move' ? 'is-active' : '') + '" data-map-tool="move">&#9995; Mover</button>' +
-      '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'ping' ? 'is-active' : '') + '" data-map-tool="ping">&#128205; Pingar</button>' +
+      '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'ping' ? 'is-active' : '') + '" data-map-tool="ping">&#128205; Sinalizar</button>' +
       '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'measure' ? 'is-active' : '') + '" data-map-tool="measure">&#128207; Medir</button>' +
       '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'draw' ? 'is-active' : '') + '" data-map-tool="draw">&#9999; Desenhar</button>' +
-      '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'aoe' ? 'is-active' : '') + '" data-map-tool="aoe">&#128293; Área AoE</button>';
+      '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'aoe' ? 'is-active' : '') + '" data-map-tool="aoe">&#128293; Área de Magia</button>';
     if (dm) {
-      toolBtns += '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'props' ? 'is-active' : '') + '" data-map-tool="props">&#128682; Props</button>';
+      toolBtns += '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'props' ? 'is-active' : '') + '" data-map-tool="props">&#128682; Objetos</button>';
       toolBtns += '<button type="button" class="btn btn-sm btn-ghost ' + (uiState.tool === 'fog' ? 'is-active' : '') + '" data-map-tool="fog">&#127787; Névoa</button>';
     }
 
@@ -677,7 +699,7 @@
             '<option value="9"' + (uiState.aoeMeters === 9 ? ' selected' : '') + '>9 m</option>' +
             '<option value="12"' + (uiState.aoeMeters === 12 ? ' selected' : '') + '>12 m</option>' +
           '</select>' +
-          '<button type="button" class="btn btn-xs btn-danger" data-map-action="clear-aoe">Limpar Áreas</button>' +
+          (dm ? '<button type="button" class="btn btn-xs btn-danger" data-map-action="clear-aoe">Limpar Áreas</button>' : '') +
           '<span class="muted">Arraste no mapa para posicionar/mirar</span>' +
         '</div>';
     } else if (uiState.tool === 'props' && dm) {
@@ -687,7 +709,7 @@
         ['chest', '🎁 Baú'],
         ['fire', '🔥 Fogueira'],
         ['stairs', '🪜 Escada'],
-        ['trap', '⚠️ Armadilha (DM)']
+        ['trap', '⚠️ Armadilha (Mestre)']
       ];
       var propBtns = '';
       for (var pk = 0; pk < propKinds.length; pk++) {
@@ -696,7 +718,7 @@
       subToolHtml = '' +
         '<div class="row-wrap map-subbar">' +
           propBtns +
-          '<button type="button" class="btn btn-xs btn-danger ' + (uiState.propEraseMode ? 'is-active' : '') + '" data-map-action="toggle-prop-erase">Apagar Prop</button>' +
+          '<button type="button" class="btn btn-xs btn-danger ' + (uiState.propEraseMode ? 'is-active' : '') + '" data-map-action="toggle-prop-erase">Apagar Objeto</button>' +
         '</div>';
     } else if (uiState.tool === 'fog' && dm) {
       subToolHtml = '' +
@@ -767,7 +789,7 @@
           '<button type="button" class="btn btn-sm" data-map-action="pull-combat">+ Puxar Combate</button>' +
           '<button type="button" class="btn btn-sm" data-map-action="add-npc">+ Token NPC</button>' +
           '<button type="button" class="btn btn-xs btn-ghost ' + (map.allowPlayerDraw !== false ? 'is-active' : '') + '" data-map-action="toggle-player-draw">' +
-            (map.allowPlayerDraw !== false ? '&#9999; Jogadores desenham' : '&#128683; Desenho só DM') +
+            (map.allowPlayerDraw !== false ? '&#9999; Jogadores desenham' : '&#128683; Desenho só Mestre') +
           '</button>' +
         '</div>';
     } else {
@@ -823,14 +845,11 @@
     if (!canvas || canvas.getAttribute('data-bound')) return;
     canvas.setAttribute('data-bound', '1');
 
-    canvas.addEventListener('mousedown', onPointerStart);
-    window.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerEnd);
-
-    canvas.addEventListener('touchstart', onPointerStart, { passive: false });
-    canvas.addEventListener('touchmove', onPointerMove, { passive: false });
-    canvas.addEventListener('touchend', onPointerEnd);
-    canvas.addEventListener('touchcancel', onPointerEnd);
+    canvas.addEventListener('mousedown', onCanvasInputStart);
+    canvas.addEventListener('touchstart', onCanvasInputStart, { passive: false });
+    canvas.addEventListener('touchmove', onCanvasInputMove, { passive: false });
+    canvas.addEventListener('touchend', onCanvasInputEnd);
+    canvas.addEventListener('touchcancel', onCanvasInputEnd);
   }
 
   function handleMainClick(ev) {
@@ -859,7 +878,7 @@
 
     var drawW = target.getAttribute('data-draw-width');
     if (drawW) {
-      uiState.drawWidth = utils.toInt(drawW, 3);
+      uiState.drawWidth = utils.toInt(drawW, 4);
       render();
       return;
     }
@@ -889,7 +908,7 @@
       render();
       return;
     }
-    if (action === 'clear-aoe') {
+    if (action === 'clear-aoe' && isDm()) {
       map.aoeTemplates = [];
       stateMod.save();
       if (DND.sync) DND.sync.publishMapAoeClear();
@@ -928,11 +947,22 @@
         if (stateMod.data.combat.activeIndex >= list.length) {
           stateMod.data.combat.activeIndex = 0;
           stateMod.data.combat.round = utils.toInt(stateMod.data.combat.round, 1) + 1;
+          var curTimers = stateMod.data.combat.timers || [];
+          var keptTimers = [];
+          for (var ti = 0; ti < curTimers.length; ti++) {
+            curTimers[ti].rounds = utils.toInt(curTimers[ti].rounds, 1) - 1;
+            if (curTimers[ti].rounds <= 0) {
+              utils.showToast('Efeito expirado: ' + curTimers[ti].name + '!');
+            } else {
+              keptTimers.push(curTimers[ti]);
+            }
+          }
+          stateMod.data.combat.timers = keptTimers;
         }
         stateMod.save();
         if (DND.sync) DND.sync.publishCombatUpdate();
         if (DND.sound) DND.sound.playAuto('turn');
-        render();
+        stateMod.emit('change', { source: 'map_combat_next_turn' });
       }
       return;
     }
@@ -1141,7 +1171,18 @@
       var lChar = hpTok.charId ? stateMod.getCharacterById(hpTok.charId) : null;
       var lCmb = findTokenCombatEntry(hpTok);
       if (lChar) {
-        lChar.hp = utils.clampNum(utils.toInt(lChar.hp, 0) + delta, 0, Math.max(1, utils.toInt(lChar.hpMax, 1)));
+        if (delta < 0) {
+          var remMapDmg = Math.abs(delta);
+          var curTemp = utils.toInt(lChar.hpTemp, 0);
+          if (curTemp > 0) {
+            var absTemp = Math.min(curTemp, remMapDmg);
+            lChar.hpTemp = curTemp - absTemp;
+            remMapDmg -= absTemp;
+          }
+          lChar.hp = Math.max(0, utils.toInt(lChar.hp, 0) - remMapDmg);
+        } else {
+          lChar.hp = utils.clampNum(utils.toInt(lChar.hp, 0) + delta, 0, Math.max(1, utils.toInt(lChar.hpMax, 1)));
+        }
         lChar.updatedAt = Date.now();
         stateMod.syncCharacterHpWithCombat(lChar.id, lChar.hp, lChar.hpMax);
         if (delta < 0 && lChar.concentration && lChar.concentration.active) {
@@ -1194,7 +1235,13 @@
       if (tokA && stateMod.canControlToken(tokA)) {
         tokA.auraMeters = Math.max(0, utils.toInt(el.value, 0));
         stateMod.save();
-        if (DND.sync) DND.sync.publishMapFull();
+        if (DND.sync) {
+          if (typeof DND.sync.publishMapTokenAura === 'function') {
+            DND.sync.publishMapTokenAura(tokA.id, tokA.auraMeters);
+          } else if (isDm()) {
+            DND.sync.publishMapFull();
+          }
+        }
         redraw();
       }
       return;
@@ -1387,6 +1434,11 @@
       }
     });
 
+    if (typeof window !== 'undefined') {
+      window.addEventListener('mousemove', onCanvasInputMove);
+      window.addEventListener('mouseup', onCanvasInputEnd);
+    }
+
     if (typeof document !== 'undefined') {
       document.addEventListener('keydown', handleMapKeyDown);
     }
@@ -1395,8 +1447,8 @@
   DND.uiMap = {
     bindEvents: bindEvents,
     render: render,
-    redraw: redraw,
     setTvMode: setTvMode,
-    applyAvatarToCharacterAndTokens: applyAvatarToCharacterAndTokens
+    applyAvatarToCharacterAndTokens: applyAvatarToCharacterAndTokens,
+    isInteracting: function () { return uiState.isInteracting; }
   };
 })(typeof window !== 'undefined' ? window : global);

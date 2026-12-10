@@ -71,7 +71,7 @@
             '<button type="button" class="btn btn-sm btn-ghost ' + (autoOn ? 'is-active' : '') + '" data-snd-auto="1">' +
               (autoOn ? '&#128266; Sons Automáticos: LIGADO' : '&#128263; Sons Automáticos: DESLIGADO') +
             '</button>' +
-            '<span class="badge">Vol: ' + volPct + '%</span>' +
+            '<span id="snd-vol-badge" class="badge">Vol: ' + volPct + '%</span>' +
           '</div>' +
 
           '<div class="field-group">' +
@@ -142,7 +142,11 @@
     rootEl.addEventListener('input', function (ev) {
       if (rootEl.getAttribute('data-owner') !== 'sound') return;
       if (ev.target && ev.target.id === 'snd-volume-slider') {
-        sound.setVolume(parseInt(ev.target.value, 10) / 100);
+        var pct = parseInt(ev.target.value, 10);
+        if (isNaN(pct)) pct = 0;
+        sound.setVolume(pct / 100);
+        var badge = document.getElementById('snd-vol-badge');
+        if (badge) badge.textContent = 'Vol: ' + pct + '%';
       }
     });
   }

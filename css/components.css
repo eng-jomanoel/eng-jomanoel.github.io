@@ -201,10 +201,6 @@
   padding-bottom: 8px;
 }
 
-.tab-btn-dm.is-active {
-  color: var(--accent-primary);
-}
-
 .tab-hp-mini {
   margin-left: 6px;
   font-size: 11px;
@@ -266,6 +262,12 @@
     box-shadow: var(--shadow-modal);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 680px) {
+  .dice-drawer {
+    top: 96px;
   }
 }
 
@@ -654,6 +656,21 @@
   border-bottom: 1px solid var(--border-color);
 }
 
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.modal-footer > * {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
 .room-code-display {
   font-family: Georgia, serif;
   font-size: 26px;
@@ -798,7 +815,7 @@
   display: block;
   margin: 0 auto;
   border-radius: 6px;
-  touch-action: none;
+  touch-action: pinch-zoom;
   cursor: crosshair;
 }
 
@@ -907,6 +924,11 @@ body.is-tv-mode .app-main {
   margin-top: 2px;
 }
 
+.chat-form {
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
 /* Assistente de Criação de Personagem 5.5e */
 .wizard-ab-grid {
   display: grid;
@@ -955,7 +977,7 @@ body.is-tv-mode .app-main {
 .world-player-bar {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-left: 3px solid var(--accent-gold, #C89B3C);
+  border-left: 3px solid var(--accent-primary);
   border-radius: 8px;
   padding: 8px 12px;
   margin-bottom: 10px;
@@ -990,13 +1012,13 @@ body.is-tv-mode .app-main {
 }
 
 .clock-mini-pip.is-filled.is-threat {
-  background-color: #E05246;
-  border-color: #E05246;
+  background-color: var(--accent-danger);
+  border-color: var(--accent-danger);
 }
 
 .clock-mini-pip.is-filled.is-opp {
-  background-color: #3E8E63;
-  border-color: #3E8E63;
+  background-color: var(--accent-heal);
+  border-color: var(--accent-heal);
 }
 
 .clock-bar-wrap {
@@ -1018,13 +1040,13 @@ body.is-tv-mode .app-main {
 }
 
 .clock-seg-btn.is-filled.is-threat {
-  background-color: #E05246;
-  border-color: #E05246;
+  background-color: var(--accent-danger);
+  border-color: var(--accent-danger);
 }
 
 .clock-seg-btn.is-filled.is-opp {
-  background-color: #3E8E63;
-  border-color: #3E8E63;
+  background-color: var(--accent-heal);
+  border-color: var(--accent-heal);
 }
 
 /* Magia CD / Ataque Mágico e Level Ready */
@@ -1037,5 +1059,5 @@ body.is-tv-mode .app-main {
 }
 
 .btn-level-ready {
-  box-shadow: 0 0 0 2px #FFD166;
+  box-shadow: 0 0 0 2px var(--accent-primary);
 }
