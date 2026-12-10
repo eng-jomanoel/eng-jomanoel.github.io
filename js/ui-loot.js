@@ -372,7 +372,7 @@
         label: 'Tesouro (' + chest.name + '): ' + picked.name,
         formula: 'Tabela (' + availPool.length + ' itens)',
         mode: 'normal',
-        rolls: [pickedIdx],
+        rolls: [],
         total: pickedIdx,
         isCrit: false,
         isFumble: false,
