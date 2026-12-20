@@ -244,12 +244,26 @@ code {
 }
 
 .media-slot--banner img {
-  aspect-ratio: 21 / 6;
+  aspect-ratio: 1600 / 420;
+  width: 100%;
+  height: auto;
   max-height: 300px;
+  object-fit: cover;
 }
 
 .media-slot--cnc img {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
+}
+
+.media-slot--cad img {
+  object-fit: contain;
+  background-color: #ffffff;
+  padding: 0.35rem;
+}
+
+.media-slot--bench img {
+  object-fit: cover;
+  object-position: 50% 68%;
 }
 
 .media-slot.is-loaded img {
@@ -368,7 +382,7 @@ code {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -513,6 +527,12 @@ code {
 }
 
 /* Responsive */
+@media (max-width: 860px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 768px) {
   .site-header {
     grid-template-columns: 1fr;
@@ -520,7 +540,6 @@ code {
     padding: 1.75rem 0 1.5rem;
   }
 
-  .projects-grid,
   .media-pair {
     grid-template-columns: 1fr;
   }

@@ -14,22 +14,22 @@ Mechanical engineering static portfolio for **João Manoel Silva Cavalcante** (U
 ├── .nojekyll                      # Desativa processamento Jekyll
 ├── assets/
 │   ├── css/styles.css             # Tema dark utilitário (Solarized Dark)
-│   ├── img/                       # Espaço reservado para banner e fotos da CNC
+│   ├── img/
+│   │   ├── banner.svg             # Banner técnico vetorial
+│   │   ├── cnc-cad.jpg            # Modelo CAD 3D da Mini Router CNC (Fusion 360)
+│   │   ├── cnc-bench.jpg          # Montagem física em bancada da CNC
 │   │   └── README.md
-│   └── js/main.js                 # Toggle PT/EN e fallback das imagens locais
+│   └── js/main.js                 # Toggle PT/EN e detecção das imagens locais
 └── index.html                     # Página estática bilíngue (PT/EN)
 ```
 
 ## Projetos / Projects
 
-- **Mini Router CNC Cartesiana para PCBs** — Fusion 360 + montagem física (com slots para CAD e bancada).
+- **Mini Router CNC Cartesiana para PCBs** — Fusion 360 + montagem física (com fotos do CAD e da bancada).
 - **Protótipo de Trocador de Calor Geotérmico Ar-Solo (UFPI)** — dimensionamento térmico e prototipagem.
 - **Sistema Embarcado de Medição de Força G** — aquisição, filtragem e registro de aceleração triaxial.
 - **Pipeline de Transcrição (FFmpeg / Whisper)** — CLI automatizada para transcrição local em lote.
-- **Demo de Rastreabilidade de Armazém (Skala Metalúrgica)** — link externo para o repositório isolado.
 
 ## Configuração / Setup
 
-1. **Imagens locais / Local images:** adicione `banner.jpg`, `cnc-cad.jpg` e `cnc-bench.jpg` em `assets/img/` (veja [`assets/img/README.md`](assets/img/README.md)).
-2. **Link Skala Metalúrgica:** confirme ou atualize o slug do repositório isolado no comentário `<!-- TODO -->` em `index.html`.
-3. **GitHub Pages:** no repositório no GitHub, acesse **Settings → Pages → Build and deployment → Source** e selecione **GitHub Actions**.
+- **GitHub Pages:** no repositório no GitHub, acesse **Settings → Pages → Build and deployment → Source** e selecione **GitHub Actions**.

@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" width="1600" height="420" role="img" aria-labelledby="banner-title banner-desc">
+  <title id="banner-title">Banner técnico — Engenharia Mecânica UFPI</title>
+  <desc id="banner-desc">Esquemas técnicos minimalistas em estilo desenho industrial: pórtico CNC cartesiano XYZ, seção transversal de trocador de calor ar-solo com isotermas e sinais de aceleração triaxial em força G.</desc>
+
+  <defs>
+    <pattern id="grid-minor" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#13424e" stroke-width="0.6" stroke-opacity="0.38"/>
+    </pattern>
+    <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid-minor)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#13424e" stroke-width="1" stroke-opacity="0.72"/>
+    </pattern>
+  </defs>
+
+  <style>
+    .lbl {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      fill: #657b83;
+      letter-spacing: 0.08em;
+    }
+    .lbl-bright {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      fill: #93a1a1;
+      letter-spacing: 0.09em;
+    }
+    .lbl-cyan {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      fill: #2aa198;
+      letter-spacing: 0.08em;
+    }
+    .lbl-warm {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      fill: #b58900;
+      letter-spacing: 0.07em;
+    }
+    .title-main {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      fill: #eee8d5;
+      letter-spacing: 0.1em;
+    }
+  </style>
+
+  <!-- Canvas & Drafting Grid -->
+  <rect width="1600" height="420" fill="#00181f"/>
+  <rect x="28" y="28" width="1544" height="364" fill="#00242d" fill-opacity="0.45"/>
+  <rect x="28" y="28" width="1544" height="364" fill="url(#grid-major)"/>
+
+  <!-- Outer technical border -->
+  <rect x="28" y="28" width="1544" height="364" fill="none" stroke="#13424e" stroke-width="1.5"/>
+
+  <!-- Section dividers -->
+  <line x1="560" y1="28" x2="560" y2="392" stroke="#13424e" stroke-width="1" stroke-dasharray="4 6"/>
+  <line x1="1060" y1="28" x2="1060" y2="392" stroke="#13424e" stroke-width="1" stroke-dasharray="4 6"/>
+
+  <!-- Corner registration marks -->
+  <g stroke="#2aa198" stroke-width="1.5" fill="none">
+    <path d="M 18 42 L 18 18 L 42 18"/>
+    <path d="M 1558 18 L 1582 18 L 1582 42"/>
+    <path d="M 18 378 L 18 402 L 42 402"/>
+    <path d="M 1558 402 L 1582 402 L 1582 378"/>
+  </g>
+
+  <!-- Top reference ticks -->
+  <text x="48" y="54" class="lbl-bright">01 // CNC CARTESIANA XYZ</text>
+  <text x="580" y="54" class="lbl-bright">02 // TROCADOR GEOTÉRMICO AR-SOLO</text>
+  <text x="1080" y="54" class="lbl-bright">03 // TELEMETRIA DE FORÇA G</text>
+
+  <!-- ==================== SECTION 1: CARTESIAN CNC SCHEMATIC ==================== -->
+  <g transform="translate(82, 86)" fill="none">
+    <!-- Base extrusion frame (front orthographic) -->
+    <rect x="30" y="218" width="320" height="22" stroke="#93a1a1" stroke-width="1.4" fill="#00181f"/>
+    <line x1="30" y1="229" x2="350" y2="229" stroke="#13424e" stroke-width="1"/>
+
+    <!-- Gantry vertical columns -->
+    <rect x="46" y="34" width="22" height="184" stroke="#93a1a1" stroke-width="1.4" fill="#00181f"/>
+    <line x1="57" y1="34" x2="57" y2="218" stroke="#13424e" stroke-width="1"/>
+    <rect x="312" y="34" width="22" height="184" stroke="#93a1a1" stroke-width="1.4" fill="#00181f"/>
+    <line x1="323" y1="34" x2="323" y2="218" stroke="#13424e" stroke-width="1"/>
+
+    <!-- Top crossbeam extrusion -->
+    <rect x="46" y="16" width="288" height="18" stroke="#93a1a1" stroke-width="1.4" fill="#00181f"/>
+    <line x1="46" y1="25" x2="334" y2="25" stroke="#13424e" stroke-width="1"/>
+
+    <!-- Corner brackets (printed parts) -->
+    <path d="M 46 16 H 80 V 34 H 68 V 52 H 46 Z" fill="#073642" stroke="#2aa198" stroke-width="1.2"/>
+    <path d="M 334 16 H 300 V 34 H 312 V 52 H 334 Z" fill="#073642" stroke="#2aa198" stroke-width="1.2"/>
+    <path d="M 46 218 V 188 H 68 V 202 H 84 V 218 Z" fill="#073642" stroke="#2aa198" stroke-width="1.2"/>
+    <path d="M 334 218 V 188 H 312 V 202 H 296 V 218 Z" fill="#073642" stroke="#2aa198" stroke-width="1.2"/>
+
+    <!-- X-axis linear rods & leadscrew -->
+    <line x1="68" y1="84" x2="312" y2="84" stroke="#93a1a1" stroke-width="1.8"/>
+    <line x1="68" y1="138" x2="312" y2="138" stroke="#93a1a1" stroke-width="1.8"/>
+    <line x1="68" y1="111" x2="312" y2="111" stroke="#b58900" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+    <!-- Left NEMA-17 stepper -->
+    <rect x="12" y="95" width="34" height="34" fill="#073642" stroke="#93a1a1" stroke-width="1.2"/>
+    <circle cx="29" cy="112" r="9" stroke="#2aa198" stroke-width="1"/>
+    <circle cx="29" cy="112" r="2.5" fill="#2aa198"/>
+
+    <!-- X/Z carriage & spindle -->
+    <rect x="150" y="68" width="84" height="86" fill="#00242d" stroke="#2aa198" stroke-width="1.6"/>
+    <!-- Z stepper -->
+    <rect x="174" y="42" width="36" height="26" fill="#073642" stroke="#93a1a1" stroke-width="1.2"/>
+    <line x1="178" y1="68" x2="178" y2="146" stroke="#657b83" stroke-width="1"/>
+    <line x1="206" y1="68" x2="206" y2="146" stroke="#657b83" stroke-width="1"/>
+    <!-- Spindle holder & collet -->
+    <rect x="170" y="102" width="44" height="34" fill="#073642" stroke="#2aa198" stroke-width="1.2"/>
+    <rect x="184" y="136" width="16" height="28" fill="#00181f" stroke="#93a1a1" stroke-width="1.2"/>
+    <!-- Bit -->
+    <path d="M 190 164 L 194 164 L 192 182 Z" fill="#b58900" stroke="#b58900" stroke-width="0.6"/>
+
+    <!-- Centerline -->
+    <line x1="192" y1="30" x2="192" y2="218" stroke="#2aa198" stroke-width="0.8" stroke-dasharray="10 4 2 4" stroke-opacity="0.55"/>
+
+    <!-- Work bed -->
+    <rect x="108" y="196" width="168" height="12" fill="#073642" stroke="#93a1a1" stroke-width="1.3"/>
+    <line x1="138" y1="196" x2="138" y2="208" stroke="#2aa198" stroke-width="0.8"/>
+    <line x1="246" y1="196" x2="246" y2="208" stroke="#2aa198" stroke-width="0.8"/>
+
+    <!-- Dimension callouts -->
+    <g stroke="#657b83" stroke-width="0.9">
+      <!-- Width dim -->
+      <line x1="30" y1="262" x2="350" y2="262"/>
+      <line x1="30" y1="246" x2="30" y2="268"/>
+      <line x1="350" y1="246" x2="350" y2="268"/>
+      <path d="M 30 262 L 38 259 V 265 Z" fill="#657b83"/>
+      <path d="M 350 262 L 342 259 V 265 Z" fill="#657b83"/>
+      <!-- Height dim -->
+      <line x1="372" y1="16" x2="372" y2="240"/>
+      <line x1="342" y1="16" x2="378" y2="16"/>
+      <line x1="356" y1="240" x2="378" y2="240"/>
+      <path d="M 372 16 L 369 24 H 375 Z" fill="#657b83"/>
+      <path d="M 372 240 L 369 232 H 375 Z" fill="#657b83"/>
+    </g>
+    <text x="155" y="256" class="lbl">BASE · X-Y</text>
+    <text x="382" y="132" class="lbl" transform="rotate(90 382 132)" text-anchor="middle">Z-PORTAL</text>
+
+    <!-- XYZ axis triad -->
+    <g transform="translate(36, 20)">
+      <line x1="-18" y1="18" x2="0" y2="18" stroke="#2aa198" stroke-width="1.3"/>
+      <line x1="-18" y1="18" x2="-18" y2="0" stroke="#b58900" stroke-width="1.3"/>
+      <text x="5" y="21" class="lbl-cyan">X</text>
+      <text x="-22" y="-5" class="lbl-warm">Z</text>
+    </g>
+  </g>
+
+  <!-- ==================== SECTION 2: GEOTHERMAL HEAT EXCHANGER ==================== -->
+  <g transform="translate(604, 86)" fill="none">
+    <!-- Ground surface line -->
+    <line x1="0" y1="48" x2="412" y2="48" stroke="#93a1a1" stroke-width="1.4"/>
+    <!-- Soil hatch under ground line -->
+    <g stroke="#13424e" stroke-width="1">
+      <line x1="12" y1="48" x2="2" y2="58"/>
+      <line x1="32" y1="48" x2="22" y2="58"/>
+      <line x1="52" y1="48" x2="42" y2="58"/>
+      <line x1="72" y1="48" x2="62" y2="58"/>
+      <line x1="92" y1="48" x2="82" y2="58"/>
+      <line x1="112" y1="48" x2="102" y2="58"/>
+      <line x1="132" y1="48" x2="122" y2="58"/>
+      <line x1="152" y1="48" x2="142" y2="58"/>
+      <line x1="172" y1="48" x2="162" y2="58"/>
+      <line x1="192" y1="48" x2="182" y2="58"/>
+      <line x1="212" y1="48" x2="202" y2="58"/>
+      <line x1="232" y1="48" x2="222" y2="58"/>
+      <line x1="252" y1="48" x2="242" y2="58"/>
+      <line x1="272" y1="48" x2="262" y2="58"/>
+      <line x1="292" y1="48" x2="282" y2="58"/>
+      <line x1="312" y1="48" x2="302" y2="58"/>
+      <line x1="332" y1="48" x2="322" y2="58"/>
+      <line x1="352" y1="48" x2="342" y2="58"/>
+      <line x1="372" y1="48" x2="362" y2="58"/>
+      <line x1="392" y1="48" x2="382" y2="58"/>
+      <line x1="412" y1="48" x2="402" y2="58"/>
+    </g>
+
+    <!-- Isotherm concentric rings around buried pipe cross-section -->
+    <circle cx="206" cy="176" r="106" stroke="#13424e" stroke-width="1" stroke-dasharray="4 5"/>
+    <circle cx="206" cy="176" r="82" stroke="#2aa198" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="6 4"/>
+    <circle cx="206" cy="176" r="58" stroke="#2aa198" stroke-width="1.2" stroke-opacity="0.6"/>
+    <circle cx="206" cy="176" r="38" stroke="#b58900" stroke-width="1.2" stroke-opacity="0.7" stroke-dasharray="3 3"/>
+
+    <!-- Buried air pipe cross-section -->
+    <circle cx="206" cy="176" r="24" fill="#00181f" stroke="#2aa198" stroke-width="2"/>
+    <circle cx="206" cy="176" r="19" fill="#073642" fill-opacity="0.6" stroke="#93a1a1" stroke-width="1"/>
+    <line x1="170" y1="176" x2="242" y2="176" stroke="#657b83" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+    <line x1="206" y1="140" x2="206" y2="212" stroke="#657b83" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+
+    <!-- Radial heat flux arrows (air -> soil) -->
+    <g stroke="#b58900" stroke-width="1.2">
+      <line x1="230" y1="152" x2="244" y2="138"/>
+      <path d="M 244 138 L 238 139 L 243 144 Z" fill="#b58900"/>
+      <line x1="182" y1="152" x2="168" y2="138"/>
+      <path d="M 168 138 L 169 144 L 174 139 Z" fill="#b58900"/>
+      <line x1="230" y1="200" x2="244" y2="214"/>
+      <path d="M 244 214 L 243 208 L 238 213 Z" fill="#b58900"/>
+      <line x1="182" y1="200" x2="168" y2="214"/>
+      <path d="M 168 214 L 174 213 L 169 208 Z" fill="#b58900"/>
+    </g>
+
+    <!-- Depth callout -->
+    <g stroke="#657b83" stroke-width="0.9">
+      <line x1="42" y1="48" x2="42" y2="176"/>
+      <line x1="36" y1="176" x2="152" y2="176" stroke-dasharray="3 4"/>
+      <path d="M 42 48 L 39 56 H 45 Z" fill="#657b83"/>
+      <path d="M 42 176 L 39 168 H 45 Z" fill="#657b83"/>
+    </g>
+
+    <!-- Annotations -->
+    <text x="8" y="34" class="lbl">T_amb (ENTRADA)</text>
+    <text x="50" y="114" class="lbl">PROF. z</text>
+    <text x="294" y="116" class="lbl-cyan">ISOTERMAS</text>
+    <text x="294" y="132" class="lbl">T_solo &lt; T_ar</text>
+    <text x="294" y="232" class="lbl-warm">ΔT · Q̇ = ṁ·cp·ΔT</text>
+    <text x="206" y="264" class="lbl" text-anchor="middle">DUTO SUBTERRÂNEO · SEÇÃO TRANSVERSAL</text>
+  </g>
+
+  <!-- ==================== SECTION 3: EMBEDDED G-FORCE TELEMETRY ==================== -->
+  <g transform="translate(1092, 86)" fill="none">
+    <!-- Oscilloscope / plot frame -->
+    <rect x="0" y="8" width="448" height="196" fill="#00181f" stroke="#13424e" stroke-width="1.2"/>
+
+    <!-- Horizontal axis guides -->
+    <line x1="0" y1="56" x2="448" y2="56" stroke="#13424e" stroke-width="0.8" stroke-dasharray="3 5"/>
+    <line x1="0" y1="106" x2="448" y2="106" stroke="#657b83" stroke-width="0.9" stroke-dasharray="6 4"/>
+    <line x1="0" y1="156" x2="448" y2="156" stroke="#13424e" stroke-width="0.8" stroke-dasharray="3 5"/>
+
+    <!-- Triaxial traces -->
+    <!-- a_x (cyan) -->
+    <polyline
+      stroke="#2aa198"
+      stroke-width="1.8"
+      points="0,108 24,104 42,96 60,118 78,68 94,142 110,82 128,112 148,100 170,106 196,94 214,122 232,58 248,148 264,76 282,114 302,102 328,106 352,98 372,112 392,86 410,124 428,104 448,106"/>
+
+    <!-- a_y (amber) -->
+    <polyline
+      stroke="#b58900"
+      stroke-width="1.3"
+      stroke-opacity="0.9"
+      points="0,124 26,120 48,128 72,110 92,138 116,104 140,126 164,120 190,116 216,134 240,96 262,140 286,114 310,124 334,118 358,128 382,110 406,126 428,120 448,122"/>
+
+    <!-- a_z (muted slate ~ +1g baseline) -->
+    <polyline
+      stroke="#93a1a1"
+      stroke-width="1.1"
+      stroke-opacity="0.65"
+      points="0,66 36,64 74,70 112,62 150,68 188,64 226,56 264,72 302,64 340,66 378,62 416,68 448,65"/>
+
+    <!-- Peak marker -->
+    <circle cx="232" cy="58" r="4" fill="#00181f" stroke="#2aa198" stroke-width="1.5"/>
+    <line x1="232" y1="58" x2="232" y2="26" stroke="#2aa198" stroke-width="0.9" stroke-dasharray="2 3"/>
+    <text x="238" y="34" class="lbl-cyan">PEAK |g|</text>
+
+    <!-- Plot legend -->
+    <text x="10" y="24" class="lbl-cyan">a_x</text>
+    <text x="44" y="24" class="lbl-warm">a_y</text>
+    <text x="78" y="24" class="lbl-bright">a_z</text>
+    <text x="438" y="196" class="lbl" text-anchor="end">t (ms) · 3-AXIS IMU</text>
+
+    <!-- Drafting Title Block (bottom right) -->
+    <g transform="translate(132, 224)">
+      <rect x="0" y="0" width="316" height="58" fill="#00181f" stroke="#13424e" stroke-width="1.2"/>
+      <line x1="0" y1="26" x2="316" y2="26" stroke="#13424e" stroke-width="1"/>
+      <line x1="214" y1="26" x2="214" y2="58" stroke="#13424e" stroke-width="1"/>
+      <text x="12" y="17" class="title-main">ENGENHARIA MECÂNICA · UFPI</text>
+      <text x="12" y="46" class="lbl">CAD · TÉRMICA · EMBARCADOS</text>
+      <text x="226" y="46" class="lbl-cyan">REV 2026</text>
+    </g>
+  </g>
+</svg>
