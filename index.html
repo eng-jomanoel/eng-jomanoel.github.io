@@ -4,62 +4,126 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>João Manoel Silva Cavalcante — Engenharia Mecânica</title>
-  <meta name="description" content="Portfólio técnico de engenharia mecânica de João Manoel Silva Cavalcante (UFPI): projeto CAD/CAM, CNC, termodinâmica aplicada, sistemas embarcados e ferramentas CLI.">
+  <meta name="description" content="Portfólio técnico de engenharia mecânica de João Manoel Silva Cavalcante (UFPI, Teresina, PI): projeto CAD/CAM, CNC para PCBs, termodinâmica aplicada, instrumentação embarcada e automação CLI.">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#00141a">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-  <div class="site-shell">
-    <nav class="utility-bar" aria-label="Navegação e idioma">
-      <a class="utility-brand" href="#topo">eng-jomanoel.github.io</a>
-      <div class="utility-right">
-        <a class="utility-link" href="#projetos">
-          <span lang="pt" data-i18n="pt">Projetos</span>
-          <span lang="en" data-i18n="en">Projects</span>
-        </a>
+  <a class="skip-link" href="#conteudo-principal">
+    <span lang="pt" data-i18n="pt">Ir para o conteúdo principal</span>
+    <span lang="en" data-i18n="en">Skip to main content</span>
+  </a>
+
+  <!-- Dedicated mobile sticky top bar (< 960px) -->
+  <header class="mobile-topbar" aria-label="Barra superior móvel / Mobile top bar">
+    <a class="mobile-topbar-brand" href="#topo">
+      <img
+        class="mobile-topbar-avatar"
+        src="assets/img/profile.jpg"
+        alt="João Manoel Silva Cavalcante"
+        width="30"
+        height="30"
+        loading="eager"
+        decoding="async"
+      >
+      <span class="mobile-topbar-name">João Manoel</span>
+    </a>
+    <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+      <button type="button" class="lang-btn" data-set-lang="pt" aria-pressed="true">PT</button>
+      <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <div id="topo" class="workbench">
+    <!-- Desktop sticky sidebar (>= 960px) / Mobile compact hero card (< 960px) -->
+    <aside class="identity-rail" aria-label="Identificação e índice / Identity and index">
+      <div class="rail-specbar">
+        <span class="spec-stamp">24°10′ <span class="spec-sep" aria-hidden="true">/</span> REV 10.24</span>
         <div class="lang-toggle" role="group" aria-label="Idioma / Language">
           <button type="button" class="lang-btn" data-set-lang="pt" aria-pressed="true">PT</button>
           <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
         </div>
       </div>
-    </nav>
 
-    <header id="topo" class="site-header">
-      <div class="header-main">
-        <div class="header-identity">
+      <div class="identity-head">
+        <div class="avatar-frame">
           <img
-            class="header-avatar"
+            class="identity-avatar"
             src="assets/img/profile.jpg"
             alt="Foto de perfil de João Manoel Silva Cavalcante, estudante de Engenharia Mecânica na UFPI"
-            width="96"
-            height="96"
+            width="124"
+            height="124"
             loading="eager"
             decoding="async"
           >
-          <div class="header-heading">
-            <p class="header-kicker">
-              <span lang="pt" data-i18n="pt">Engenharia Mecânica — UFPI</span>
-              <span lang="en" data-i18n="en">Mechanical Engineering — UFPI</span>
-            </p>
-            <h1 class="header-name">João Manoel Silva Cavalcante</h1>
-          </div>
         </div>
-        <p class="header-summary">
-          <span lang="pt" data-i18n="pt">Projeto mecânico (CAD/CAM), prototipagem térmica, instrumentação embarcada e automação industrial/CLI. Foco em documentação técnica objetiva, manufaturabilidade e execução física.</span>
-          <span lang="en" data-i18n="en">Mechanical design (CAD/CAM), thermal prototyping, embedded instrumentation, and industrial/CLI tooling. Focused on clear technical documentation, manufacturability, and physical builds.</span>
-        </p>
+        <div class="identity-titles">
+          <p class="identity-kicker">
+            <span lang="pt" data-i18n="pt">Engenharia Mecânica — UFPI</span>
+            <span lang="en" data-i18n="en">Mechanical Engineering — UFPI</span>
+          </p>
+          <h1 class="identity-name">João Manoel Silva Cavalcante</h1>
+          <p class="identity-location-mobile">
+            <span>Teresina, PI</span>
+            <span class="spec-sep" aria-hidden="true">·</span>
+            <span>REV 10.24</span>
+          </p>
+        </div>
       </div>
 
-      <dl class="header-meta">
+      <p class="identity-bio">
+        <span lang="pt" data-i18n="pt">Projeto mecânico (CAD/CAM), prototipagem térmica, instrumentação embarcada e automação CLI. Foco em documentação técnica objetiva, manufaturabilidade e execução física.</span>
+        <span lang="en" data-i18n="en">Mechanical design (CAD/CAM), thermal prototyping, embedded instrumentation, and CLI automation. Focused on clear technical documentation, manufacturability, and physical builds.</span>
+      </p>
+
+      <!-- Mobile thumb-friendly CTAs (< 960px) -->
+      <div class="mobile-cta-row">
+        <a class="cta-btn cta-btn--primary" href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer">
+          <svg class="btn-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button type="button" class="cta-btn cta-btn--secondary" data-copy-email="eng.jomanoel@gmail.com">
+          <svg class="btn-icon btn-icon--copy" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M5.5 5.5h7v8h-7z"/>
+            <path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M3.5 10.5v-7h7"/>
+          </svg>
+          <span class="copy-label-default">
+            <span lang="pt" data-i18n="pt">Copiar E-mail</span>
+            <span lang="en" data-i18n="en">Copy Email</span>
+          </span>
+          <span class="copy-label-done">
+            <span lang="pt" data-i18n="pt">E-mail copiado</span>
+            <span lang="en" data-i18n="en">Email copied</span>
+          </span>
+          <span class="copy-label-error">
+            <span lang="pt" data-i18n="pt">Copie manualmente</span>
+            <span lang="en" data-i18n="en">Copy manually</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Desktop structured metadata (<dl>) -->
+      <dl class="identity-meta">
         <div class="meta-row">
           <dt>
             <span lang="pt" data-i18n="pt">Instituição</span>
             <span lang="en" data-i18n="en">Institution</span>
           </dt>
           <dd>UFPI — Universidade Federal do Piauí</dd>
+        </div>
+        <div class="meta-row">
+          <dt>
+            <span lang="pt" data-i18n="pt">Local</span>
+            <span lang="en" data-i18n="en">Location</span>
+          </dt>
+          <dd>Teresina, PI</dd>
         </div>
         <div class="meta-row">
           <dt>GitHub</dt>
@@ -69,19 +133,134 @@
         </div>
         <div class="meta-row">
           <dt>E-mail</dt>
-          <dd>
+          <dd class="meta-email-cell">
             <a href="mailto:eng.jomanoel@gmail.com">eng.jomanoel@gmail.com</a>
+            <button
+              type="button"
+              class="inline-copy-btn"
+              data-copy-email="eng.jomanoel@gmail.com"
+              aria-label="Copiar e-mail eng.jomanoel@gmail.com / Copy email eng.jomanoel@gmail.com"
+            >
+              <span class="copy-label-default">
+                <span lang="pt" data-i18n="pt">Copiar</span>
+                <span lang="en" data-i18n="en">Copy</span>
+              </span>
+              <span class="copy-label-done">
+                <span lang="pt" data-i18n="pt">Copiado</span>
+                <span lang="en" data-i18n="en">Copied</span>
+              </span>
+              <span class="copy-label-error">
+                <span lang="pt" data-i18n="pt">Erro</span>
+                <span lang="en" data-i18n="en">Failed</span>
+              </span>
+            </button>
           </dd>
         </div>
       </dl>
-    </header>
 
-    <main>
-      <section class="banner-section" aria-label="Banner do portfólio">
+      <!-- Desktop quick-jump section index with IntersectionObserver scroll-spy -->
+      <nav class="rail-nav" aria-label="Índice da página / Section index">
+        <p class="rail-nav-title">
+          <span lang="pt" data-i18n="pt">Índice</span>
+          <span lang="en" data-i18n="en">Index</span>
+        </p>
+        <ul class="rail-nav-list">
+          <li>
+            <a class="rail-nav-link is-active" href="#banner" data-nav-target="banner">
+              <span class="nav-code">00</span>
+              <span class="nav-label">Banner</span>
+            </a>
+          </li>
+          <li>
+            <a class="rail-nav-link" href="#prj-01" data-nav-target="prj-01">
+              <span class="nav-code">01</span>
+              <span class="nav-label">
+                <span lang="pt" data-i18n="pt">CNC PCBs</span>
+                <span lang="en" data-i18n="en">CNC PCBs</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="rail-nav-link" href="#prj-02" data-nav-target="prj-02">
+              <span class="nav-code">02</span>
+              <span class="nav-label">
+                <span lang="pt" data-i18n="pt">Geotérmico</span>
+                <span lang="en" data-i18n="en">Geothermal</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="rail-nav-link" href="#prj-03" data-nav-target="prj-03">
+              <span class="nav-code">03</span>
+              <span class="nav-label">
+                <span lang="pt" data-i18n="pt">Força G</span>
+                <span lang="en" data-i18n="en">G-Force</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="rail-nav-link" href="#prj-04" data-nav-target="prj-04">
+              <span class="nav-code">04</span>
+              <span class="nav-label">FFmpeg/Whisper</span>
+            </a>
+          </li>
+          <li>
+            <a class="rail-nav-link" href="#escopo" data-nav-target="escopo">
+              <span class="nav-code">05</span>
+              <span class="nav-label">
+                <span lang="pt" data-i18n="pt">Escopo Técnico</span>
+                <span lang="en" data-i18n="en">Technical Scope</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Subtle colophon & Blue Rose mathematical hairline accent -->
+      <div class="rail-colophon">
+        <div class="rose-divider" aria-hidden="true">
+          <span class="rose-divider-line"></span>
+          <svg class="rose-divider-glyph" viewBox="0 0 28 28" width="18" height="18" aria-hidden="true">
+            <path d="M14.00,3.50 L14.27,3.59 L14.53,3.87 L14.76,4.33 L14.95,4.96 L15.09,5.74 L15.16,6.67 L15.16,7.72 L15.09,8.86 L14.94,10.09 L14.70,11.37 L14.39,12.69 L14.00,14.00 L13.54,15.29 L13.03,16.54 L12.46,17.71 L11.86,18.80 L11.25,19.77 L10.63,20.62 L10.03,21.32 L9.45,21.88 L8.93,22.27 L8.48,22.51 L8.10,22.58 L7.83,22.49 L7.66,22.26 L7.62,21.88 L7.70,21.38 L7.92,20.76 L8.27,20.04 L8.75,19.25 L9.36,18.40 L10.10,17.51 L10.94,16.61 L11.89,15.71 L12.91,14.83 L14.00,14.00 L15.13,13.22 L16.28,12.52 L17.43,11.90 L18.55,11.38 L19.62,10.95 L20.62,10.63 L21.52,10.41 L22.31,10.30 L22.96,10.29 L23.47,10.37 L23.81,10.53 L23.99,10.76 L23.98,11.04 L23.80,11.38 L23.43,11.74 L22.89,12.11 L22.19,12.48 L21.33,12.84 L20.34,13.17 L19.22,13.45 L18.01,13.68 L16.71,13.86 L15.37,13.96 L14.00,14.00 L12.63,13.96 L11.29,13.86 L9.99,13.68 L8.78,13.45 L7.66,13.17 L6.67,12.84 L5.81,12.48 L5.11,12.11 L4.57,11.74 L4.20,11.37 L4.02,11.04 L4.01,10.76 L4.19,10.53 L4.53,10.37 L5.04,10.29 L5.69,10.30 L6.48,10.41 L7.38,10.63 L8.38,10.95 L9.45,11.37 L10.57,11.90 L11.72,12.52 L12.87,13.22 L14.00,14.00 L15.09,14.83 L16.11,15.71 L17.06,16.61 L17.90,17.51 L18.64,18.40 L19.25,19.25 L19.73,20.04 L20.08,20.76 L20.30,21.38 L20.38,21.88 L20.34,22.26 L20.17,22.49 L19.90,22.58 L19.52,22.51 L19.07,22.27 L18.55,21.87 L17.97,21.32 L17.37,20.62 L16.75,19.77 L16.14,18.80 L15.54,17.71 L14.97,16.54 L14.46,15.29 L14.00,14.00 L13.61,12.69 L13.30,11.38 L13.06,10.09 L12.91,8.86 L12.84,7.72 L12.84,6.67 L12.91,5.74 L13.05,4.96 L13.24,4.33 L13.47,3.87 L13.73,3.59 L14.00,3.50 Z" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/>
+            <circle cx="14" cy="14" r="1.15" fill="#2aa198"/>
+          </svg>
+          <span class="rose-divider-line"></span>
+        </div>
+        <p class="colophon-aphorism">
+          <span lang="pt" data-i18n="pt">Impossível até virar especificação</span>
+          <span lang="en" data-i18n="en">Impossible until engineered</span>
+        </p>
+        <p class="colophon-meta">REV 10.24 <span class="spec-sep" aria-hidden="true">·</span> 24°10′ <span class="spec-sep" aria-hidden="true">·</span> Teresina, PI</p>
+      </div>
+    </aside>
+
+    <!-- Mobile horizontal scrollable jump pills (< 960px) -->
+    <nav class="mobile-pills" aria-label="Navegação rápida / Quick jump">
+      <a class="pill-link is-active" href="#prj-01" data-nav-target="prj-01">CNC</a>
+      <a class="pill-link" href="#prj-02" data-nav-target="prj-02">
+        <span lang="pt" data-i18n="pt">Geotérmico</span>
+        <span lang="en" data-i18n="en">Geothermal</span>
+      </a>
+      <a class="pill-link" href="#prj-03" data-nav-target="prj-03">
+        <span lang="pt" data-i18n="pt">Força G</span>
+        <span lang="en" data-i18n="en">G-Force</span>
+      </a>
+      <a class="pill-link" href="#prj-04" data-nav-target="prj-04">Whisper</a>
+      <a class="pill-link" href="#escopo" data-nav-target="escopo">
+        <span lang="pt" data-i18n="pt">Escopo</span>
+        <span lang="en" data-i18n="en">Scope</span>
+      </a>
+    </nav>
+
+    <main id="conteudo-principal" class="workbench-main">
+      <!-- 00 Banner -->
+      <section id="banner" class="banner-section" data-section="banner" aria-label="Banner técnico do portfólio / Portfolio technical banner">
         <figure class="media-slot media-slot--banner" data-slot="assets/img/banner.svg">
           <img
             src="assets/img/banner.svg"
-            alt="Banner técnico do portfólio de engenharia mecânica de João Manoel Silva Cavalcante — esquemas de pórtico CNC cartesiano XYZ, trocador de calor geotérmico ar-solo e telemetria de força G"
+            alt="Banner técnico do portfólio de engenharia mecânica de João Manoel Silva Cavalcante — esquemas de pórtico CNC cartesiano XYZ, trocador de calor geotérmico ar-solo e telemetria triaxial de força G"
+            width="1600"
+            height="420"
             loading="eager"
             decoding="async"
           >
@@ -96,94 +275,209 @@
         </figure>
       </section>
 
-      <section id="projetos" class="projects-section" aria-labelledby="projects-heading">
+      <!-- 01–04 Projects -->
+      <section id="projetos" class="content-section" aria-labelledby="projects-heading">
         <div class="section-header">
           <h2 id="projects-heading">
+            <span class="section-code">01–04</span>
             <span lang="pt" data-i18n="pt">Projetos Selecionados</span>
             <span lang="en" data-i18n="en">Selected Projects</span>
           </h2>
           <span class="section-count">04</span>
         </div>
 
-        <div class="projects-grid">
-          <!-- 1. Featured: Mini Router CNC Cartesiana para PCBs -->
-          <article class="project-card project-card--featured">
-            <div class="card-top">
-              <span class="card-index">PRJ-01</span>
-              <span class="card-type">
-                <span lang="pt" data-i18n="pt">CAD/CAM · Montagem Física</span>
-                <span lang="en" data-i18n="en">CAD/CAM · Physical Build</span>
-              </span>
-            </div>
+        <!-- PRJ-01 Featured -->
+        <article id="prj-01" class="project-card project-card--featured" data-section="prj-01">
+          <div class="card-top">
+            <span class="card-index">PRJ-01</span>
+            <span class="card-type">
+              <span lang="pt" data-i18n="pt">CAD/CAM · Montagem Física</span>
+              <span lang="en" data-i18n="en">CAD/CAM · Physical Build</span>
+            </span>
+          </div>
 
-            <h3 class="card-title">
-              <span lang="pt" data-i18n="pt">Mini Router CNC Cartesiana para PCBs</span>
-              <span lang="en" data-i18n="en">Cartesian Mini CNC Router for PCBs</span>
-            </h3>
+          <h3 class="card-title">
+            <span lang="pt" data-i18n="pt">Mini Router CNC Cartesiana para PCBs</span>
+            <span lang="en" data-i18n="en">Cartesian Mini CNC Router for PCBs</span>
+          </h3>
 
-            <p class="card-description">
-              <span lang="pt" data-i18n="pt">Projeto mecânico completo no Fusion 360 e montagem física em bancada de uma mini router CNC cartesiana voltada à fresagem de placas de circuito impresso (PCBs) e prototipagem rápida. Desenvolvimento guiado por rigidez estrutural, repetibilidade de posicionamento XYZ e facilidade de fabricação.</span>
-              <span lang="en" data-i18n="en">Full mechanical design in Fusion 360 and physical benchtop assembly of a Cartesian mini CNC router for printed circuit board (PCB) milling and rapid prototyping. Engineered for structural stiffness, XYZ positioning repeatability, and manufacturability.</span>
-            </p>
+          <p class="card-description">
+            <span lang="pt" data-i18n="pt">Projeto mecânico completo no Fusion 360 e montagem física em bancada de uma mini router CNC cartesiana voltada à fresagem de placas de circuito impresso (PCBs) e prototipagem rápida. Desenvolvimento guiado por rigidez estrutural, repetibilidade de posicionamento XYZ e facilidade de fabricação.</span>
+            <span lang="en" data-i18n="en">Full mechanical design in Fusion 360 and physical benchtop assembly of a Cartesian mini CNC router for printed circuit board (PCB) milling and rapid prototyping. Engineered for structural stiffness, XYZ positioning repeatability, and manufacturability.</span>
+          </p>
 
-            <div class="media-pair">
-              <figure class="media-slot media-slot--cnc media-slot--cad" data-slot="assets/img/cnc-cad.jpg">
+          <!-- Mobile-only tabbed CAD | Bancada switcher (< 960px) -->
+          <div class="cnc-tabs" role="tablist" aria-label="Visualizações da CNC / CNC views">
+            <button
+              type="button"
+              class="cnc-tab"
+              role="tab"
+              id="tab-cad"
+              aria-selected="true"
+              aria-controls="panel-cad"
+              data-cnc-tab="cad"
+            >CAD</button>
+            <button
+              type="button"
+              class="cnc-tab"
+              role="tab"
+              id="tab-bench"
+              aria-selected="false"
+              aria-controls="panel-bench"
+              tabindex="-1"
+              data-cnc-tab="bench"
+            >
+              <span lang="pt" data-i18n="pt">Bancada</span>
+              <span lang="en" data-i18n="en">Bench</span>
+            </button>
+          </div>
+
+          <div class="media-pair">
+            <figure
+              id="panel-cad"
+              class="media-slot media-slot--cnc media-slot--cad is-tab-active"
+              role="tabpanel"
+              aria-labelledby="tab-cad"
+              data-slot="assets/img/cnc-cad.jpg"
+              data-cnc-panel="cad"
+            >
+              <button
+                type="button"
+                class="media-trigger"
+                data-lightbox-src="assets/img/cnc-cad.jpg"
+                data-lightbox-kind="cad"
+                data-lightbox-alt="Modelo CAD 3D da Mini Router CNC Cartesiana para PCBs no Fusion 360"
+                data-lightbox-caption-pt="PRJ-01 · Fig. 1 — Modelo CAD 3D no Fusion 360 (pórtico, guias lineares, fusos e suporte do spindle)"
+                data-lightbox-caption-en="PRJ-01 · Fig. 1 — 3D CAD Model in Fusion 360 (gantry, linear rails, leadscrews, and spindle mount)"
+                aria-label="Ampliar Fig. 1 — Modelo CAD (Fusion 360) / Enlarge Fig. 1 — CAD Model (Fusion 360)"
+              >
                 <img
                   src="assets/img/cnc-cad.jpg"
                   alt="Modelo CAD 3D da Mini Router CNC Cartesiana para PCBs no Fusion 360, com estrutura em perfis de alumínio, cantoneiras impressas em 3D, guias lineares, fusos de avanço, motores de passo NEMA-17, mesa usinada e suporte do spindle"
                   loading="lazy"
                   decoding="async"
                 >
-                <div class="media-placeholder">
-                  <span class="placeholder-tag">CAD · 4:3</span>
-                  <code class="placeholder-path">assets/img/cnc-cad.jpg</code>
-                  <p class="placeholder-caption">
-                    <span lang="pt" data-i18n="pt">Modelo CAD 3D no Fusion 360 (pórtico, guias lineares, fusos e suporte do spindle).</span>
-                    <span lang="en" data-i18n="en">3D CAD model in Fusion 360 (gantry, linear rails, leadscrews, and spindle mount).</span>
-                  </p>
-                </div>
-                <figcaption class="media-caption">
-                  <span lang="pt" data-i18n="pt">Fig. 1 — Modelo CAD (Fusion 360)</span>
-                  <span lang="en" data-i18n="en">Fig. 1 — CAD Model (Fusion 360)</span>
-                </figcaption>
-              </figure>
+                <span class="zoom-indicator" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="13" height="13">
+                    <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+              </button>
+              <div class="media-placeholder">
+                <span class="placeholder-tag">CAD · 4:3</span>
+                <code class="placeholder-path">assets/img/cnc-cad.jpg</code>
+                <p class="placeholder-caption">
+                  <span lang="pt" data-i18n="pt">Modelo CAD 3D no Fusion 360 (pórtico, guias lineares, fusos e suporte do spindle).</span>
+                  <span lang="en" data-i18n="en">3D CAD model in Fusion 360 (gantry, linear rails, leadscrews, and spindle mount).</span>
+                </p>
+              </div>
+              <figcaption class="media-caption">
+                <span lang="pt" data-i18n="pt">Fig. 1 — Modelo CAD (Fusion 360)</span>
+                <span lang="en" data-i18n="en">Fig. 1 — CAD Model (Fusion 360)</span>
+                <span class="caption-hint">
+                  <span lang="pt" data-i18n="pt">ampliar</span>
+                  <span lang="en" data-i18n="en">zoom</span>
+                </span>
+              </figcaption>
+            </figure>
 
-              <figure class="media-slot media-slot--cnc media-slot--bench" data-slot="assets/img/cnc-bench.jpg">
+            <figure
+              id="panel-bench"
+              class="media-slot media-slot--cnc media-slot--bench"
+              role="tabpanel"
+              aria-labelledby="tab-bench"
+              data-slot="assets/img/cnc-bench.jpg"
+              data-cnc-panel="bench"
+            >
+              <button
+                type="button"
+                class="media-trigger"
+                data-lightbox-src="assets/img/cnc-bench.jpg"
+                data-lightbox-kind="bench"
+                data-lightbox-alt="Montagem física em bancada da Mini Router CNC Cartesiana para PCBs"
+                data-lightbox-caption-pt="PRJ-01 · Fig. 2 — Montagem física em bancada (perfis de alumínio, peças impressas em 3D, motores NEMA-17 e controladora)"
+                data-lightbox-caption-en="PRJ-01 · Fig. 2 — Physical benchtop build (aluminum extrusions, 3D-printed parts, NEMA-17 steppers, and controller)"
+                aria-label="Ampliar Fig. 2 — Bancada física / Enlarge Fig. 2 — Physical bench build"
+              >
                 <img
                   src="assets/img/cnc-bench.jpg"
                   alt="Montagem física em bancada da Mini Router CNC Cartesiana para PCBs, mostrando estrutura em perfis de alumínio, peças estruturais impressas em 3D, eixos lineares, fusos trapezoidais, motores de passo NEMA-17, mesa de trabalho e placa controladora ao lado"
                   loading="lazy"
                   decoding="async"
                 >
-                <div class="media-placeholder">
-                  <span class="placeholder-tag">FOTO · 4:3</span>
-                  <code class="placeholder-path">assets/img/cnc-bench.jpg</code>
-                  <p class="placeholder-caption">
-                    <span lang="pt" data-i18n="pt">Montagem física em bancada (estrutura, motores de passo e mesa de trabalho).</span>
-                    <span lang="en" data-i18n="en">Physical benchtop build (frame, stepper motors, and work bed).</span>
-                  </p>
-                </div>
-                <figcaption class="media-caption">
-                  <span lang="pt" data-i18n="pt">Fig. 2 — Bancada física</span>
-                  <span lang="en" data-i18n="en">Fig. 2 — Physical bench build</span>
-                </figcaption>
-              </figure>
+                <span class="zoom-indicator" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="13" height="13">
+                    <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+              </button>
+              <div class="media-placeholder">
+                <span class="placeholder-tag">FOTO · 4:3</span>
+                <code class="placeholder-path">assets/img/cnc-bench.jpg</code>
+                <p class="placeholder-caption">
+                  <span lang="pt" data-i18n="pt">Montagem física em bancada (estrutura, motores de passo e mesa de trabalho).</span>
+                  <span lang="en" data-i18n="en">Physical benchtop build (frame, stepper motors, and work bed).</span>
+                </p>
+              </div>
+              <figcaption class="media-caption">
+                <span lang="pt" data-i18n="pt">Fig. 2 — Bancada física</span>
+                <span lang="en" data-i18n="en">Fig. 2 — Physical bench build</span>
+                <span class="caption-hint">
+                  <span lang="pt" data-i18n="pt">ampliar</span>
+                  <span lang="en" data-i18n="en">zoom</span>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <dl class="card-specs card-specs--featured">
+            <div class="spec-item">
+              <dt>
+                <span lang="pt" data-i18n="pt">Área</span>
+                <span lang="en" data-i18n="en">Area</span>
+              </dt>
+              <dd>
+                <span lang="pt" data-i18n="pt">Projeto Mecânico · CAD/CAM</span>
+                <span lang="en" data-i18n="en">Mechanical Design · CAD/CAM</span>
+              </dd>
             </div>
+            <div class="spec-item">
+              <dt>
+                <span lang="pt" data-i18n="pt">Ferramentas</span>
+                <span lang="en" data-i18n="en">Tools</span>
+              </dt>
+              <dd>Fusion 360, impressão 3D, perfis de alumínio, NEMA-17</dd>
+            </div>
+            <div class="spec-item">
+              <dt>
+                <span lang="pt" data-i18n="pt">Foco</span>
+                <span lang="en" data-i18n="en">Focus</span>
+              </dt>
+              <dd>
+                <span lang="pt" data-i18n="pt">Rigidez do pórtico, repetibilidade XYZ e fresagem de PCBs</span>
+                <span lang="en" data-i18n="en">Gantry stiffness, XYZ repeatability, and PCB milling</span>
+              </dd>
+            </div>
+          </dl>
 
-            <ul class="tag-list" aria-label="Tecnologias e tópicos">
-              <li>Fusion 360</li>
-              <li>CAD/CAM</li>
-              <li>CNC</li>
-              <li>PCB</li>
-              <li>
-                <span lang="pt" data-i18n="pt">Montagem Física</span>
-                <span lang="en" data-i18n="en">Physical Build</span>
-              </li>
-            </ul>
-          </article>
+          <ul class="tag-list" aria-label="Tecnologias e tópicos">
+            <li>Fusion 360</li>
+            <li>CAD/CAM</li>
+            <li>CNC</li>
+            <li>PCB</li>
+            <li>
+              <span lang="pt" data-i18n="pt">Montagem Física</span>
+              <span lang="en" data-i18n="en">Physical Build</span>
+            </li>
+          </ul>
+        </article>
 
-          <!-- 2. Protótipo de Trocador de Calor Geotérmico Ar-Solo (UFPI) -->
-          <article class="project-card">
+        <!-- PRJ-02, PRJ-03, PRJ-04 Grid -->
+        <div class="secondary-projects-grid">
+          <!-- PRJ-02 -->
+          <article id="prj-02" class="project-card" data-section="prj-02">
             <div class="card-top">
               <span class="card-index">PRJ-02</span>
               <span class="card-type">
@@ -202,15 +496,44 @@
               <span lang="en" data-i18n="en">Thermal sizing, calculation report, bill of materials (BOM), and prototyping of an air-to-ground geothermal heat exchanger developed at UFPI to evaluate passive air cooling using soil thermal inertia.</span>
             </p>
 
+            <dl class="card-specs">
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Área</span>
+                  <span lang="en" data-i18n="en">Area</span>
+                </dt>
+                <dd>
+                  <span lang="pt" data-i18n="pt">Transferência de Calor · Termodinâmica</span>
+                  <span lang="en" data-i18n="en">Heat Transfer · Thermodynamics</span>
+                </dd>
+              </div>
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Ferramentas</span>
+                  <span lang="en" data-i18n="en">Tools</span>
+                </dt>
+                <dd>
+                  <span lang="pt" data-i18n="pt">Memorial de cálculo, BOM, prototipagem física</span>
+                  <span lang="en" data-i18n="en">Calculation sheet, BOM, physical prototyping</span>
+                </dd>
+              </div>
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Foco</span>
+                  <span lang="en" data-i18n="en">Focus</span>
+                </dt>
+                <dd>
+                  <span lang="pt" data-i18n="pt">Resfriamento passivo do ar e inércia térmica do solo</span>
+                  <span lang="en" data-i18n="en">Passive air cooling and soil thermal inertia</span>
+                </dd>
+              </div>
+            </dl>
+
             <ul class="tag-list" aria-label="Tecnologias e tópicos">
               <li>UFPI</li>
               <li>
                 <span lang="pt" data-i18n="pt">Transferência de Calor</span>
                 <span lang="en" data-i18n="en">Heat Transfer</span>
-              </li>
-              <li>
-                <span lang="pt" data-i18n="pt">Termodinâmica</span>
-                <span lang="en" data-i18n="en">Thermodynamics</span>
               </li>
               <li>
                 <span lang="pt" data-i18n="pt">Prototipagem</span>
@@ -219,8 +542,8 @@
             </ul>
           </article>
 
-          <!-- 3. Sistema Embarcado de Medição de Força G -->
-          <article class="project-card">
+          <!-- PRJ-03 -->
+          <article id="prj-03" class="project-card" data-section="prj-03">
             <div class="card-top">
               <span class="card-index">PRJ-03</span>
               <span class="card-type">
@@ -239,16 +562,45 @@
               <span lang="en" data-i18n="en">Embedded instrumentation and telemetry unit for real-time triaxial acceleration (G-force) acquisition, filtering, and logging to support dynamic mechanical testing.</span>
             </p>
 
+            <dl class="card-specs">
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Área</span>
+                  <span lang="en" data-i18n="en">Area</span>
+                </dt>
+                <dd>
+                  <span lang="pt" data-i18n="pt">Sistemas Embarcados · Acelerometria</span>
+                  <span lang="en" data-i18n="en">Embedded Systems · Accelerometry</span>
+                </dd>
+              </div>
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Ferramentas</span>
+                  <span lang="en" data-i18n="en">Tools</span>
+                </dt>
+                <dd>
+                  <span lang="pt" data-i18n="pt">C/C++, sensores inerciais, registro de dados</span>
+                  <span lang="en" data-i18n="en">C/C++, inertial sensors, data logging</span>
+                </dd>
+              </div>
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Foco</span>
+                  <span lang="en" data-i18n="en">Focus</span>
+                </dt>
+                <dd>
+                  <span lang="pt" data-i18n="pt">Aquisição triaxial em tempo real para ensaios dinâmicos</span>
+                  <span lang="en" data-i18n="en">Real-time triaxial acquisition for dynamic tests</span>
+                </dd>
+              </div>
+            </dl>
+
             <ul class="tag-list" aria-label="Tecnologias e tópicos">
-              <li>
-                <span lang="pt" data-i18n="pt">Sistemas Embarcados</span>
-                <span lang="en" data-i18n="en">Embedded Systems</span>
-              </li>
+              <li>C/C++</li>
               <li>
                 <span lang="pt" data-i18n="pt">Acelerometria</span>
                 <span lang="en" data-i18n="en">Accelerometry</span>
               </li>
-              <li>C/C++</li>
               <li>
                 <span lang="pt" data-i18n="pt">Instrumentação</span>
                 <span lang="en" data-i18n="en">Instrumentation</span>
@@ -256,8 +608,8 @@
             </ul>
           </article>
 
-          <!-- 4. Pipeline de Transcrição (FFmpeg / Whisper) -->
-          <article class="project-card">
+          <!-- PRJ-04 -->
+          <article id="prj-04" class="project-card" data-section="prj-04">
             <div class="card-top">
               <span class="card-index">PRJ-04</span>
               <span class="card-type">
@@ -276,34 +628,171 @@
               <span lang="en" data-i18n="en">Automated command-line pipeline pairing FFmpeg for audio extraction, normalization, and segmentation with OpenAI Whisper for local offline batch transcription.</span>
             </p>
 
+            <dl class="card-specs">
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Área</span>
+                  <span lang="en" data-i18n="en">Area</span>
+                </dt>
+                <dd>
+                  <span lang="pt" data-i18n="pt">Automação · Processamento Local</span>
+                  <span lang="en" data-i18n="en">Automation · Local Processing</span>
+                </dd>
+              </div>
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Ferramentas</span>
+                  <span lang="en" data-i18n="en">Tools</span>
+                </dt>
+                <dd>Python, FFmpeg, OpenAI Whisper, CLI</dd>
+              </div>
+              <div class="spec-item">
+                <dt>
+                  <span lang="pt" data-i18n="pt">Foco</span>
+                  <span lang="en" data-i18n="en">Focus</span>
+                </dt>
+                <dd>
+                  <span lang="pt" data-i18n="pt">Extração, normalização e transcrição offline em lote</span>
+                  <span lang="en" data-i18n="en">Extraction, normalization, and offline batch transcription</span>
+                </dd>
+              </div>
+            </dl>
+
             <ul class="tag-list" aria-label="Tecnologias e tópicos">
               <li>FFmpeg</li>
               <li>Whisper</li>
               <li>Python</li>
               <li>CLI</li>
-              <li>
-                <span lang="pt" data-i18n="pt">Processamento Local</span>
-                <span lang="en" data-i18n="en">Local Processing</span>
-              </li>
             </ul>
           </article>
         </div>
       </section>
-    </main>
 
-    <footer class="site-footer">
-      <div class="footer-info">
-        <span>João Manoel Silva Cavalcante</span>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <span>UFPI</span>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer">github.com/eng-jomanoel</a>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <a href="mailto:eng.jomanoel@gmail.com">eng.jomanoel@gmail.com</a>
-      </div>
-    </footer>
+      <!-- 05 Technical Scope -->
+      <section id="escopo" class="content-section" data-section="escopo" aria-labelledby="scope-heading">
+        <div class="section-header">
+          <h2 id="scope-heading">
+            <span class="section-code">05</span>
+            <span lang="pt" data-i18n="pt">Escopo Técnico</span>
+            <span lang="en" data-i18n="en">Technical Scope</span>
+          </h2>
+          <span class="section-count">03</span>
+        </div>
+
+        <div class="scope-grid">
+          <div class="scope-card">
+            <h3 class="scope-title">
+              <span lang="pt" data-i18n="pt">Projeto Mecânico &amp; CAD/CAM</span>
+              <span lang="en" data-i18n="en">Mechanical Design &amp; CAD/CAM</span>
+            </h3>
+            <ul class="scope-list">
+              <li>
+                <span lang="pt" data-i18n="pt">Modelagem 3D e montagens paramétricas no Fusion 360</span>
+                <span lang="en" data-i18n="en">3D modeling and parametric assemblies in Fusion 360</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Estruturas cartesianas, guias lineares e fusos trapezoidais</span>
+                <span lang="en" data-i18n="en">Cartesian frames, linear rails, and trapezoidal leadscrews</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Prototipagem rápida, manufaturabilidade e montagem em bancada</span>
+                <span lang="en" data-i18n="en">Rapid prototyping, manufacturability, and benchtop assembly</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="scope-card">
+            <h3 class="scope-title">
+              <span lang="pt" data-i18n="pt">Térmica &amp; Instrumentação</span>
+              <span lang="en" data-i18n="en">Thermal &amp; Instrumentation</span>
+            </h3>
+            <ul class="scope-list">
+              <li>
+                <span lang="pt" data-i18n="pt">Dimensionamento térmico, memorial de cálculo e BOM</span>
+                <span lang="en" data-i18n="en">Thermal sizing, calculation reports, and BOM</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Trocadores ar-solo e análise de inércia térmica</span>
+                <span lang="en" data-i18n="en">Air-to-ground heat exchangers and thermal inertia analysis</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Aquisição e filtragem de aceleração triaxial em C/C++</span>
+                <span lang="en" data-i18n="en">Triaxial acceleration acquisition and filtering in C/C++</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="scope-card">
+            <h3 class="scope-title">
+              <span lang="pt" data-i18n="pt">Software &amp; Automação</span>
+              <span lang="en" data-i18n="en">Software &amp; Automation</span>
+            </h3>
+            <ul class="scope-list">
+              <li>
+                <span lang="pt" data-i18n="pt">Ferramentas CLI em Python para processamento em lote</span>
+                <span lang="en" data-i18n="en">Python CLI tooling for batch processing workflows</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Pipelines locais com FFmpeg e OpenAI Whisper</span>
+                <span lang="en" data-i18n="en">Local pipelines pairing FFmpeg and OpenAI Whisper</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Documentação técnica estática e publicação via GitHub Actions</span>
+                <span lang="en" data-i18n="en">Static technical documentation deployed via GitHub Actions</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="footer-row">
+          <div class="footer-info">
+            <span class="footer-name">João Manoel Silva Cavalcante</span>
+            <span class="footer-sep footer-sep--break" aria-hidden="true">·</span>
+            <span class="footer-loc">UFPI <span class="footer-sep" aria-hidden="true">·</span> Teresina, PI</span>
+          </div>
+          <div class="footer-links">
+            <a href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer">github.com/eng-jomanoel</a>
+            <span class="footer-sep" aria-hidden="true">·</span>
+            <a href="mailto:eng.jomanoel@gmail.com">eng.jomanoel@gmail.com</a>
+          </div>
+        </div>
+        <div class="footer-colophon">
+          <span class="footer-aphorism">
+            <svg class="footer-rose-icon" viewBox="0 0 28 28" width="14" height="14" aria-hidden="true">
+              <path d="M14.00,3.50 L14.27,3.59 L14.53,3.87 L14.76,4.33 L14.95,4.96 L15.09,5.74 L15.16,6.67 L15.16,7.72 L15.09,8.86 L14.94,10.09 L14.70,11.37 L14.39,12.69 L14.00,14.00 L13.54,15.29 L13.03,16.54 L12.46,17.71 L11.86,18.80 L11.25,19.77 L10.63,20.62 L10.03,21.32 L9.45,21.88 L8.93,22.27 L8.48,22.51 L8.10,22.58 L7.83,22.49 L7.66,22.26 L7.62,21.88 L7.70,21.38 L7.92,20.76 L8.27,20.04 L8.75,19.25 L9.36,18.40 L10.10,17.51 L10.94,16.61 L11.89,15.71 L12.91,14.83 L14.00,14.00 L15.13,13.22 L16.28,12.52 L17.43,11.90 L18.55,11.38 L19.62,10.95 L20.62,10.63 L21.52,10.41 L22.31,10.30 L22.96,10.29 L23.47,10.37 L23.81,10.53 L23.99,10.76 L23.98,11.04 L23.80,11.38 L23.43,11.74 L22.89,12.11 L22.19,12.48 L21.33,12.84 L20.34,13.17 L19.22,13.45 L18.01,13.68 L16.71,13.86 L15.37,13.96 L14.00,14.00 L12.63,13.96 L11.29,13.86 L9.99,13.68 L8.78,13.45 L7.66,13.17 L6.67,12.84 L5.81,12.48 L5.11,12.11 L4.57,11.74 L4.20,11.37 L4.02,11.04 L4.01,10.76 L4.19,10.53 L4.53,10.37 L5.04,10.29 L5.69,10.30 L6.48,10.41 L7.38,10.63 L8.38,10.95 L9.45,11.37 L10.57,11.90 L11.72,12.52 L12.87,13.22 L14.00,14.00 L15.09,14.83 L16.11,15.71 L17.06,16.61 L17.90,17.51 L18.64,18.40 L19.25,19.25 L19.73,20.04 L20.08,20.76 L20.30,21.38 L20.38,21.88 L20.34,22.26 L20.17,22.49 L19.90,22.58 L19.52,22.51 L19.07,22.27 L18.55,21.87 L17.97,21.32 L17.37,20.62 L16.75,19.77 L16.14,18.80 L15.54,17.71 L14.97,16.54 L14.46,15.29 L14.00,14.00 L13.61,12.69 L13.30,11.38 L13.06,10.09 L12.91,8.86 L12.84,7.72 L12.84,6.67 L12.91,5.74 L13.05,4.96 L13.24,4.33 L13.47,3.87 L13.73,3.59 L14.00,3.50 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+            <span lang="pt" data-i18n="pt">Impossível até virar especificação</span>
+            <span lang="en" data-i18n="en">Impossible until engineered</span>
+          </span>
+          <span class="footer-rev">REV 10.24 <span class="footer-sep" aria-hidden="true">·</span> 24°10′</span>
+        </div>
+      </footer>
+    </main>
   </div>
+
+  <!-- Accessible Lightbox modal for PRJ-01 images -->
+  <dialog id="lightbox-dialog" class="lightbox" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="lightbox-surface">
+      <div class="lightbox-bar">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+        <button
+          type="button"
+          class="lightbox-close"
+          data-lightbox-close
+          aria-label="Fechar imagem / Close image"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-image" class="lightbox-image" alt="">
+      </div>
+    </div>
+  </dialog>
+
+  <div id="status-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <script src="assets/js/main.js" defer></script>
 </body>
