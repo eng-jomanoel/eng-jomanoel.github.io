@@ -1,96 +1,344 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-lang="pt">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Mesa D&amp;D">
-  <meta name="theme-color" content="#1E1B18">
-  <title>Grimório da Mesa — D&amp;D 5.5e</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="css/themes.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/components.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>João Manoel Silva Cavalcante — Engenharia Mecânica</title>
+  <meta name="description" content="Portfólio técnico de engenharia mecânica de João Manoel Silva Cavalcante (UFPI): projeto CAD/CAM, CNC, termodinâmica aplicada, sistemas embarcados e ferramentas CLI.">
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-  <div id="app-shell" class="app-shell">
-    <header class="top-header">
-      <div class="brand-wrap">
-        <span class="brand-emblem" aria-hidden="true">&#9876;</span>
-        <div class="brand-text">
-          <h1 class="brand-title">Grimório da Mesa</h1>
-          <span class="brand-sub">D&amp;D 5.5e</span>
+  <div class="site-shell">
+    <nav class="utility-bar" aria-label="Navegação e idioma">
+      <a class="utility-brand" href="#topo">eng-jomanoel.github.io</a>
+      <div class="utility-right">
+        <a class="utility-link" href="#projetos">
+          <span lang="pt" data-i18n="pt">Projetos</span>
+          <span lang="en" data-i18n="en">Projects</span>
+        </a>
+        <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn" data-set-lang="pt" aria-pressed="true">PT</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
         </div>
       </div>
-
-      <div class="header-actions">
-        <button id="btn-reference" type="button" class="icon-btn" title="Referência Rápida 5.5e" aria-label="Regras">
-          <span>&#128737;</span>
-          <span class="btn-label-hide-sm">Regras</span>
-        </button>
-        <button id="btn-journal" type="button" class="icon-btn" title="Diário da Mesa &amp; Missões" aria-label="Diário">
-          <span>&#128216;</span>
-          <span class="btn-label-hide-sm">Diário</span>
-        </button>
-        <button id="btn-compendium" type="button" class="icon-btn" title="Compêndio D&amp;D" aria-label="Compêndio">
-          <span>&#128214;</span>
-          <span class="btn-label-hide-sm">Compêndio</span>
-        </button>
-        <button id="btn-sound" type="button" class="icon-btn" title="Mesa de Som &amp; Ambiência" aria-label="Som">
-          <span>&#128266;</span>
-        </button>
-        <button id="btn-room-sync" type="button" class="pill-btn status-offline" title="Sincronização da Sala">
-          <span class="status-dot"></span>
-          <span id="room-status-label">Desconectado</span>
-        </button>
-        <button id="btn-theme-toggle" type="button" class="icon-btn" title="Alternar tema claro/escuro" aria-label="Alternar tema">
-          <span id="theme-icon">&#9728;</span>
-        </button>
-        <button id="btn-dice-toggle" type="button" class="icon-btn dice-toggle-btn" title="Abrir rolador de dados" aria-label="Dados">
-          <span>&#127922;</span>
-          <span class="btn-label-hide-sm">Dados</span>
-        </button>
-      </div>
-    </header>
-
-    <nav class="tab-bar-wrap" aria-label="Abas da mesa">
-      <div id="tab-bar" class="tab-bar"></div>
     </nav>
 
-    <div class="workspace-body">
-      <main id="app-main" class="app-main"></main>
-      <aside id="dice-drawer" class="dice-drawer is-closed" aria-label="Rolador de Dados"></aside>
-    </div>
+    <header id="topo" class="site-header">
+      <div class="header-main">
+        <p class="header-kicker">
+          <span lang="pt" data-i18n="pt">Engenharia Mecânica — UFPI</span>
+          <span lang="en" data-i18n="en">Mechanical Engineering — UFPI</span>
+        </p>
+        <h1 class="header-name">João Manoel Silva Cavalcante</h1>
+        <p class="header-summary">
+          <span lang="pt" data-i18n="pt">Projeto mecânico (CAD/CAM), prototipagem térmica, instrumentação embarcada e automação industrial/CLI. Foco em documentação técnica objetiva, manufaturabilidade e execução física.</span>
+          <span lang="en" data-i18n="en">Mechanical design (CAD/CAM), thermal prototyping, embedded instrumentation, and industrial/CLI tooling. Focused on clear technical documentation, manufacturability, and physical builds.</span>
+        </p>
+      </div>
+
+      <dl class="header-meta">
+        <div class="meta-row">
+          <dt>
+            <span lang="pt" data-i18n="pt">Instituição</span>
+            <span lang="en" data-i18n="en">Institution</span>
+          </dt>
+          <dd>UFPI — Universidade Federal do Piauí</dd>
+        </div>
+        <div class="meta-row">
+          <dt>GitHub</dt>
+          <dd>
+            <a href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer">github.com/eng-jomanoel</a>
+          </dd>
+        </div>
+        <div class="meta-row">
+          <dt>E-mail</dt>
+          <dd>
+            <a href="mailto:eng.jomanoel@gmail.com">eng.jomanoel@gmail.com</a>
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <main>
+      <section class="banner-section" aria-label="Banner do portfólio">
+        <figure class="media-slot media-slot--banner" data-slot="assets/img/banner.jpg">
+          <img
+            src="assets/img/banner.jpg"
+            alt="Banner técnico do portfólio de engenharia mecânica de João Manoel Silva Cavalcante — CAD, prototipagem CNC e sistemas embarcados"
+            loading="eager"
+            decoding="async"
+          >
+          <div class="media-placeholder">
+            <span class="placeholder-tag">IMG · 21:6 · 1600×460 px</span>
+            <code class="placeholder-path">assets/img/banner.jpg</code>
+            <p class="placeholder-caption">
+              <span lang="pt" data-i18n="pt">Espaço reservado para banner técnico (CAD, bancada de prototipagem ou esquema de engenharia).</span>
+              <span lang="en" data-i18n="en">Reserved slot for technical banner (CAD render, prototyping bench, or engineering schematic).</span>
+            </p>
+          </div>
+        </figure>
+      </section>
+
+      <section id="projetos" class="projects-section" aria-labelledby="projects-heading">
+        <div class="section-header">
+          <h2 id="projects-heading">
+            <span lang="pt" data-i18n="pt">Projetos Selecionados</span>
+            <span lang="en" data-i18n="en">Selected Projects</span>
+          </h2>
+          <span class="section-count">05</span>
+        </div>
+
+        <div class="projects-grid">
+          <!-- 1. Featured: Mini Router CNC Cartesiana para PCBs -->
+          <article class="project-card project-card--featured">
+            <div class="card-top">
+              <span class="card-index">PRJ-01</span>
+              <span class="card-type">
+                <span lang="pt" data-i18n="pt">CAD/CAM · Montagem Física</span>
+                <span lang="en" data-i18n="en">CAD/CAM · Physical Build</span>
+              </span>
+            </div>
+
+            <h3 class="card-title">
+              <span lang="pt" data-i18n="pt">Mini Router CNC Cartesiana para PCBs</span>
+              <span lang="en" data-i18n="en">Cartesian Mini CNC Router for PCBs</span>
+            </h3>
+
+            <p class="card-description">
+              <span lang="pt" data-i18n="pt">Projeto mecânico completo no Fusion 360 e montagem física em bancada de uma mini router CNC cartesiana voltada à fresagem de placas de circuito impresso (PCBs) e prototipagem rápida. Desenvolvimento guiado por rigidez estrutural, repetibilidade de posicionamento XYZ e facilidade de fabricação.</span>
+              <span lang="en" data-i18n="en">Full mechanical design in Fusion 360 and physical benchtop assembly of a Cartesian mini CNC router for printed circuit board (PCB) milling and rapid prototyping. Engineered for structural stiffness, XYZ positioning repeatability, and manufacturability.</span>
+            </p>
+
+            <div class="media-pair">
+              <figure class="media-slot media-slot--cnc" data-slot="assets/img/cnc-cad.jpg">
+                <img
+                  src="assets/img/cnc-cad.jpg"
+                  alt="Modelo CAD 3D da Mini Router CNC Cartesiana para PCBs no Fusion 360, detalhando pórtico cartesiano, guias lineares, fusos de avanço e suporte do spindle"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="media-placeholder">
+                  <span class="placeholder-tag">CAD · 16:10</span>
+                  <code class="placeholder-path">assets/img/cnc-cad.jpg</code>
+                  <p class="placeholder-caption">
+                    <span lang="pt" data-i18n="pt">Modelo CAD 3D no Fusion 360 (pórtico, guias lineares, fusos e suporte do spindle).</span>
+                    <span lang="en" data-i18n="en">3D CAD model in Fusion 360 (gantry, linear rails, leadscrews, and spindle mount).</span>
+                  </p>
+                </div>
+                <figcaption class="media-caption">
+                  <span lang="pt" data-i18n="pt">Fig. 1 — Modelo CAD (Fusion 360)</span>
+                  <span lang="en" data-i18n="en">Fig. 1 — CAD Model (Fusion 360)</span>
+                </figcaption>
+              </figure>
+
+              <figure class="media-slot media-slot--cnc" data-slot="assets/img/cnc-bench.jpg">
+                <img
+                  src="assets/img/cnc-bench.jpg"
+                  alt="Montagem física em bancada da Mini Router CNC Cartesiana para usinagem de PCBs, exibindo estrutura montada, motores de passo e mesa de trabalho"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="media-placeholder">
+                  <span class="placeholder-tag">FOTO · 16:10</span>
+                  <code class="placeholder-path">assets/img/cnc-bench.jpg</code>
+                  <p class="placeholder-caption">
+                    <span lang="pt" data-i18n="pt">Montagem física em bancada (estrutura, motores de passo e mesa de trabalho).</span>
+                    <span lang="en" data-i18n="en">Physical benchtop build (frame, stepper motors, and work bed).</span>
+                  </p>
+                </div>
+                <figcaption class="media-caption">
+                  <span lang="pt" data-i18n="pt">Fig. 2 — Bancada física</span>
+                  <span lang="en" data-i18n="en">Fig. 2 — Physical bench build</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <ul class="tag-list" aria-label="Tecnologias e tópicos">
+              <li>Fusion 360</li>
+              <li>CAD/CAM</li>
+              <li>CNC</li>
+              <li>PCB</li>
+              <li>
+                <span lang="pt" data-i18n="pt">Montagem Física</span>
+                <span lang="en" data-i18n="en">Physical Build</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- 2. Protótipo de Trocador de Calor Geotérmico Ar-Solo (UFPI) -->
+          <article class="project-card">
+            <div class="card-top">
+              <span class="card-index">PRJ-02</span>
+              <span class="card-type">
+                <span lang="pt" data-i18n="pt">Térmica · UFPI</span>
+                <span lang="en" data-i18n="en">Thermal · UFPI</span>
+              </span>
+            </div>
+
+            <h3 class="card-title">
+              <span lang="pt" data-i18n="pt">Protótipo de Trocador de Calor Geotérmico Ar-Solo (UFPI)</span>
+              <span lang="en" data-i18n="en">Air-to-Ground Geothermal Heat Exchanger Prototype (UFPI)</span>
+            </h3>
+
+            <p class="card-description">
+              <span lang="pt" data-i18n="pt">Dimensionamento térmico, memorial de cálculo, lista de materiais (BOM) e prototipagem de um trocador de calor geotérmico ar-solo desenvolvido na UFPI para avaliar o resfriamento passivo do ar aproveitando a inércia térmica do solo.</span>
+              <span lang="en" data-i18n="en">Thermal sizing, calculation report, bill of materials (BOM), and prototyping of an air-to-ground geothermal heat exchanger developed at UFPI to evaluate passive air cooling using soil thermal inertia.</span>
+            </p>
+
+            <ul class="tag-list" aria-label="Tecnologias e tópicos">
+              <li>UFPI</li>
+              <li>
+                <span lang="pt" data-i18n="pt">Transferência de Calor</span>
+                <span lang="en" data-i18n="en">Heat Transfer</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Termodinâmica</span>
+                <span lang="en" data-i18n="en">Thermodynamics</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Prototipagem</span>
+                <span lang="en" data-i18n="en">Prototyping</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- 3. Sistema Embarcado de Medição de Força G -->
+          <article class="project-card">
+            <div class="card-top">
+              <span class="card-index">PRJ-03</span>
+              <span class="card-type">
+                <span lang="pt" data-i18n="pt">Embarcados · Instrumentação</span>
+                <span lang="en" data-i18n="en">Embedded · Instrumentation</span>
+              </span>
+            </div>
+
+            <h3 class="card-title">
+              <span lang="pt" data-i18n="pt">Sistema Embarcado de Medição de Força G</span>
+              <span lang="en" data-i18n="en">Embedded G-Force Measurement System</span>
+            </h3>
+
+            <p class="card-description">
+              <span lang="pt" data-i18n="pt">Unidade embarcada de instrumentação e telemetria voltada à aquisição, filtragem e registro em tempo real de aceleração triaxial (força G) para suporte a ensaios mecânicos dinâmicos.</span>
+              <span lang="en" data-i18n="en">Embedded instrumentation and telemetry unit for real-time triaxial acceleration (G-force) acquisition, filtering, and logging to support dynamic mechanical testing.</span>
+            </p>
+
+            <ul class="tag-list" aria-label="Tecnologias e tópicos">
+              <li>
+                <span lang="pt" data-i18n="pt">Sistemas Embarcados</span>
+                <span lang="en" data-i18n="en">Embedded Systems</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Acelerometria</span>
+                <span lang="en" data-i18n="en">Accelerometry</span>
+              </li>
+              <li>C/C++</li>
+              <li>
+                <span lang="pt" data-i18n="pt">Instrumentação</span>
+                <span lang="en" data-i18n="en">Instrumentation</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- 4. Pipeline de Transcrição (FFmpeg / Whisper) -->
+          <article class="project-card">
+            <div class="card-top">
+              <span class="card-index">PRJ-04</span>
+              <span class="card-type">
+                <span lang="pt" data-i18n="pt">Automação · CLI</span>
+                <span lang="en" data-i18n="en">Automation · CLI</span>
+              </span>
+            </div>
+
+            <h3 class="card-title">
+              <span lang="pt" data-i18n="pt">Pipeline de Transcrição (FFmpeg / Whisper)</span>
+              <span lang="en" data-i18n="en">Transcription Pipeline (FFmpeg / Whisper)</span>
+            </h3>
+
+            <p class="card-description">
+              <span lang="pt" data-i18n="pt">Pipeline automatizado em linha de comando combinando FFmpeg para extração, normalização e segmentação de áudio com OpenAI Whisper para transcrição local offline em lote.</span>
+              <span lang="en" data-i18n="en">Automated command-line pipeline pairing FFmpeg for audio extraction, normalization, and segmentation with OpenAI Whisper for local offline batch transcription.</span>
+            </p>
+
+            <ul class="tag-list" aria-label="Tecnologias e tópicos">
+              <li>FFmpeg</li>
+              <li>Whisper</li>
+              <li>Python</li>
+              <li>CLI</li>
+              <li>
+                <span lang="pt" data-i18n="pt">Processamento Local</span>
+                <span lang="en" data-i18n="en">Local Processing</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- 5. Demo de Rastreabilidade de Armazém (Skala Metalúrgica) -->
+          <article class="project-card">
+            <div class="card-top">
+              <span class="card-index">PRJ-05</span>
+              <span class="card-type">
+                <span lang="pt" data-i18n="pt">Logística Industrial · Demo</span>
+                <span lang="en" data-i18n="en">Industrial Logistics · Demo</span>
+              </span>
+            </div>
+
+            <h3 class="card-title">
+              <span lang="pt" data-i18n="pt">Demo de Rastreabilidade de Armazém (Skala Metalúrgica)</span>
+              <span lang="en" data-i18n="en">Warehouse Traceability Demo (Skala Metalúrgica)</span>
+            </h3>
+
+            <p class="card-description">
+              <span lang="pt" data-i18n="pt">Demonstração isolada de rastreabilidade de armazém cobrindo controle de lotes, registro de movimentações de estoque e consulta operacional aplicada ao contexto da Skala Metalúrgica.</span>
+              <span lang="en" data-i18n="en">Standalone warehouse traceability demonstration covering lot tracking, inventory movement logging, and operational lookup tailored to Skala Metalúrgica.</span>
+            </p>
+
+            <div class="card-actions">
+              <!-- TODO: Update slug if the isolated Skala Metalúrgica repository uses a different name -->
+              <a
+                class="card-link"
+                href="https://github.com/eng-jomanoel/skala-rastreabilidade-armazem"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span lang="pt" data-i18n="pt">Repositório isolado →</span>
+                <span lang="en" data-i18n="en">Isolated repository →</span>
+              </a>
+            </div>
+
+            <ul class="tag-list" aria-label="Tecnologias e tópicos">
+              <li>Skala Metalúrgica</li>
+              <li>
+                <span lang="pt" data-i18n="pt">Rastreabilidade</span>
+                <span lang="en" data-i18n="en">Traceability</span>
+              </li>
+              <li>
+                <span lang="pt" data-i18n="pt">Logística Industrial</span>
+                <span lang="en" data-i18n="en">Industrial Logistics</span>
+              </li>
+              <li>Demo</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-info">
+        <span>João Manoel Silva Cavalcante</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>UFPI</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer">github.com/eng-jomanoel</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="mailto:eng.jomanoel@gmail.com">eng.jomanoel@gmail.com</a>
+      </div>
+    </footer>
   </div>
 
-  <div id="modal-root"></div>
-  <div id="compendium-root"></div>
-  <div id="extra-modal-root"></div>
-  <div id="handout-root"></div>
-  <div id="toast-root" class="toast-root" aria-live="polite"></div>
-
-  <script src="js/utils.js"></script>
-  <script src="js/dice.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/mqtt-lite.js"></script>
-  <script src="js/sync.js"></script>
-  <script src="js/compendium.js"></script>
-  <script src="js/soundboard.js"></script>
-  <script src="js/ui-dice.js"></script>
-  <script src="js/ui-compendium.js"></script>
-  <script src="js/ui-reference.js"></script>
-  <script src="js/ui-journal.js"></script>
-  <script src="js/ui-sound.js"></script>
-  <script src="js/ui-levelup.js"></script>
-  <script src="js/ui-char-wizard.js"></script>
-  <script src="js/ui-loot.js"></script>
-  <script src="js/ui-shops.js"></script>
-  <script src="js/ui-dm-tools.js"></script>
-  <script src="js/map-engine.js"></script>
-  <script src="js/ui-map.js"></script>
-  <script src="js/ui-sheet.js"></script>
-  <script src="js/ui-dm.js"></script>
-  <script src="js/app.js"></script>
+  <script src="assets/js/main.js" defer></script>
 </body>
 </html>
