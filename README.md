@@ -4,8 +4,6 @@ Portfólio estático de Engenharia Mecânica de **João Manoel Silva Cavalcante*
 
 Static Mechanical Engineering portfolio for **João Manoel Silva Cavalcante** (UFPI, Teresina, PI), deployed to GitHub Pages via GitHub Actions.
 
-> **Nota / Note:** O aplicativo D&D que anteriormente ocupava este repositório foi migrado para [`eng-jomanoel/dnd`](https://github.com/eng-jomanoel/dnd).
-
 ## Estrutura / Structure
 
 ```text
