@@ -4,9 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>João Manoel Silva Cavalcante — Engenharia Mecânica</title>
-  <meta name="description" content="Portfólio de Engenharia Mecânica de João Manoel Silva Cavalcante (UFPI, Teresina, PI): CAD/CAM no Fusion 360, mini router CNC para PCBs, instrumentação embarcada em C/C++, Rust/USB HID e automação CLI.">
+  <meta name="description" content="Portfólio de Engenharia Mecânica de João Manoel Silva Cavalcante (UFPI, Teresina, PI): experiência em supervisão de produção, desenho técnico em AutoCAD, projeto mecânico de mini router CNC cartesiana e modelagem térmica simbólica.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#090b0f">
+  <link rel="canonical" href="https://eng-jomanoel.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://eng-jomanoel.github.io/">
+  <meta property="og:title" content="João Manoel Silva Cavalcante — Engenharia Mecânica">
+  <meta property="og:description" content="Portfólio de Engenharia Mecânica de João Manoel Silva Cavalcante (UFPI, Teresina, PI): experiência em supervisão de produção, desenho técnico em AutoCAD, projeto mecânico de mini router CNC cartesiana e modelagem térmica simbólica.">
+  <meta property="og:locale" content="pt_BR">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,36 +21,25 @@
   <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body id="topo">
-  <a class="skip-link" href="#conteudo-principal">
-    <span data-i18n="pt">Ir para o conteúdo principal</span>
-    <span data-i18n="en">Skip to main content</span>
-  </a>
+  <a class="skip-link" href="#conteudo-principal" data-i18n-key="skip.main">Ir para o conteúdo principal</a>
 
   <header class="site-header">
     <div class="container header-inner">
       <a class="header-wordmark" href="#topo">João Manoel</a>
 
-      <nav class="header-nav" aria-label="Navegação principal" data-aria-label-pt="Navegação principal" data-aria-label-en="Primary navigation">
-        <a class="header-link is-active" href="#projetos" data-nav-target="projetos" aria-current="true">
-          <span data-i18n="pt">Projetos</span>
-          <span data-i18n="en">Projects</span>
-        </a>
-        <a class="header-link" href="#codigo" data-nav-target="codigo">
-          <span data-i18n="pt">Código</span>
-          <span data-i18n="en">Code</span>
-        </a>
-        <a class="header-link" href="#escopo" data-nav-target="escopo">
-          <span data-i18n="pt">Escopo</span>
-          <span data-i18n="en">Scope</span>
-        </a>
+      <nav class="header-nav" aria-label="Navegação principal" data-i18n-aria="aria.navPrimary">
+        <a class="header-link is-active" href="#experiencia" data-nav-target="experiencia" aria-current="true" data-i18n-key="nav.experience">Experiência</a>
+        <a class="header-link" href="#projetos" data-nav-target="projetos" data-i18n-key="nav.projects">Projetos</a>
+        <a class="header-link" href="#apoio" data-nav-target="apoio" data-i18n-key="nav.support">Apoio</a>
+        <a class="header-link" href="#escopo" data-nav-target="escopo" data-i18n-key="nav.scope">Escopo</a>
       </nav>
 
       <div class="header-controls">
-        <div class="lang-toggle" role="group" aria-label="Idioma" data-aria-label-pt="Idioma" data-aria-label-en="Language">
+        <div class="lang-toggle" role="group" aria-label="Idioma" data-i18n-aria="aria.langToggle">
           <button type="button" class="lang-btn" data-set-lang="pt" aria-pressed="true">PT</button>
           <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button type="button" class="btn-pdf-top" data-print-dossier aria-label="Imprimir ou salvar em PDF" data-aria-label-pt="Imprimir ou salvar em PDF" data-aria-label-en="Print or save as PDF">PDF</button>
+        <button type="button" class="btn-pdf-top" data-print-dossier aria-label="Imprimir ou salvar em PDF" data-i18n-aria="aria.printPdf" data-i18n-key="nav.pdf">PDF</button>
       </div>
     </div>
   </header>
@@ -53,41 +48,18 @@
     <section class="hero" aria-labelledby="hero-heading">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-kicker">
-            <span data-i18n="pt">Engenharia Mecânica · UFPI · Teresina,&nbsp;PI</span>
-            <span data-i18n="en">Mechanical Engineering · UFPI · Teresina,&nbsp;PI</span>
-          </p>
-          <h1 id="hero-heading" class="hero-name">João Manoel Silva Cavalcante</h1>
-          <p class="hero-pitch">
-            <span data-i18n="pt">Graduando em Engenharia Mecânica na UFPI com atuação prática entre hardware mecânico e software de baixo nível. Projeto conjuntos paramétricos no Fusion 360 com montagem em bancada (mini router CNC para PCBs), além de instrumentação embarcada em C/C++, utilitário nativo em Rust/USB HID e automação CLI em Python.</span>
-            <span data-i18n="en">Mechanical Engineering undergraduate at UFPI working across mechanical hardware and low-level software. I design parametric Fusion 360 assemblies with benchtop builds (PCB mini CNC router), alongside embedded C/C++ instrumentation, a native Rust/USB HID utility, and Python CLI automation.</span>
-          </p>
+          <p class="hero-kicker" data-i18n-key="hero.kicker">Engenharia Mecânica · UFPI · Teresina,&nbsp;PI</p>
+          <h1 id="hero-heading" class="hero-name" data-i18n-key="hero.name">João Manoel Silva Cavalcante</h1>
+          <p class="hero-pitch" data-i18n-key="hero.pitch">Graduando em Engenharia Mecânica na UFPI com foco em supervisão em linha industrial, CAD e prototipagem mecânica, e modelagem térmica simbólica. Ferramentas de software entram apenas como apoio técnico.</p>
           <p class="hero-availability">
             <span class="availability-dot" aria-hidden="true"></span>
-            <span data-i18n="pt">Disponível para estágio ou posição júnior em Engenharia Mecânica, Projeto CAD/CAM, Hardware ou Sistemas Embarcados — Teresina, PI / remoto.</span>
-            <span data-i18n="en">Open to internships or junior roles in Mechanical Engineering, CAD/CAM Design, Hardware, or Embedded Systems — Teresina, PI / remote.</span>
+            <span data-i18n-key="hero.availability">Disponível para estágio ou posição júnior em Engenharia Mecânica, Projeto Mecânico/CAD ou Produção.</span>
           </p>
           <div class="hero-actions">
-            <a class="btn btn--primary" href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="btn btn--primary" href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer" data-i18n-key="hero.ctaGithub">GitHub</a>
             <a class="btn btn--secondary btn--mailto" href="mailto:eng.jomanoel@gmail.com">eng.jomanoel@gmail.com</a>
-            <button type="button" class="btn btn--ghost" data-copy-email="eng.jomanoel@gmail.com">
-              <span class="copy-label-default">
-                <span data-i18n="pt">Copiar</span>
-                <span data-i18n="en">Copy</span>
-              </span>
-              <span class="copy-label-done">
-                <span data-i18n="pt">Copiado</span>
-                <span data-i18n="en">Copied</span>
-              </span>
-              <span class="copy-label-error">
-                <span data-i18n="pt">Erro</span>
-                <span data-i18n="en">Error</span>
-              </span>
-            </button>
-            <button type="button" class="btn btn--ghost btn--print" data-print-dossier>
-              <span data-i18n="pt">Imprimir / PDF</span>
-              <span data-i18n="en">Print / PDF</span>
-            </button>
+            <button type="button" class="btn btn--ghost" data-copy-email="eng.jomanoel@gmail.com" data-i18n-key="hero.ctaCopy">Copiar</button>
+            <button type="button" class="btn btn--ghost btn--print" data-print-dossier data-i18n-key="hero.ctaPrint">Imprimir / PDF</button>
           </div>
         </div>
 
@@ -96,96 +68,98 @@
             <img
               class="portrait-img"
               src="assets/img/profile.jpg"
-              alt="Retrato de João Manoel Silva Cavalcante, estudante de Engenharia Mecânica na UFPI, usando óculos e camiseta branca"
-              data-alt-pt="Retrato de João Manoel Silva Cavalcante, estudante de Engenharia Mecânica na UFPI, usando óculos e camiseta branca"
-              data-alt-en="Portrait of João Manoel Silva Cavalcante, Mechanical Engineering student at UFPI, wearing glasses and a white t-shirt"
+              alt="Retrato de João Manoel Silva Cavalcante, graduando em Engenharia Mecânica na UFPI, usando óculos e camiseta branca, com os braços cruzados."
+              data-i18n-alt="alt.profile"
               width="720"
               height="713"
               loading="eager"
               decoding="async"
             >
           </div>
-          <figcaption class="portrait-caption">João Manoel · UFPI</figcaption>
+          <figcaption class="portrait-caption" data-i18n-key="hero.portraitCaption">João Manoel · UFPI</figcaption>
         </figure>
       </div>
     </section>
 
-    <nav class="mobile-pills" aria-label="Atalhos" data-aria-label-pt="Atalhos" data-aria-label-en="Quick jump">
-      <a class="pill-link is-active" href="#prj-01" data-nav-target="prj-01">CNC</a>
-      <a class="pill-link" href="#projetos" data-nav-target="projetos">
-        <span data-i18n="pt">Projetos</span>
-        <span data-i18n="en">Projects</span>
-      </a>
-      <a class="pill-link" href="#codigo" data-nav-target="codigo">
-        <span data-i18n="pt">Código</span>
-        <span data-i18n="en">Code</span>
-      </a>
-      <a class="pill-link" href="#escopo" data-nav-target="escopo">
-        <span data-i18n="pt">Escopo</span>
-        <span data-i18n="en">Scope</span>
-      </a>
+    <nav class="mobile-pills" aria-label="Atalhos de navegação" data-i18n-aria="aria.mobilePills">
+      <a class="pill-link is-active" href="#experiencia" data-nav-target="experiencia" aria-current="true" data-i18n-key="pill.experience">Experiência</a>
+      <a class="pill-link" href="#prj-01" data-nav-target="prj-01" data-i18n-key="pill.cnc">CNC</a>
+      <a class="pill-link" href="#projetos" data-nav-target="projetos" data-i18n-key="pill.projects">Projetos</a>
+      <a class="pill-link" href="#apoio" data-nav-target="apoio" data-i18n-key="pill.support">Apoio</a>
+      <a class="pill-link" href="#escopo" data-nav-target="escopo" data-i18n-key="pill.scope">Escopo</a>
     </nav>
+
+    <section id="experiencia" class="section" data-spy-section="experiencia" aria-labelledby="exp-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow" data-i18n-key="exp.eyebrow">01</span>
+          <h2 id="exp-heading" class="section-title" data-i18n-key="exp.title">Experiência</h2>
+          <span class="section-count" data-i18n-key="exp.count">02</span>
+        </div>
+
+        <div class="experience-grid">
+          <article id="exp-01" class="project-card exp-card">
+            <div class="card-meta">
+              <span class="card-id" data-i18n-key="exp.skala.id">EXP-01</span>
+              <span class="card-kind exp-period" data-i18n-key="exp.skala.period">mai–ago/2026 · encerrado</span>
+            </div>
+            <p class="exp-company" data-i18n-key="exp.skala.company">Skala Metalúrgica</p>
+            <h3 class="card-title" data-i18n-key="exp.skala.title">Estágio de Supervisão de Produção</h3>
+            <p class="exp-line" data-i18n-key="exp.skala.line">Linha de portas de rolar automáticas.</p>
+            <p class="card-desc" data-i18n-key="exp.skala.summary">Acompanhamento de rotina na linha de portas de rolar automáticas e apoio nas áreas de fabricação, documentação de produção, conferência final e segurança do trabalho.</p>
+            <div class="card-foot exp-areas">
+              <p class="exp-areas-label" data-i18n-key="exp.skala.areasLabel">Áreas e atividades acompanhadas</p>
+              <ul class="tag-list">
+                <li data-i18n-key="exp.skala.area1">Corte</li>
+                <li data-i18n-key="exp.skala.area2">Perfiladeira</li>
+                <li data-i18n-key="exp.skala.area3">Eixos</li>
+                <li data-i18n-key="exp.skala.area4">Guias</li>
+                <li data-i18n-key="exp.skala.area5">Soleiras</li>
+                <li data-i18n-key="exp.skala.area6">Pintura eletrostática</li>
+                <li data-i18n-key="exp.skala.area7">Ordens de fabricação</li>
+                <li data-i18n-key="exp.skala.area8">Inspeção pré-expedição</li>
+                <li data-i18n-key="exp.skala.area9">EPI</li>
+              </ul>
+            </div>
+          </article>
+
+          <article id="exp-02" class="project-card exp-card">
+            <div class="card-meta">
+              <span class="card-id" data-i18n-key="exp.autocad.id">EXP-02</span>
+              <span class="card-kind exp-period" data-i18n-key="exp.autocad.period">2025</span>
+            </div>
+            <h3 class="card-title" data-i18n-key="exp.autocad.title">AutoCAD — Desenho Técnico Pontual</h3>
+            <p class="exp-line" data-i18n-key="exp.autocad.meta">3 trabalhos pontuais em 2025</p>
+            <p class="card-desc" data-i18n-key="exp.autocad.summary">Execução de 3 trabalhos pontuais de desenho técnico em AutoCAD durante 2025. Atuação estritamente pontual; não constitui atuação freelance ativa.</p>
+            <div class="card-foot">
+              <p class="exp-note" data-i18n-key="exp.autocad.note">Não é atuação freelance ativa.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
     <section id="projetos" class="section" data-spy-section="projetos" aria-labelledby="projects-heading">
       <div class="container">
-        <div class="section-head section-head--split">
-          <div class="section-head-titles">
-            <span class="section-eyebrow">01</span>
-            <h2 id="projects-heading" class="section-title">
-              <span data-i18n="pt">Projetos Selecionados</span>
-              <span data-i18n="en">Selected Projects</span>
-            </h2>
-            <span id="projects-count" class="section-count">03</span>
-          </div>
-
-          <div class="filter-bar" role="group" aria-label="Filtrar projetos" data-aria-label-pt="Filtrar projetos" data-aria-label-en="Filter projects">
-            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
-              <span data-i18n="pt">Todos</span>
-              <span data-i18n="en">All</span>
-              <span class="filter-count">3</span>
-            </button>
-            <button type="button" class="filter-btn" data-filter="embedded" aria-pressed="false">
-              <span data-i18n="pt">Hardware &amp; Embarcados</span>
-              <span data-i18n="en">Hardware &amp; Embedded</span>
-              <span class="filter-count">2</span>
-            </button>
-            <button type="button" class="filter-btn" data-filter="cli" aria-pressed="false">
-              <span>Software &amp; CLI</span>
-              <span class="filter-count">1</span>
-            </button>
-          </div>
+        <div class="section-head">
+          <span class="section-eyebrow" data-i18n-key="prj.eyebrow">02</span>
+          <h2 id="projects-heading" class="section-title" data-i18n-key="prj.title">Projetos de Engenharia</h2>
+          <span class="section-count" data-i18n-key="prj.count">03</span>
         </div>
 
-        <p id="filter-repo-note" class="filter-repo-note" hidden>
-          <span data-i18n="pt">Veja também o repositório ativo em Rust / USB HID (superframe-hub) em <a href="#codigo">Código Ativo</a>.</span>
-          <span data-i18n="en">See also the active Rust / USB HID repository (superframe-hub) in <a href="#codigo">Active Code</a>.</span>
-        </p>
-
-        <article id="prj-01" class="featured-card" data-project-card data-categories="embedded">
+        <article id="prj-01" class="featured-card">
           <div class="card-meta">
-            <span class="card-id">PRJ-01</span>
-            <span class="card-kind">
-              <span data-i18n="pt">CAD/CAM &amp; Montagem Física</span>
-              <span data-i18n="en">CAD/CAM &amp; Physical Build</span>
-            </span>
+            <span class="card-id" data-i18n-key="prj.cnc.id">PRJ-01</span>
+            <span class="card-kind" data-i18n-key="prj.cnc.kind">Projeto Mecânico &amp; Montagem</span>
           </div>
 
-          <h3 class="featured-title">
-            <span data-i18n="pt">Mini Router CNC Cartesiana para PCBs</span>
-            <span data-i18n="en">Cartesian Mini CNC Router for PCBs</span>
-          </h3>
+          <h3 class="featured-title" data-i18n-key="prj.cnc.title">Mini Router CNC Cartesiana para PCBs</h3>
+          <p class="status-badge status-badge--wip" data-i18n-key="prj.cnc.status">Em fase de montagem e fiação final</p>
+          <p class="featured-lede" data-i18n-key="prj.cnc.lede">Modelo CAD 3D e montagem física em bancada de uma mini router CNC cartesiana voltada à fresagem de PCBs, atualmente em fase de montagem e fiação final.</p>
 
-          <p class="featured-lede">
-            <span data-i18n="pt">Projeto paramétrico no Fusion 360 e montagem física em bancada de uma mini router CNC cartesiana para fresagem de PCBs e prototipagem leve.</span>
-            <span data-i18n="en">Parametric Fusion 360 design and physical benchtop assembly of a Cartesian mini CNC router for PCB milling and light prototyping.</span>
-          </p>
-
-          <div class="cnc-tabs" role="tablist" aria-label="Visualizações da CNC" data-aria-label-pt="Visualizações da CNC" data-aria-label-en="CNC views">
-            <button type="button" class="cnc-tab" role="tab" id="tab-cad" aria-selected="true" aria-controls="panel-cad" data-cnc-tab="cad">CAD</button>
-            <button type="button" class="cnc-tab" role="tab" id="tab-bench" aria-selected="false" aria-controls="panel-bench" tabindex="-1" data-cnc-tab="bench">
-              <span data-i18n="pt">Bancada</span>
-              <span data-i18n="en">Bench</span>
-            </button>
+          <div class="cnc-tabs" role="tablist" aria-label="Visualizações da mini router CNC" data-i18n-aria="aria.cncViews">
+            <button type="button" class="cnc-tab" role="tab" id="tab-cad" aria-selected="true" aria-controls="panel-cad" data-cnc-tab="cad" data-i18n-key="prj.cnc.tabCad">CAD</button>
+            <button type="button" class="cnc-tab" role="tab" id="tab-bench" aria-selected="false" aria-controls="panel-bench" tabindex="-1" data-cnc-tab="bench" data-i18n-key="prj.cnc.tabBench">Bancada</button>
           </div>
 
           <div class="media-stage">
@@ -195,17 +169,13 @@
                 class="media-trigger"
                 data-lightbox-src="assets/img/cnc-cad.jpg"
                 data-lightbox-kind="cad"
-                data-lightbox-alt="Modelo CAD 3D isométrico da mini router CNC cartesiana no Fusion 360, com pórtico em perfis de alumínio, cantoneiras, guias lineares cilíndricas, fusos, motores de passo NEMA-17, mesa furada e suporte cilíndrico do spindle."
-                data-lightbox-alt-pt="Modelo CAD 3D isométrico da mini router CNC cartesiana no Fusion 360, com pórtico em perfis de alumínio, cantoneiras, guias lineares cilíndricas, fusos, motores de passo NEMA-17, mesa furada e suporte cilíndrico do spindle."
-                data-lightbox-alt-en="Isometric 3D CAD model of the Cartesian mini CNC router in Fusion 360, with aluminum extrusion gantry, corner brackets, cylindrical linear shafts, leadscrews, NEMA-17 steppers, drilled work bed, and cylindrical spindle mount."
-                data-lightbox-caption-pt="PRJ-01 · Fig. 1 — Modelo CAD 3D no Fusion 360 (pórtico, guias lineares, fusos, motores NEMA-17 e suporte do spindle)"
-                data-lightbox-caption-en="PRJ-01 · Fig. 1 — 3D CAD model in Fusion 360 (gantry, linear shafts, leadscrews, NEMA-17 motors, and spindle mount)"
+                data-lightbox-alt-key="alt.cncCad"
+                data-lightbox-caption-key="lightbox.cadCaption"
               >
                 <img
                   src="assets/img/cnc-cad.jpg"
-                  alt="Modelo CAD 3D isométrico da mini router CNC cartesiana no Fusion 360, com pórtico em perfis de alumínio, cantoneiras, guias lineares cilíndricas, fusos, motores de passo NEMA-17, mesa furada e suporte cilíndrico do spindle."
-                  data-alt-pt="Modelo CAD 3D isométrico da mini router CNC cartesiana no Fusion 360, com pórtico em perfis de alumínio, cantoneiras, guias lineares cilíndricas, fusos, motores de passo NEMA-17, mesa furada e suporte cilíndrico do spindle."
-                  data-alt-en="Isometric 3D CAD model of the Cartesian mini CNC router in Fusion 360, with aluminum extrusion gantry, corner brackets, cylindrical linear shafts, leadscrews, NEMA-17 steppers, drilled work bed, and cylindrical spindle mount."
+                  alt="Modelo CAD 3D isométrico da mini router CNC cartesiana no Fusion 360, mostrando estrutura em perfis 2020, cantoneiras, guias lineares cilíndricas, fusos, motores NEMA 17, mesa furada e suporte cilíndrico no eixo Z."
+                  data-i18n-alt="alt.cncCad"
                   width="944"
                   height="730"
                   loading="eager"
@@ -214,14 +184,8 @@
                 <span class="zoom-indicator" aria-hidden="true">↗</span>
               </button>
               <figcaption class="media-caption">
-                <span>
-                  <span data-i18n="pt">Fig. 1 — Modelo CAD (Fusion 360)</span>
-                  <span data-i18n="en">Fig. 1 — CAD Model (Fusion 360)</span>
-                </span>
-                <span class="caption-action">
-                  <span data-i18n="pt">ampliar</span>
-                  <span data-i18n="en">zoom</span>
-                </span>
+                <span data-i18n-key="prj.cnc.fig1Caption">Fig. 1 — Modelo CAD 3D (Fusion 360)</span>
+                <span class="caption-action" data-i18n-key="prj.cnc.zoomAction">ampliar</span>
               </figcaption>
             </figure>
 
@@ -231,17 +195,13 @@
                 class="media-trigger"
                 data-lightbox-src="assets/img/cnc-bench.jpg"
                 data-lightbox-kind="bench"
-                data-lightbox-alt="Foto da montagem física em bancada da mini router CNC cartesiana sobre granito, com estrutura em perfis de alumínio, cantoneiras e mancais impressos em 3D, guias cilíndricas, fusos com castanhas de latão, motores NEMA-17, mesa preta e placa controladora com cabo USB ao lado."
-                data-lightbox-alt-pt="Foto da montagem física em bancada da mini router CNC cartesiana sobre granito, com estrutura em perfis de alumínio, cantoneiras e mancais impressos em 3D, guias cilíndricas, fusos com castanhas de latão, motores NEMA-17, mesa preta e placa controladora com cabo USB ao lado."
-                data-lightbox-alt-en="Photo of the physical Cartesian mini CNC router build on granite, showing aluminum extrusion frame, 3D-printed brackets and rod supports, linear shafts, leadscrews with brass nuts, NEMA-17 steppers, black work bed, and controller board with USB cable alongside."
-                data-lightbox-caption-pt="PRJ-01 · Fig. 2 — Montagem física em bancada (estrutura, eixos lineares, motores NEMA-17 e placa controladora)"
-                data-lightbox-caption-en="PRJ-01 · Fig. 2 — Physical benchtop build (frame, linear shafts, NEMA-17 steppers, and controller board)"
+                data-lightbox-alt-key="alt.cncBench"
+                data-lightbox-caption-key="lightbox.benchCaption"
               >
                 <img
                   src="assets/img/cnc-bench.jpg"
-                  alt="Foto da montagem física em bancada da mini router CNC cartesiana sobre granito, com estrutura em perfis de alumínio, cantoneiras e mancais impressos em 3D, guias cilíndricas, fusos com castanhas de latão, motores NEMA-17, mesa preta e placa controladora com cabo USB ao lado."
-                  data-alt-pt="Foto da montagem física em bancada da mini router CNC cartesiana sobre granito, com estrutura em perfis de alumínio, cantoneiras e mancais impressos em 3D, guias cilíndricas, fusos com castanhas de latão, motores NEMA-17, mesa preta e placa controladora com cabo USB ao lado."
-                  data-alt-en="Photo of the physical Cartesian mini CNC router build on granite, showing aluminum extrusion frame, 3D-printed brackets and rod supports, linear shafts, leadscrews with brass nuts, NEMA-17 steppers, black work bed, and controller board with USB cable alongside."
+                  alt="Foto da montagem física em bancada sobre granito da mini router CNC cartesiana, com perfis 2020, mancais e cantoneiras em PETG, guias cilíndricas de 10 mm com LM10UU, fusos TR8, motores NEMA 17 com fiação ainda desconectada, mesa preta e placa eletrônica com cabo USB ao lado."
+                  data-i18n-alt="alt.cncBench"
                   width="960"
                   height="1280"
                   loading="eager"
@@ -250,150 +210,121 @@
                 <span class="zoom-indicator" aria-hidden="true">↗</span>
               </button>
               <figcaption class="media-caption">
-                <span>
-                  <span data-i18n="pt">Fig. 2 — Montagem em bancada</span>
-                  <span data-i18n="en">Fig. 2 — Benchtop build</span>
-                </span>
-                <span class="caption-action">
-                  <span data-i18n="pt">ampliar</span>
-                  <span data-i18n="en">zoom</span>
-                </span>
+                <span data-i18n-key="prj.cnc.fig2Caption">Fig. 2 — Estrutura física em bancada</span>
+                <span class="caption-action" data-i18n-key="prj.cnc.zoomAction">ampliar</span>
               </figcaption>
             </figure>
           </div>
 
+          <ul class="specs-bar" aria-label="Componentes verificados da mini router CNC" data-i18n-aria="aria.cncSpecs">
+            <li data-i18n-key="prj.cnc.comp1">Perfis 2020</li>
+            <li data-i18n-key="prj.cnc.comp2">Guias 10 mm / LM10UU</li>
+            <li data-i18n-key="prj.cnc.comp3">Fusos TR8</li>
+            <li data-i18n-key="prj.cnc.comp4">Motores de passo NEMA 17</li>
+            <li data-i18n-key="prj.cnc.comp5">Mancais e suportes em PETG</li>
+          </ul>
+
           <div class="case-grid">
             <div class="case-col">
-              <h4>
-                <span data-i18n="pt">Objetivo</span>
-                <span data-i18n="en">Objective</span>
-              </h4>
-              <p>
-                <span data-i18n="pt">Projetar e montar uma estrutura cartesiana rígida e replicável para fresagem de PCBs e prototipagem rápida em bancada, priorizando alinhamento dos eixos XYZ, facilidade de ajuste e manutenção simples.</span>
-                <span data-i18n="en">Design and build a rigid, replicable Cartesian frame for PCB milling and rapid benchtop prototyping, prioritizing XYZ axis alignment, ease of adjustment, and straightforward maintenance.</span>
-              </p>
+              <h4 data-i18n-key="prj.cnc.col1Title">Componentes verificados</h4>
+              <ul class="scope-list">
+                <li data-i18n-key="prj.cnc.comp1">Perfis 2020</li>
+                <li data-i18n-key="prj.cnc.comp2">Guias 10 mm / LM10UU</li>
+                <li data-i18n-key="prj.cnc.comp3">Fusos TR8</li>
+                <li data-i18n-key="prj.cnc.comp4">Motores de passo NEMA 17</li>
+                <li data-i18n-key="prj.cnc.comp5">Mancais e suportes em PETG</li>
+              </ul>
             </div>
 
             <div class="case-col">
-              <h4>
-                <span data-i18n="pt">Projeto CAD &amp; Montagem</span>
-                <span data-i18n="en">CAD Design &amp; Build</span>
-              </h4>
-              <p>
-                <span data-i18n="pt">Modelagem paramétrica no Fusion 360 integrando perfis de alumínio, cantoneiras e mancais impressos em 3D, guias cilíndricas, fusos de avanço com castanhas de latão e motores de passo NEMA-17 para reduzir folgas na montagem.</span>
-                <span data-i18n="en">Parametric Fusion 360 assembly pairing aluminum extrusions, 3D-printed brackets and rod supports, cylindrical linear shafts, leadscrews with brass nuts, and NEMA-17 stepper motors to limit assembly play.</span>
-              </p>
+              <h4 data-i18n-key="prj.cnc.col2Title">Registro visual</h4>
+              <p data-i18n-key="prj.cnc.col2Body">A Fig. 1 apresenta o modelo CAD 3D da estrutura cartesiana. A Fig. 2 registra a estrutura física em bancada com eixos lineares, motores NEMA 17, fiação ainda desconectada e placa eletrônica posicionada ao lado.</p>
             </div>
 
             <div class="case-col">
-              <h4>
-                <span data-i18n="pt">Entregáveis &amp; Documentação</span>
-                <span data-i18n="en">Deliverables &amp; Documentation</span>
-              </h4>
-              <p>
-                <span data-i18n="pt">Conjunto CAD 3D (Fig. 1) e estrutura física montada em bancada com mesa de trabalho e placa controladora posicionada para fiação final e verificação de alinhamento (Fig. 2). Arquivos nativos do Fusion 360 e documentação técnica disponíveis sob solicitação.</span>
-                <span data-i18n="en">3D CAD assembly (Fig. 1) and physical benchtop frame with work bed and controller board staged for final wiring and alignment checks (Fig. 2). Native Fusion 360 files and technical documentation available on request.</span>
-              </p>
+              <h4 data-i18n-key="prj.cnc.col3Title">Status atual</h4>
+              <p data-i18n-key="prj.cnc.col3Body">Em fase de montagem e fiação final. Operação e fresagem de PCBs ainda não realizadas; curso útil, área de trabalho, passo em mm, spindle e controladora não especificados neste registro.</p>
             </div>
           </div>
 
           <div class="card-foot">
             <ul class="tag-list">
-              <li>Fusion 360</li>
-              <li>CAD/CAM</li>
-              <li>CNC</li>
-              <li>PCB</li>
-              <li>NEMA-17</li>
-              <li>
-                <span data-i18n="pt">Montagem Física</span>
-                <span data-i18n="en">Physical Build</span>
-              </li>
+              <li data-i18n-key="prj.cnc.tag1">Perfis 2020</li>
+              <li data-i18n-key="prj.cnc.tag2">LM10UU · 10 mm</li>
+              <li data-i18n-key="prj.cnc.tag3">TR8</li>
+              <li data-i18n-key="prj.cnc.tag4">NEMA 17</li>
+              <li data-i18n-key="prj.cnc.tag5">PETG</li>
+              <li data-i18n-key="prj.cnc.tag6">Fusion 360</li>
             </ul>
           </div>
         </article>
 
         <div id="secondary-grid" class="projects-grid">
-          <article id="prj-02" class="project-card" data-project-card data-categories="embedded">
+          <article id="prj-02" class="project-card">
             <div class="card-meta">
-              <span class="card-id">PRJ-02</span>
-              <span class="card-kind">
-                <span data-i18n="pt">Embarcados · Instrumentação</span>
-                <span data-i18n="en">Embedded · Instrumentation</span>
-              </span>
+              <span class="card-id" data-i18n-key="prj.geo.id">PRJ-02</span>
+              <span class="card-kind" data-i18n-key="prj.geo.kind">Modelagem Térmica Simbólica</span>
             </div>
-            <h3 class="card-title">
-              <span data-i18n="pt">Sistema Embarcado de Medição de Força G</span>
-              <span data-i18n="en">Embedded G-Force Measurement System</span>
-            </h3>
-            <p class="card-desc">
-              <span data-i18n="pt">Unidade embarcada para aquisição, filtragem e registro contínuo de aceleração triaxial (força G) em ensaios dinâmicos.</span>
-              <span data-i18n="en">Embedded unit for continuous acquisition, filtering, and logging of triaxial acceleration (G-force) in dynamic tests.</span>
-            </p>
-            <ul class="card-bullets">
-              <li>
-                <span data-i18n="pt"><strong>Objetivo:</strong> Capturar variações de aceleração nos eixos X, Y e Z para apoiar análise de comportamento mecânico dinâmico.</span>
-                <span data-i18n="en"><strong>Objective:</strong> Capture acceleration shifts along the X, Y, and Z axes to support dynamic mechanical behavior analysis.</span>
+            <h3 class="card-title" data-i18n-key="prj.geo.title">Trocador de Calor Geotérmico Ar-Solo (2 m³)</h3>
+            <p class="status-badge status-badge--wip" data-i18n-key="prj.geo.status">Modelo em desenvolvimento</p>
+            <p class="card-desc" data-i18n-key="prj.geo.lede">Formulação analítica preliminar para volume de solo de 2 m³, apresentada exclusivamente com equações padrão de livro-texto em variáveis simbólicas.</p>
+            <ul class="equation-list">
+              <li class="equation-item">
+                <span class="equation-label" data-i18n-key="prj.geo.eq1Label">Balanço de energia em regime permanente (ar em escoamento)</span>
+                <code class="equation-formula" data-i18n-key="prj.geo.eq1Formula">Q̇ = ṁ · c_p · ΔT</code>
+                <span class="equation-vars" data-i18n-key="prj.geo.eq1Vars">Q̇: taxa de transferência de calor · ṁ: vazão mássica de ar · c_p: calor específico à pressão constante · ΔT = T_e − T_s</span>
               </li>
-              <li>
-                <span data-i18n="pt"><strong>Execução:</strong> Firmware em C/C++ integrando leitura de sensor inercial, filtragem de sinal e gravação local contínua de registros.</span>
-                <span data-i18n="en"><strong>Execution:</strong> C/C++ firmware integrating inertial sensor readout, signal filtering, and continuous local data logging.</span>
+              <li class="equation-item">
+                <span class="equation-label" data-i18n-key="prj.geo.eq2Label">Resistência térmica cilíndrica do solo (condução radial)</span>
+                <code class="equation-formula" data-i18n-key="prj.geo.eq2Formula">R_solo = ln(r_2 / r_1) / (2π · k · L)</code>
+                <span class="equation-vars" data-i18n-key="prj.geo.eq2Vars">r_1, r_2: raios interno e externo · k: condutividade térmica do solo · L: comprimento característico</span>
               </li>
-              <li>
-                <span data-i18n="pt"><strong>Entregável:</strong> Cadeia de aquisição e registro de força G em C/C++; código e documentação disponíveis sob solicitação.</span>
-                <span data-i18n="en"><strong>Deliverable:</strong> Self-contained C/C++ G-force acquisition and logging chain; code and documentation available on request.</span>
+              <li class="equation-item">
+                <span class="equation-label" data-i18n-key="prj.geo.eq3Label">Taxa global em termos de resistência térmica equivalente</span>
+                <code class="equation-formula" data-i18n-key="prj.geo.eq3Formula">Q̇ = (T_ar − T_solo) / R_eq</code>
+                <span class="equation-vars" data-i18n-key="prj.geo.eq3Vars">T_ar: temperatura do ar · T_solo: temperatura do solo · R_eq: resistência térmica equivalente</span>
               </li>
             </ul>
+            <p class="card-disclaimer" data-i18n-key="prj.geo.disclaimer">Modelo em desenvolvimento: nenhum valor calculado, simulação numérica, eficiência, queda de temperatura ou resultado experimental é reportado nesta etapa.</p>
             <div class="card-foot">
               <ul class="tag-list">
-                <li>C/C++</li>
-                <li>
-                  <span data-i18n="pt">Acelerometria</span>
-                  <span data-i18n="en">Accelerometry</span>
-                </li>
-                <li>
-                  <span data-i18n="pt">Instrumentação</span>
-                  <span data-i18n="en">Instrumentation</span>
-                </li>
+                <li data-i18n-key="prj.geo.tag1">2 m³</li>
+                <li data-i18n-key="prj.geo.tag2">Transferência de calor</li>
+                <li data-i18n-key="prj.geo.tag3">Variáveis simbólicas</li>
               </ul>
             </div>
           </article>
 
-          <article id="prj-03" class="project-card" data-project-card data-categories="cli">
+          <article id="prj-03" class="project-card">
             <div class="card-meta">
-              <span class="card-id">PRJ-03</span>
-              <span class="card-kind">
-                <span data-i18n="pt">Software · Automação CLI</span>
-                <span data-i18n="en">Software · CLI Automation</span>
-              </span>
+              <span class="card-id" data-i18n-key="prj.gforce.id">PRJ-03</span>
+              <span class="card-kind" data-i18n-key="prj.gforce.kind">Instrumentação Embarcada</span>
             </div>
-            <h3 class="card-title">
-              <span data-i18n="pt">Pipeline de Transcrição (FFmpeg / Whisper)</span>
-              <span data-i18n="en">Transcription Pipeline (FFmpeg / Whisper)</span>
-            </h3>
-            <p class="card-desc">
-              <span data-i18n="pt">Ferramenta CLI em Python unindo FFmpeg e OpenAI Whisper para normalização de áudio e transcrição local offline em lote.</span>
-              <span data-i18n="en">Python CLI pairing FFmpeg and OpenAI Whisper for local audio normalization and offline batch transcription.</span>
-            </p>
-            <ul class="card-bullets">
-              <li>
-                <span data-i18n="pt"><strong>Objetivo:</strong> Eliminar etapas manuais na transcrição de gravações técnicas, mantendo execução offline e reproduzível.</span>
-                <span data-i18n="en"><strong>Objective:</strong> Remove manual steps when transcribing technical recordings while keeping runs offline and reproducible.</span>
-              </li>
-              <li>
-                <span data-i18n="pt"><strong>Execução:</strong> Orquestração em linha de comando (Python) encadeando pré-processamento via FFmpeg com inferência Whisper.</span>
-                <span data-i18n="en"><strong>Execution:</strong> Command-line orchestration in Python chaining FFmpeg audio pre-processing with local Whisper inference.</span>
-              </li>
-              <li>
-                <span data-i18n="pt"><strong>Entregável:</strong> Fluxo CLI automatizado para lotes locais, sem dependência de nuvem.</span>
-                <span data-i18n="en"><strong>Deliverable:</strong> Automated local batch CLI workflow with zero cloud dependency.</span>
-              </li>
-            </ul>
+            <h3 class="card-title" data-i18n-key="prj.gforce.title">Sistema Embarcado de Medição de Força G</h3>
+            <p class="status-badge status-badge--neutral" data-i18n-key="prj.gforce.status">Parâmetros não verificados</p>
+            <p class="card-desc" data-i18n-key="prj.gforce.lede">Registro de projeto voltado à medição embarcada de força G. Sem código ou repositório público acessível para confirmação independente das especificações.</p>
+            <dl class="param-list">
+              <div class="param-row">
+                <dt data-i18n-key="prj.gforce.paramSensorLabel">Sensor</dt>
+                <dd data-i18n-key="prj.gforce.paramSensorValue">não verificado</dd>
+              </div>
+              <div class="param-row">
+                <dt data-i18n-key="prj.gforce.paramRateLabel">Taxa de amostragem</dt>
+                <dd data-i18n-key="prj.gforce.paramRateValue">não verificado</dd>
+              </div>
+              <div class="param-row">
+                <dt data-i18n-key="prj.gforce.paramFilterLabel">Algoritmo de filtro</dt>
+                <dd data-i18n-key="prj.gforce.paramFilterValue">não verificado</dd>
+              </div>
+              <div class="param-row">
+                <dt data-i18n-key="prj.gforce.paramRepoLabel">Código / repositório</dt>
+                <dd data-i18n-key="prj.gforce.paramRepoValue">não verificado</dd>
+              </div>
+            </dl>
             <div class="card-foot">
               <ul class="tag-list">
-                <li>Python</li>
-                <li>FFmpeg</li>
-                <li>Whisper</li>
-                <li>CLI</li>
+                <li data-i18n-key="prj.gforce.tag1">Força G</li>
+                <li data-i18n-key="prj.gforce.tag2">Não verificado</li>
               </ul>
             </div>
           </article>
@@ -401,41 +332,44 @@
       </div>
     </section>
 
-    <section id="codigo" class="section" data-spy-section="codigo" aria-labelledby="code-heading">
+    <section id="apoio" class="section support-section" data-spy-section="apoio" aria-labelledby="support-heading">
       <div class="container">
         <div class="section-head">
-          <span class="section-eyebrow">02</span>
-          <h2 id="code-heading" class="section-title">
-            <span data-i18n="pt">Código Ativo</span>
-            <span data-i18n="en">Active Code</span>
-          </h2>
-          <span class="section-count">01</span>
+          <span class="section-eyebrow" data-i18n-key="support.eyebrow">03</span>
+          <h2 id="support-heading" class="section-title" data-i18n-key="support.title">Ferramentas &amp; Software de Apoio</h2>
+          <span class="section-count" data-i18n-key="support.count">02</span>
         </div>
 
-        <article id="repo-superframe" class="repo-card">
-          <div class="repo-head">
-            <div class="repo-title-group">
-              <a class="repo-name" href="https://github.com/eng-jomanoel/superframe-hub" target="_blank" rel="noopener noreferrer">superframe-hub</a>
-              <span class="repo-status">
-                <span data-i18n="pt">ATIVO</span>
-                <span data-i18n="en">ACTIVE</span>
-              </span>
+        <p class="support-note" data-i18n-key="support.note">Faixa secundária de apoio técnico. O foco principal deste portfólio é Engenharia Mecânica.</p>
+
+        <div class="support-grid">
+          <article id="repo-superframe" class="repo-card support-card">
+            <div class="repo-head">
+              <div class="repo-title-group">
+                <h3 class="repo-name"><a href="https://github.com/eng-jomanoel/superframe-hub" target="_blank" rel="noopener noreferrer" data-i18n-key="support.superframe.name">superframe-hub</a></h3>
+                <span class="repo-status" data-i18n-key="support.superframe.status">Em desenvolvimento</span>
+              </div>
+              <span class="repo-stack" data-i18n-key="support.superframe.stack">Rust · WebView2 · USB HID</span>
             </div>
-            <span class="repo-stack">Rust · USB HID</span>
-          </div>
-          <p class="repo-desc">
-            <span data-i18n="pt">Utilitário nativo Windows em Rust + WebView2 com protocolos USB HID obtidos por engenharia reversa para periféricos SuperFrame Flick Pro e Ribbon RGB.</span>
-            <span data-i18n="en">Native Windows utility in Rust + WebView2 using reverse-engineered USB HID protocols for SuperFrame Flick Pro and Ribbon RGB peripherals.</span>
-          </p>
-          <a class="repo-link" href="https://github.com/eng-jomanoel/superframe-hub" target="_blank" rel="noopener noreferrer">
-            <span data-i18n="pt">Ver no GitHub →</span>
-            <span data-i18n="en">View on GitHub →</span>
-          </a>
-        </article>
+            <p class="repo-desc" data-i18n-key="support.superframe.desc">Utilitário nativo Windows em desenvolvimento em Rust + WebView2 para comunicação USB HID (ferramenta de apoio).</p>
+            <a class="repo-link" href="https://github.com/eng-jomanoel/superframe-hub" target="_blank" rel="noopener noreferrer" data-i18n-key="support.superframe.link">Ver no GitHub →</a>
+          </article>
+
+          <article id="tool-whisper" class="repo-card support-card">
+            <div class="repo-head">
+              <div class="repo-title-group">
+                <h3 class="repo-name" data-i18n-key="support.whisper.name">Pipeline de Transcrição (FFmpeg / Whisper)</h3>
+                <span class="repo-status" data-i18n-key="support.whisper.status">Automação local</span>
+              </div>
+              <span class="repo-stack" data-i18n-key="support.whisper.stack">FFmpeg · Whisper · CLI</span>
+            </div>
+            <p class="repo-desc" data-i18n-key="support.whisper.desc">Automação local de áudio e transcrição em linha de comando utilizando FFmpeg e Whisper (sem repositório público).</p>
+          </article>
+        </div>
 
         <p class="repo-archive-note">
-          <span data-i18n="pt">Outros repositórios e estudos anteriores permanecem arquivados no perfil. <a href="https://github.com/eng-jomanoel?tab=repositories" target="_blank" rel="noopener noreferrer">Ver todos os repositórios no GitHub →</a></span>
-          <span data-i18n="en">Earlier studies and previous repositories remain archived on the profile. <a href="https://github.com/eng-jomanoel?tab=repositories" target="_blank" rel="noopener noreferrer">View all GitHub repositories →</a></span>
+          <span data-i18n-key="support.archive.text">Demais repositórios públicos e estudos anteriores estão disponíveis no perfil do GitHub.</span>
+          <a href="https://github.com/eng-jomanoel?tab=repositories" target="_blank" rel="noopener noreferrer" data-i18n-key="support.archive.link">Ver repositórios no GitHub →</a>
         </p>
       </div>
     </section>
@@ -443,75 +377,36 @@
     <section id="escopo" class="section" data-spy-section="escopo" aria-labelledby="scope-heading">
       <div class="container">
         <div class="section-head">
-          <span class="section-eyebrow">03</span>
-          <h2 id="scope-heading" class="section-title">
-            <span data-i18n="pt">Escopo Técnico</span>
-            <span data-i18n="en">Technical Scope</span>
-          </h2>
-          <span class="section-count">03</span>
+          <span class="section-eyebrow" data-i18n-key="scope.eyebrow">04</span>
+          <h2 id="scope-heading" class="section-title" data-i18n-key="scope.title">Escopo Técnico</h2>
+          <span class="section-count" data-i18n-key="scope.count">03</span>
         </div>
 
         <div class="scope-grid">
           <div class="scope-card">
-            <h3>
-              <span data-i18n="pt">Projeto Mecânico &amp; CAD/CAM</span>
-              <span data-i18n="en">Mechanical Design &amp; CAD/CAM</span>
-            </h3>
+            <h3 data-i18n-key="scope.col1.title">Produção &amp; Processos Industriais</h3>
             <ul class="scope-list">
-              <li>
-                <span data-i18n="pt">Modelagem 3D e montagens paramétricas no Fusion 360</span>
-                <span data-i18n="en">3D modeling and parametric assemblies in Fusion 360</span>
-              </li>
-              <li>
-                <span data-i18n="pt">Estruturas cartesianas, guias lineares e fusos de avanço</span>
-                <span data-i18n="en">Cartesian frames, linear shafts, and leadscrews</span>
-              </li>
-              <li>
-                <span data-i18n="pt">Prototipagem rápida, manufaturabilidade e montagem em bancada</span>
-                <span data-i18n="en">Rapid prototyping, manufacturability, and benchtop assembly</span>
-              </li>
+              <li data-i18n-key="scope.col1.item1">Linha de portas de rolar automáticas (Skala Metalúrgica, mai–ago/2026)</li>
+              <li data-i18n-key="scope.col1.item2">Corte, perfiladeira, eixos, guias, soleiras e pintura eletrostática</li>
+              <li data-i18n-key="scope.col1.item3">Ordens de fabricação, inspeção pré-expedição e EPI</li>
             </ul>
           </div>
 
           <div class="scope-card">
-            <h3>
-              <span data-i18n="pt">Embarcados &amp; Instrumentação</span>
-              <span data-i18n="en">Embedded &amp; Instrumentation</span>
-            </h3>
+            <h3 data-i18n-key="scope.col2.title">Projeto Mecânico &amp; Prototipagem</h3>
             <ul class="scope-list">
-              <li>
-                <span data-i18n="pt">Aquisição e filtragem de aceleração triaxial em C/C++</span>
-                <span data-i18n="en">Triaxial acceleration acquisition and filtering in C/C++</span>
-              </li>
-              <li>
-                <span data-i18n="pt">Integração de sensores inerciais e registro em ensaios dinâmicos</span>
-                <span data-i18n="en">Inertial sensor integration and dynamic test logging</span>
-              </li>
-              <li>
-                <span data-i18n="pt">Protocolos USB HID e software de baixo nível</span>
-                <span data-i18n="en">USB HID protocols and low-level systems software</span>
-              </li>
+              <li data-i18n-key="scope.col2.item1">Desenho técnico pontual em AutoCAD (3 trabalhos em 2025)</li>
+              <li data-i18n-key="scope.col2.item2">CAD 3D no Fusion 360 e montagem de CNC cartesiana (perfis 2020, guias 10 mm / LM10UU, TR8, NEMA 17, PETG)</li>
+              <li data-i18n-key="scope.col2.item3">Modelagem térmica simbólica (trocador geotérmico ar-solo, 2 m³ — em desenvolvimento)</li>
             </ul>
           </div>
 
           <div class="scope-card">
-            <h3>
-              <span data-i18n="pt">Software &amp; Automação</span>
-              <span data-i18n="en">Software &amp; Automation</span>
-            </h3>
+            <h3 data-i18n-key="scope.col3.title">Apoio Técnico &amp; Ferramentas</h3>
             <ul class="scope-list">
-              <li>
-                <span data-i18n="pt">Utilitários nativos em Rust + WebView2 (superframe-hub)</span>
-                <span data-i18n="en">Native Rust + WebView2 utilities (superframe-hub)</span>
-              </li>
-              <li>
-                <span data-i18n="pt">Pipelines CLI offline em Python com FFmpeg e OpenAI Whisper</span>
-                <span data-i18n="en">Offline Python CLI pipelines with FFmpeg and OpenAI Whisper</span>
-              </li>
-              <li>
-                <span data-i18n="pt">Publicação estática e deploy contínuo via GitHub Actions</span>
-                <span data-i18n="en">Static site publishing and continuous deploy via GitHub Actions</span>
-              </li>
+              <li data-i18n-key="scope.col3.item1">Rust + WebView2 / USB HID (superframe-hub, em desenvolvimento)</li>
+              <li data-i18n-key="scope.col3.item2">Automação local de áudio/transcrição em linha de comando (FFmpeg / Whisper)</li>
+              <li data-i18n-key="scope.col3.item3">Publicação estática via GitHub Pages e GitHub Actions</li>
             </ul>
           </div>
         </div>
@@ -522,16 +417,16 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-meta">
-        <span class="footer-name">João Manoel Silva Cavalcante</span>
+        <span class="footer-name" data-i18n-key="footer.name">João Manoel Silva Cavalcante</span>
         <span class="footer-sep" aria-hidden="true">·</span>
-        <span>UFPI</span>
+        <span data-i18n-key="footer.institution">UFPI</span>
         <span class="footer-sep" aria-hidden="true">·</span>
-        <span>Teresina, PI</span>
+        <span data-i18n-key="footer.location">Teresina, PI</span>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer">github.com/eng-jomanoel</a>
+        <a href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer" data-i18n-key="footer.githubLabel">github.com/eng-jomanoel</a>
         <span class="footer-sep" aria-hidden="true">·</span>
-        <a href="mailto:eng.jomanoel@gmail.com">eng.jomanoel@gmail.com</a>
+        <a href="mailto:eng.jomanoel@gmail.com" data-i18n-key="footer.email">eng.jomanoel@gmail.com</a>
       </div>
       <div class="footer-colophon">
         <svg class="colophon-emblem" viewBox="0 0 64 64" width="14" height="14" aria-hidden="true">
@@ -548,20 +443,20 @@
             <path d="M31.6 20.2C33.4 19.2 35.2 20.8 34.2 22.9C32.9 25.3 28.7 25 27.5 21.8C26.2 18.2 29.8 15 34 15.7C38.5 16.5 40.3 21.8 37.6 26.2C34.8 30.6 28 31 24.2 26.6"/>
           </g>
         </svg>
-        <span>REV 10.24</span>
+        <span data-i18n-key="footer.colophon">REV 10.24</span>
       </div>
     </div>
   </footer>
 
-  <dialog id="lightbox-dialog" class="lightbox" aria-modal="true" aria-labelledby="lightbox-caption">
+  <dialog id="lightbox-dialog" class="lightbox" aria-modal="true" aria-label="Visualização ampliada de imagem" aria-describedby="lightbox-caption" data-i18n-aria="aria.lightboxDialog">
     <div class="lightbox-surface">
       <div class="lightbox-bar">
         <p id="lightbox-caption" class="lightbox-caption"></p>
         <div class="lightbox-controls">
           <span id="lightbox-counter" class="lightbox-counter" aria-live="polite">1 / 2</span>
-          <button type="button" class="lightbox-btn" data-lightbox-prev aria-label="Imagem anterior" data-aria-label-pt="Imagem anterior" data-aria-label-en="Previous image">←</button>
-          <button type="button" class="lightbox-btn" data-lightbox-next aria-label="Próxima imagem" data-aria-label-pt="Próxima imagem" data-aria-label-en="Next image">→</button>
-          <button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="Fechar" data-aria-label-pt="Fechar" data-aria-label-en="Close">×</button>
+          <button type="button" class="lightbox-btn" data-lightbox-prev aria-label="Imagem anterior" data-i18n-aria="aria.lightboxPrev">←</button>
+          <button type="button" class="lightbox-btn" data-lightbox-next aria-label="Próxima imagem" data-i18n-aria="aria.lightboxNext">→</button>
+          <button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="Fechar" data-i18n-aria="aria.lightboxClose">×</button>
         </div>
       </div>
       <div id="lightbox-stage" class="lightbox-stage" data-kind="cad">
@@ -571,6 +466,7 @@
   </dialog>
 
   <div id="status-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <script src="assets/js/i18n.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>
 </html>

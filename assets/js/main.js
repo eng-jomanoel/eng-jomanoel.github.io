@@ -6,14 +6,25 @@
   var DEFAULT_EMAIL = 'eng.jomanoel@gmail.com';
   var COPY_RESET_MS = 2200;
 
-  var TITLES = {
-    pt: 'João Manoel Silva Cavalcante — Engenharia Mecânica',
-    en: 'João Manoel Silva Cavalcante — Mechanical Engineering'
-  };
-
   var activeLightboxTrigger = null;
   var syncLightboxCaption = null;
   var announceTimer = null;
+
+  function getDict(lang) {
+    var store = window.PORTFOLIO_I18N;
+    if (!store || typeof store !== 'object') return null;
+    var dict = store[lang];
+    return dict && typeof dict === 'object' ? dict : null;
+  }
+
+  function t(key, lang) {
+    if (!key) return null;
+    var dict = getDict(lang || getCurrentLang());
+    if (!dict || !Object.prototype.hasOwnProperty.call(dict, key)) {
+      return null;
+    }
+    return dict[key];
+  }
 
   function getCurrentLang() {
     return document.documentElement.dataset.lang === 'en' ? 'en' : 'pt';
@@ -26,6 +37,7 @@
   }
 
   function announce(message) {
+    if (!message) return;
     var region = document.getElementById('status-announcer');
     if (!region) return;
     region.textContent = '';
@@ -56,35 +68,81 @@
     return 'pt';
   }
 
+  function syncCopyButtonLabel(btn, lang) {
+    var state = btn.getAttribute('data-copy-state');
+    var key = 'hero.ctaCopy';
+    if (state === 'done') {
+      key = 'hero.ctaCopied';
+    } else if (state === 'error') {
+      key = 'hero.ctaCopyError';
+    }
+    var label = t(key, lang);
+    if (label !== null) {
+      btn.textContent = label;
+    }
+  }
+
+  function setMetaContent(selector, value) {
+    if (value === null) return;
+    var meta = document.querySelector(selector);
+    if (meta) {
+      meta.setAttribute('content', value);
+    }
+  }
+
   function applyLang(lang, persist) {
     var safeLang = normalizeLang(lang) || 'pt';
     document.documentElement.dataset.lang = safeLang;
     document.documentElement.lang = safeLang === 'pt' ? 'pt-BR' : 'en';
-    document.title = TITLES[safeLang];
 
-    var buttons = document.querySelectorAll('[data-set-lang]');
-    buttons.forEach(function (btn) {
+    var langButtons = document.querySelectorAll('[data-set-lang]');
+    langButtons.forEach(function (btn) {
       var isActive = btn.getAttribute('data-set-lang') === safeLang;
       btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     });
 
-    var ariaAttr = safeLang === 'en' ? 'data-aria-label-en' : 'data-aria-label-pt';
-    var ariaNodes = document.querySelectorAll('[data-aria-label-pt][data-aria-label-en]');
-    ariaNodes.forEach(function (node) {
-      var label = node.getAttribute(ariaAttr);
-      if (label !== null) {
-        node.setAttribute('aria-label', label);
+    var dict = getDict(safeLang);
+    if (dict) {
+      var title = t('meta.title', safeLang);
+      if (title !== null) {
+        document.title = title;
       }
-    });
 
-    var altAttr = safeLang === 'en' ? 'data-alt-en' : 'data-alt-pt';
-    var altNodes = document.querySelectorAll('[data-alt-pt][data-alt-en]');
-    altNodes.forEach(function (node) {
-      var alt = node.getAttribute(altAttr);
-      if (alt !== null) {
-        node.setAttribute('alt', alt);
-      }
-    });
+      var description = t('meta.description', safeLang);
+      setMetaContent('meta[name="description"]', description);
+      setMetaContent('meta[property="og:title"]', title);
+      setMetaContent('meta[property="og:description"]', description);
+      setMetaContent('meta[property="og:locale"]', safeLang === 'en' ? 'en_US' : 'pt_BR');
+
+      var textNodes = document.querySelectorAll('[data-i18n-key]');
+      textNodes.forEach(function (node) {
+        var value = t(node.getAttribute('data-i18n-key'), safeLang);
+        if (value !== null) {
+          node.textContent = value;
+        }
+      });
+
+      var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
+      ariaNodes.forEach(function (node) {
+        var label = t(node.getAttribute('data-i18n-aria'), safeLang);
+        if (label !== null) {
+          node.setAttribute('aria-label', label);
+        }
+      });
+
+      var altNodes = document.querySelectorAll('[data-i18n-alt]');
+      altNodes.forEach(function (node) {
+        var alt = t(node.getAttribute('data-i18n-alt'), safeLang);
+        if (alt !== null) {
+          node.setAttribute('alt', alt);
+        }
+      });
+
+      var copyButtons = document.querySelectorAll('[data-copy-email]');
+      copyButtons.forEach(function (btn) {
+        syncCopyButtonLabel(btn, safeLang);
+      });
+    }
 
     if (activeLightboxTrigger && typeof syncLightboxCaption === 'function') {
       syncLightboxCaption(activeLightboxTrigger);
@@ -96,11 +154,12 @@
       } catch (_) {
         // Ignore storage access errors
       }
-      announce(
-        safeLang === 'pt'
+      var langMsg =
+        t('announce.langChanged', safeLang) ||
+        (safeLang === 'pt'
           ? 'Idioma alterado para Português.'
-          : 'Language switched to English.'
-      );
+          : 'Language switched to English.');
+      announce(langMsg);
     }
   }
 
@@ -196,6 +255,7 @@
         }
         resetTimer = window.setTimeout(function () {
           btn.removeAttribute('data-copy-state');
+          syncCopyButtonLabel(btn, getCurrentLang());
           resetTimer = null;
         }, COPY_RESET_MS);
       }
@@ -206,20 +266,26 @@
         copyText(email)
           .then(function () {
             btn.setAttribute('data-copy-state', 'done');
-            announce(
-              getCurrentLang() === 'pt'
+            var lang = getCurrentLang();
+            syncCopyButtonLabel(btn, lang);
+            var msg =
+              t('announce.emailCopied', lang) ||
+              (lang === 'pt'
                 ? 'E-mail copiado: ' + email
-                : 'Email copied: ' + email
-            );
+                : 'Email copied: ' + email);
+            announce(msg);
             scheduleReset();
           })
           .catch(function () {
             btn.setAttribute('data-copy-state', 'error');
-            announce(
-              getCurrentLang() === 'pt'
+            var lang = getCurrentLang();
+            syncCopyButtonLabel(btn, lang);
+            var msg =
+              t('announce.emailCopyError', lang) ||
+              (lang === 'pt'
                 ? 'Falha ao copiar. E-mail: ' + email
-                : 'Copy failed. Email: ' + email
-            );
+                : 'Copy failed. Email: ' + email);
+            announce(msg);
             scheduleReset();
           });
       });
@@ -231,66 +297,6 @@
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         window.print();
-      });
-    });
-  }
-
-  function initProjectFilters() {
-    var filterButtons = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
-    var projectCards = Array.prototype.slice.call(
-      document.querySelectorAll('[data-categories]')
-    );
-    var countEl = document.getElementById('projects-count');
-    var repoNote = document.getElementById('filter-repo-note');
-    var repoCards = Array.prototype.slice.call(document.querySelectorAll('#codigo .repo-card'));
-
-    if (!filterButtons.length || !projectCards.length) return;
-
-    function padTwo(value) {
-      return value < 10 ? '0' + value : String(value);
-    }
-
-    function applyFilter(filterKey) {
-      var visibleCount = 0;
-      var isHardwareFilter = filterKey === 'embedded' || filterKey === 'hardware';
-
-      filterButtons.forEach(function (btn) {
-        var active = btn.getAttribute('data-filter') === filterKey;
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-
-      projectCards.forEach(function (card) {
-        var rawCats = card.getAttribute('data-categories') || '';
-        var cats = rawCats.trim() ? rawCats.trim().split(/\s+/) : [];
-        var match = filterKey === 'all' || cats.indexOf(filterKey) !== -1;
-        card.hidden = !match;
-        if (match) {
-          visibleCount += 1;
-        }
-      });
-
-      repoCards.forEach(function (repoCard) {
-        repoCard.classList.toggle('is-highlighted', isHardwareFilter);
-      });
-
-      if (repoNote) {
-        repoNote.hidden = !isHardwareFilter;
-      }
-
-      if (countEl) {
-        countEl.textContent = padTwo(visibleCount);
-      }
-
-      announce(
-        getCurrentLang() === 'pt'
-          ? visibleCount + ' projeto(s) exibido(s).'
-          : visibleCount + ' project(s) shown.'
-      );
-    }
-
-    filterButtons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        applyFilter(btn.getAttribute('data-filter') || 'all');
       });
     });
   }
@@ -361,18 +367,16 @@
     function updateCaption(trigger) {
       if (!trigger) return;
       var lang = getCurrentLang();
-      var localizedCaption =
-        lang === 'en'
-          ? trigger.getAttribute('data-lightbox-caption-en')
-          : trigger.getAttribute('data-lightbox-caption-pt');
-      caption.textContent = localizedCaption || '';
+      var captionKey = trigger.getAttribute('data-lightbox-caption-key');
+      var localizedCaption = t(captionKey, lang);
+      caption.textContent = localizedCaption !== null ? localizedCaption : '';
 
-      var localizedAlt =
-        (lang === 'en'
-          ? trigger.getAttribute('data-lightbox-alt-en')
-          : trigger.getAttribute('data-lightbox-alt-pt')) ||
-        trigger.getAttribute('data-lightbox-alt') ||
-        '';
+      var altKey = trigger.getAttribute('data-lightbox-alt-key');
+      var localizedAlt = t(altKey, lang);
+      if (localizedAlt === null) {
+        var thumb = trigger.querySelector('img');
+        localizedAlt = thumb ? thumb.getAttribute('alt') || '' : '';
+      }
       image.alt = localizedAlt;
     }
 
@@ -396,7 +400,8 @@
       updateCaption(trigger);
 
       if (counter) {
-        counter.textContent = (safeIdx + 1) + ' / ' + triggers.length;
+        var sep = t('lightbox.counterSep', getCurrentLang()) || '/';
+        counter.textContent = (safeIdx + 1) + ' ' + sep + ' ' + triggers.length;
       }
     }
 
@@ -498,9 +503,10 @@
     if (!allLinks.length) return;
 
     var targets = [
+      { id: 'experiencia', desktop: 'experiencia', mobile: 'experiencia' },
       { id: 'prj-01', desktop: 'projetos', mobile: 'prj-01' },
       { id: 'secondary-grid', desktop: 'projetos', mobile: 'projetos' },
-      { id: 'codigo', desktop: 'codigo', mobile: 'codigo' },
+      { id: 'apoio', desktop: 'apoio', mobile: 'apoio' },
       { id: 'escopo', desktop: 'escopo', mobile: 'escopo' }
     ].map(function (item) {
       return {
@@ -539,14 +545,25 @@
     }
 
     function mapClickToState(targetKey) {
+      if (targetKey === 'experiencia') return { desktop: 'experiencia', mobile: 'experiencia' };
       if (targetKey === 'prj-01') return { desktop: 'projetos', mobile: 'prj-01' };
       if (targetKey === 'projetos') return { desktop: 'projetos', mobile: 'projetos' };
-      if (targetKey === 'codigo') return { desktop: 'codigo', mobile: 'codigo' };
+      if (targetKey === 'apoio') return { desktop: 'apoio', mobile: 'apoio' };
       if (targetKey === 'escopo') return { desktop: 'escopo', mobile: 'escopo' };
       return { desktop: targetKey, mobile: targetKey };
     }
 
     var ratios = {};
+    var clickedState = null;
+    var clickGuardTimer = null;
+
+    function clearClickGuard() {
+      clickedState = null;
+      if (clickGuardTimer) {
+        window.clearTimeout(clickGuardTimer);
+        clickGuardTimer = null;
+      }
+    }
 
     function updateActive() {
       var visibleTargets = targets.filter(function (item) {
@@ -554,21 +571,36 @@
       });
       if (!visibleTargets.length) return;
 
+      if (clickedState) {
+        setActive(clickedState.desktop, clickedState.mobile);
+        return;
+      }
+
       var doc = document.documentElement;
       if (window.scrollY < 48) {
         setActive(visibleTargets[0].desktop, visibleTargets[0].mobile);
         return;
       }
 
-      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 24) {
-        var last = visibleTargets[visibleTargets.length - 1];
-        setActive(last.desktop, last.mobile);
-        return;
-      }
-
       var header = document.querySelector('.site-header');
       var headerHeight = header ? header.getBoundingClientRect().height : 56;
       var probeY = Math.max(headerHeight + 48, window.innerHeight * 0.28);
+
+      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 24) {
+        var last = visibleTargets[visibleTargets.length - 1];
+        var prev = visibleTargets.length > 1 ? visibleTargets[visibleTargets.length - 2] : null;
+        var prevInTopBand =
+          prev &&
+          prev.el.getBoundingClientRect().top >= headerHeight - 8 &&
+          prev.el.getBoundingClientRect().top <= probeY;
+        var lastCrossedProbe = last.el.getBoundingClientRect().top <= probeY;
+        if (prevInTopBand && !lastCrossedProbe) {
+          setActive(prev.desktop, prev.mobile);
+        } else {
+          setActive(last.desktop, last.mobile);
+        }
+        return;
+      }
 
       var chosen = null;
       visibleTargets.forEach(function (item) {
@@ -597,8 +629,29 @@
     allLinks.forEach(function (link) {
       link.addEventListener('click', function () {
         var state = mapClickToState(link.getAttribute('data-nav-target') || '');
+        clickedState = state;
+        if (clickGuardTimer) {
+          window.clearTimeout(clickGuardTimer);
+        }
+        clickGuardTimer = window.setTimeout(clearClickGuard, 1000);
         setActive(state.desktop, state.mobile);
       });
+    });
+
+    window.addEventListener('wheel', clearClickGuard, { passive: true });
+    window.addEventListener('touchmove', clearClickGuard, { passive: true });
+    window.addEventListener('keydown', function (event) {
+      if (
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'PageDown' ||
+        event.key === 'PageUp' ||
+        event.key === 'Home' ||
+        event.key === 'End' ||
+        event.key === ' '
+      ) {
+        clearClickGuard();
+      }
     });
 
     if ('IntersectionObserver' in window) {
@@ -642,7 +695,6 @@
     initMediaSlots();
     initCopyEmail();
     initPrintButtons();
-    initProjectFilters();
     initCncTabs();
     initLightbox();
     initScrollSpy();
