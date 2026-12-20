@@ -260,8 +260,8 @@ code {
   scrollbar-color: var(--border) transparent;
   display: flex;
   flex-direction: column;
-  gap: 0.72rem;
-  padding: 0.9rem 1.05rem;
+  gap: 0.88rem;
+  padding: 1.05rem 1.15rem;
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -281,6 +281,26 @@ code {
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   color: var(--text-muted);
+}
+
+.rev-trigger {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: color 140ms ease;
+}
+
+.rev-trigger:hover {
+  color: var(--accent-rose);
 }
 
 .identity-head {
@@ -454,50 +474,6 @@ code {
   color: var(--accent-rose);
 }
 
-/* Sidebar colophon */
-.rail-colophon {
-  padding-top: 0.15rem;
-  display: grid;
-  gap: 0.3rem;
-}
-
-.rose-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--accent-rose);
-}
-
-.rose-divider-line {
-  flex: 1;
-  height: 1px;
-  background-color: var(--border);
-}
-
-.rose-divider-glyph {
-  flex-shrink: 0;
-  opacity: 0.82;
-}
-
-.colophon-aphorism {
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  letter-spacing: 0.01em;
-}
-
-.colophon-meta {
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  opacity: 0.85;
-}
-
 /* ==========================================================================
    MAIN WORKSPACE
    ========================================================================== */
@@ -509,13 +485,68 @@ code {
   gap: 2.25rem;
 }
 
-.banner-section,
+.about-section,
 .project-card,
 .content-section {
   scroll-margin-top: 1.5rem;
 }
 
-/* Banner & media slots */
+/* About summary card */
+.about-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 1.35rem 1.45rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent-rose);
+  border-radius: var(--radius);
+}
+
+.about-prose {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.about-prose p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 72ch;
+}
+
+.about-facts {
+  margin: 0;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem 1.25rem;
+}
+
+.about-fact-item {
+  display: grid;
+  gap: 0.14rem;
+}
+
+.about-fact-item dt {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.about-fact-item dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+/* Media slots */
 .media-slot {
   margin: 0;
   position: relative;
@@ -530,13 +561,6 @@ code {
 .media-slot img {
   display: none;
   width: 100%;
-  object-fit: cover;
-}
-
-.media-slot--banner img {
-  aspect-ratio: 1600 / 420;
-  width: 100%;
-  height: auto;
   object-fit: cover;
 }
 
@@ -643,10 +667,6 @@ code {
       transparent 1px,
       transparent 24px
     );
-}
-
-.media-slot--banner .media-placeholder {
-  min-height: 180px;
 }
 
 .media-slot--cnc .media-placeholder {
@@ -968,6 +988,35 @@ code {
   letter-spacing: 0.06em;
 }
 
+@media (min-width: 960px) {
+  .footer-rev {
+    display: none;
+  }
+}
+
+/* Subtle interactive Blue Rose pulse triggered via REV 10.24 */
+@keyframes rose-border-pulse {
+  0%,
+  100% {
+    border-color: var(--border);
+  }
+  38% {
+    border-color: var(--accent-rose);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.24), 0 0 18px rgba(59, 130, 246, 0.14);
+  }
+}
+
+body.is-rose-pulse .identity-rail,
+body.is-rose-pulse .about-card,
+body.is-rose-pulse .project-card--featured,
+body.is-rose-pulse .site-footer {
+  animation: rose-border-pulse 900ms ease-out;
+}
+
+body.is-rose-pulse .rev-trigger {
+  color: var(--accent-rose);
+}
+
 .footer-sep {
   color: var(--border);
 }
@@ -1083,8 +1132,7 @@ code {
   /* Hide desktop sidebar rail chrome completely */
   .rail-specbar,
   .identity-meta,
-  .rail-nav,
-  .rail-colophon {
+  .rail-nav {
     display: none;
   }
 
@@ -1309,14 +1357,20 @@ code {
     gap: 1.75rem;
   }
 
-  .banner-section,
+  .about-section,
   .project-card,
   .content-section {
     scroll-margin-top: calc(var(--mobile-bar-height) + 0.85rem);
   }
 
-  .media-slot--banner .media-placeholder {
-    min-height: 130px;
+  .about-card {
+    padding: 1.15rem;
+    gap: 1rem;
+  }
+
+  .about-facts {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
   /* Tabbed CAD | Bancada switcher on PRJ-01 */
@@ -1397,6 +1451,12 @@ code {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.15rem;
+  }
+
+  .footer-colophon {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
   }
 
   .footer-sep--break {

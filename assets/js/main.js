@@ -348,7 +348,7 @@
 
     function setActive(targetId) {
       applyActiveToGroup(railLinks, targetId);
-      applyActiveToGroup(pillLinks, targetId === 'banner' ? 'prj-01' : targetId);
+      applyActiveToGroup(pillLinks, targetId === 'sobre' ? 'prj-01' : targetId);
     }
 
     function isAtBottom() {
@@ -375,7 +375,7 @@
       }
 
       if (window.scrollY < 48) {
-        setActive('banner');
+        setActive('sobre');
         return;
       }
 
@@ -431,6 +431,37 @@
     );
   }
 
+  function initRevPulse() {
+    var triggers = document.querySelectorAll('[data-rev-trigger]');
+    if (!triggers.length) return;
+
+    var pulseTimer = null;
+    var reducedMotionQuery = window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+
+    triggers.forEach(function (trigger) {
+      trigger.addEventListener('click', function () {
+        announce('REV 10.24 — Blue Rose');
+
+        if (reducedMotionQuery && reducedMotionQuery.matches) {
+          return;
+        }
+
+        document.body.classList.remove('is-rose-pulse');
+        void document.body.offsetWidth;
+        document.body.classList.add('is-rose-pulse');
+
+        if (pulseTimer) {
+          window.clearTimeout(pulseTimer);
+        }
+        pulseTimer = window.setTimeout(function () {
+          document.body.classList.remove('is-rose-pulse');
+        }, 900);
+      });
+    });
+  }
+
   function init() {
     initLangToggle();
     initMediaSlots();
@@ -438,7 +469,8 @@
     initCncTabs();
     initLightbox();
     initScrollSpy();
-    console.log('%cBLUE ROSE // REV 10.24 — 夢かなう — eng-jomanoel.github.io', 'color:#3b82f6;font-family:monospace;font-size:11px;');
+    initRevPulse();
+    console.log('%cBLUE ROSE // REV 10.24 — eng-jomanoel.github.io', 'color:#3b82f6;font-family:monospace;font-size:11px;');
   }
 
   if (document.readyState === 'loading') {

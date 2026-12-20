@@ -17,7 +17,6 @@ Mechanical engineering static portfolio for **João Manoel Silva Cavalcante** (U
 │   ├── img/
 │   │   ├── profile.jpg            # Foto de perfil
 │   │   ├── favicon.svg            # Ícone vetorial
-│   │   ├── banner.svg             # Banner técnico vetorial
 │   │   ├── cnc-cad.jpg            # Modelo CAD 3D da Mini Router CNC (Fusion 360)
 │   │   ├── cnc-bench.jpg          # Montagem física em bancada da CNC
 │   │   └── README.md
@@ -34,7 +33,7 @@ Mechanical engineering static portfolio for **João Manoel Silva Cavalcante** (U
 
 ## Interface / Layout
 
-- **Desktop (`>= 960px`):** Workbench com barra lateral fixa à esquerda (`310px`, índice com scroll-spy, metadados e cópia de e-mail) e área técnica principal à direita (banner, PRJ-01 lado a lado, grade de 3 colunas para PRJ-02..04 e escopo técnico em 3 colunas).
+- **Desktop (`>= 960px`):** Workbench com barra lateral fixa à esquerda (`310px`, índice com scroll-spy, metadados e cópia de e-mail) e área técnica principal à direita (resumo Sobre, PRJ-01 lado a lado, grade de 3 colunas para PRJ-02..04 e escopo técnico em 3 colunas).
 - **Mobile (`< 960px`):** Barra superior fixa compacta (`52px`), cartão hero com CTAs de toque (`GitHub` + `Copiar E-mail`), pills horizontais de salto rápido e abas `CAD | Bancada` para a CNC.
 - **Bilíngue:** Suporte completo `PT | EN` com `?lang=pt|en`, persistência em `localStorage` e atualização de `document.documentElement.lang`.
 
