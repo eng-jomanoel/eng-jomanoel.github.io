@@ -13,29 +13,34 @@ Mechanical engineering static portfolio for **João Manoel Silva Cavalcante** (U
 ├── .github/workflows/deploy.yml   # Deploy automático para GitHub Pages
 ├── .nojekyll                      # Desativa processamento Jekyll
 ├── assets/
-│   ├── css/styles.css             # Tema dark utilitário + layouts desktop/mobile distintos
+│   ├── css/styles.css             # Tema Solarized Dark + layouts desktop/mobile + @media print
 │   ├── img/
 │   │   ├── profile.jpg            # Foto de perfil
 │   │   ├── favicon.svg            # Ícone vetorial
 │   │   ├── cnc-cad.jpg            # Modelo CAD 3D da Mini Router CNC (Fusion 360)
 │   │   ├── cnc-bench.jpg          # Montagem física em bancada da CNC
 │   │   └── README.md
-│   └── js/main.js                 # PT/EN, cópia de e-mail, tabs CAD/Bancada, lightbox e scroll-spy
+│   └── js/main.js                 # PT/EN, filtros, cópia de e-mail, PDF/print, tabs CAD/Bancada, lightbox e scroll-spy
 └── index.html                     # Página estática bilíngue (PT/EN)
 ```
 
-## Projetos / Projects
+## Seções / Sections
 
-- **PRJ-01 — Mini Router CNC Cartesiana para PCBs** — Fusion 360 + montagem física (com fotos do CAD e da bancada ampliáveis em lightbox).
-- **PRJ-02 — Protótipo de Trocador de Calor Geotérmico Ar-Solo (UFPI)** — dimensionamento térmico, memorial de cálculo, BOM e prototipagem.
-- **PRJ-03 — Sistema Embarcado de Medição de Força G** — aquisição, filtragem e registro de aceleração triaxial em C/C++.
-- **PRJ-04 — Pipeline de Transcrição (FFmpeg / Whisper)** — CLI automatizada em Python para transcrição local offline em lote.
+- **00 Sobre / About** — posicionamento objetivo, disponibilidade (estágio/júnior) e ação de impressão em PDF.
+- **01–04 Projetos Selecionados / Selected Projects** — com filtro por disciplina (`Todos` · `Mecânica & Térmica` · `Embarcados & Sistemas` · `Automação / CLI`) e fichas técnicas expansíveis (`<details>`):
+  - **PRJ-01 — Mini Router CNC Cartesiana para PCBs** — Fusion 360 + montagem física (lightbox com `←`/`→`, contador `1 / 2` e base CAD fosca).
+  - **PRJ-02 — Trocador de Calor Geotérmico Ar-Solo (UFPI)** — esquema conceitual SVG, memorial de cálculo e BOM.
+  - **PRJ-03 — Sistema Embarcado de Medição de Força G** — diagrama de blocos SVG, aquisição triaxial em C/C++.
+  - **PRJ-04 — Pipeline de Transcrição (FFmpeg / Whisper)** — esquema de pipeline CLI offline em Python.
+- **05 Código & Repositórios Públicos / Open-Source & Public Repos** — links verificados (`hid-havit-mouse-module`, `superframe-hub`, `Superframeflick-sidebutton-fix`, `cpp_foundations`, `UFPI`, `spotify-cli`).
+- **06 Escopo Técnico / Technical Scope** — grade factual em 3 colunas (sem gamificação).
 
 ## Interface / Layout
 
-- **Desktop (`>= 960px`):** Workbench com barra lateral fixa à esquerda (`310px`, índice com scroll-spy, metadados e cópia de e-mail) e área técnica principal à direita (resumo Sobre, PRJ-01 lado a lado, grade de 3 colunas para PRJ-02..04 e escopo técnico em 3 colunas).
-- **Mobile (`< 960px`):** Barra superior fixa compacta (`52px`), cartão hero com CTAs de toque (`GitHub` + `Copiar E-mail`), pills horizontais de salto rápido e abas `CAD | Bancada` para a CNC.
-- **Bilíngue:** Suporte completo `PT | EN` com `?lang=pt|en`, persistência em `localStorage` e atualização de `document.documentElement.lang`.
+- **Desktop (`>= 960px`):** Workbench com barra lateral fixa à esquerda (`306px`, índice com scroll-spy, metadados, cópia de e-mail e botão **Imprimir / PDF**) e área principal compacta com fotos da CNC visíveis logo no topo.
+- **Mobile (`< 960px`):** Barra superior fixa compacta (`52px`), cartão hero com link direto `mailto:`, CTAs `>= 44×44px`, 4 pills de salto rápido e abas `CAD | Bancada`.
+- **Impressão / PDF:** Folha de estilo `@media print` preto-no-branco que expande fichas técnicas e exibe URLs dos repositórios.
+- **Bilíngue:** Suporte completo `PT | EN` com `?lang=pt|en`, persistência em `localStorage` e atualização de `<html lang>` / `document.title`.
 
 ## Configuração / Setup
 

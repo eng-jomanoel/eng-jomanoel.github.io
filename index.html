@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>João Manoel Silva Cavalcante — Engenharia Mecânica</title>
-  <meta name="description" content="Portfólio técnico de engenharia mecânica de João Manoel Silva Cavalcante (UFPI, Teresina, PI): projeto CAD/CAM, CNC para PCBs, termodinâmica aplicada, instrumentação embarcada e automação CLI.">
+  <meta name="description" content="Portfólio técnico de engenharia mecânica de João Manoel Silva Cavalcante (UFPI, Teresina, PI): projeto CAD/CAM, CNC para PCBs, termodinâmica aplicada, instrumentação embarcada, drivers Linux/HID em C e Rust.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#00141a">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -52,6 +52,7 @@
 
       <div class="identity-head">
         <div class="avatar-frame">
+          <span class="avatar-ticks" aria-hidden="true"></span>
           <img
             class="identity-avatar"
             src="assets/img/profile.jpg"
@@ -75,11 +76,19 @@
       </div>
 
       <p class="identity-bio">
-        <span lang="pt" data-i18n="pt">Projeto mecânico, prototipagem física, térmica e instrumentação embarcada.</span>
-        <span lang="en" data-i18n="en">Mechanical design, physical prototyping, thermal systems, and embedded instrumentation.</span>
+        <span lang="pt" data-i18n="pt">Projeto mecânico, prototipagem física, térmica, instrumentação embarcada e software de sistemas.</span>
+        <span lang="en" data-i18n="en">Mechanical design, physical prototyping, thermal systems, embedded instrumentation, and systems software.</span>
       </p>
 
-      <!-- Mobile thumb-friendly CTAs (< 960px) -->
+      <!-- Mobile direct email + thumb-friendly CTAs (< 960px) -->
+      <a class="mobile-email-link" href="mailto:eng.jomanoel@gmail.com">
+        <svg class="btn-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <rect x="1.5" y="3" width="13" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+          <path d="M2 4l6 4.6L14 4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+        </svg>
+        <span>eng.jomanoel@gmail.com</span>
+      </a>
+
       <div class="mobile-cta-row">
         <a class="cta-btn cta-btn--primary" href="https://github.com/eng-jomanoel" target="_blank" rel="noopener noreferrer">
           <svg class="btn-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
@@ -101,9 +110,15 @@
             <span lang="en" data-i18n="en">Email copied</span>
           </span>
           <span class="copy-label-error">
-            <span lang="pt" data-i18n="pt">Copie manualmente</span>
-            <span lang="en" data-i18n="en">Copy manually</span>
+            <span>eng.jomanoel@gmail.com</span>
           </span>
+        </button>
+        <button type="button" class="cta-btn cta-btn--ghost cta-btn--full" data-print-dossier>
+          <svg class="btn-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" d="M4.5 5.5V2h7v3.5M4.5 11.5H2.5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2M4.5 9h7v5h-7z"/>
+          </svg>
+          <span lang="pt" data-i18n="pt">Imprimir / PDF</span>
+          <span lang="en" data-i18n="en">Print / PDF</span>
         </button>
       </div>
 
@@ -148,13 +163,24 @@
                 <span lang="en" data-i18n="en">Copied</span>
               </span>
               <span class="copy-label-error">
-                <span lang="pt" data-i18n="pt">Erro</span>
-                <span lang="en" data-i18n="en">Failed</span>
+                <span lang="pt" data-i18n="pt">Usar link</span>
+                <span lang="en" data-i18n="en">Use link</span>
               </span>
             </button>
           </dd>
         </div>
       </dl>
+
+      <!-- Desktop PDF/print dossier action -->
+      <div class="rail-actions">
+        <button type="button" class="print-btn" data-print-dossier>
+          <svg class="btn-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" d="M4.5 5.5V2h7v3.5M4.5 11.5H2.5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2M4.5 9h7v5h-7z"/>
+          </svg>
+          <span lang="pt" data-i18n="pt">Imprimir / PDF</span>
+          <span lang="en" data-i18n="en">Print / PDF</span>
+        </button>
+      </div>
 
       <!-- Desktop quick-jump section index with IntersectionObserver scroll-spy -->
       <nav class="rail-nav" aria-label="Índice da página / Section index">
@@ -175,10 +201,7 @@
           <li>
             <a class="rail-nav-link" href="#prj-01" data-nav-target="prj-01">
               <span class="nav-code">01</span>
-              <span class="nav-label">
-                <span lang="pt" data-i18n="pt">CNC PCBs</span>
-                <span lang="en" data-i18n="en">CNC PCBs</span>
-              </span>
+              <span class="nav-label">CNC PCBs</span>
             </a>
           </li>
           <li>
@@ -206,8 +229,17 @@
             </a>
           </li>
           <li>
-            <a class="rail-nav-link" href="#escopo" data-nav-target="escopo">
+            <a class="rail-nav-link" href="#repositorios" data-nav-target="repositorios">
               <span class="nav-code">05</span>
+              <span class="nav-label">
+                <span lang="pt" data-i18n="pt">Repositórios</span>
+                <span lang="en" data-i18n="en">Repositories</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="rail-nav-link" href="#escopo" data-nav-target="escopo">
+              <span class="nav-code">06</span>
               <span class="nav-label">
                 <span lang="pt" data-i18n="pt">Escopo Técnico</span>
                 <span lang="en" data-i18n="en">Technical Scope</span>
@@ -218,18 +250,20 @@
       </nav>
     </aside>
 
-    <!-- Mobile horizontal scrollable jump pills (< 960px) -->
+    <!-- Mobile horizontal jump pills (< 960px, all >= 44x44px) -->
     <nav class="mobile-pills" aria-label="Navegação rápida / Quick jump">
-      <a class="pill-link is-active" href="#prj-01" data-nav-target="prj-01">CNC</a>
-      <a class="pill-link" href="#prj-02" data-nav-target="prj-02">
-        <span lang="pt" data-i18n="pt">Geotérmico</span>
-        <span lang="en" data-i18n="en">Geothermal</span>
+      <a class="pill-link is-active" href="#sobre" data-nav-target="sobre">
+        <span lang="pt" data-i18n="pt">Sobre</span>
+        <span lang="en" data-i18n="en">About</span>
       </a>
-      <a class="pill-link" href="#prj-03" data-nav-target="prj-03">
-        <span lang="pt" data-i18n="pt">Força G</span>
-        <span lang="en" data-i18n="en">G-Force</span>
+      <a class="pill-link" href="#projetos" data-nav-target="prj-01">
+        <span lang="pt" data-i18n="pt">Projetos</span>
+        <span lang="en" data-i18n="en">Projects</span>
       </a>
-      <a class="pill-link" href="#prj-04" data-nav-target="prj-04">Whisper</a>
+      <a class="pill-link" href="#repositorios" data-nav-target="repositorios">
+        <span lang="pt" data-i18n="pt">Repos</span>
+        <span lang="en" data-i18n="en">Repos</span>
+      </a>
       <a class="pill-link" href="#escopo" data-nav-target="escopo">
         <span lang="pt" data-i18n="pt">Escopo</span>
         <span lang="en" data-i18n="en">Scope</span>
@@ -237,7 +271,22 @@
     </nav>
 
     <main id="conteudo-principal" class="workbench-main">
-      <!-- 00 About -->
+      <!-- Print-only header block -->
+      <div class="print-header">
+        <div>
+          <p class="print-kicker">
+            <span lang="pt" data-i18n="pt">Engenharia Mecânica — UFPI · Teresina, PI</span>
+            <span lang="en" data-i18n="en">Mechanical Engineering — UFPI · Teresina, PI</span>
+          </p>
+          <p class="print-name">João Manoel Silva Cavalcante</p>
+        </div>
+        <div class="print-contact">
+          <span>github.com/eng-jomanoel</span>
+          <span>eng.jomanoel@gmail.com</span>
+        </div>
+      </div>
+
+      <!-- 00 About (compact so PRJ-01 CNC proof appears high above the fold) -->
       <section id="sobre" class="content-section about-section" data-section="sobre" aria-labelledby="about-heading">
         <div class="section-header">
           <h2 id="about-heading">
@@ -245,53 +294,23 @@
             <span lang="pt" data-i18n="pt">Sobre</span>
             <span lang="en" data-i18n="en">About</span>
           </h2>
+          <span class="section-codename">HIBANA</span>
         </div>
 
         <div class="about-card">
-          <div class="about-prose">
-            <p>
-              <span lang="pt" data-i18n="pt">Estudante de Engenharia Mecânica na Universidade Federal do Piauí (UFPI), em Teresina. Meu trabalho une projeto CAD/CAM no Fusion 360, dimensionamento térmico com memorial de cálculo e lista de materiais (BOM) e montagem física em bancada — como a mini router CNC cartesiana voltada à fresagem de PCBs.</span>
-              <span lang="en" data-i18n="en">Mechanical Engineering student at the Federal University of Piauí (UFPI), in Teresina. My work combines CAD/CAM design in Fusion 360, thermal sizing with calculation reports and bills of materials (BOM), and physical benchtop assembly — such as a Cartesian mini CNC router for PCB milling.</span>
-            </p>
-            <p>
-              <span lang="pt" data-i18n="pt">Na frente de instrumentação e software, desenvolvo sistemas embarcados em C/C++ para aquisição triaxial de aceleração e ferramentas CLI em Python com FFmpeg e OpenAI Whisper para processamento local. Priorizo manufaturabilidade, documentação técnica objetiva e execução verificável.</span>
-              <span lang="en" data-i18n="en">Across instrumentation and software, I build embedded C/C++ systems for triaxial acceleration logging and Python CLI tools pairing FFmpeg and OpenAI Whisper for local batch processing. I prioritize manufacturability, objective technical documentation, and verifiable execution.</span>
-            </p>
-          </div>
-
-          <dl class="about-facts">
-            <div class="about-fact-item">
-              <dt>
-                <span lang="pt" data-i18n="pt">Formação</span>
-                <span lang="en" data-i18n="en">Education</span>
-              </dt>
-              <dd>
-                <span lang="pt" data-i18n="pt">Engenharia Mecânica — UFPI</span>
-                <span lang="en" data-i18n="en">Mechanical Engineering — UFPI</span>
-              </dd>
-            </div>
-            <div class="about-fact-item">
-              <dt>
-                <span lang="pt" data-i18n="pt">Frente de Trabalho</span>
-                <span lang="en" data-i18n="en">Focus Areas</span>
-              </dt>
-              <dd>
-                <span lang="pt" data-i18n="pt">CAD/CAM · Térmica · Embarcados · CLI</span>
-                <span lang="en" data-i18n="en">CAD/CAM · Thermal · Embedded · CLI</span>
-              </dd>
-            </div>
-            <div class="about-fact-item">
-              <dt>
-                <span lang="pt" data-i18n="pt">Base Técnica</span>
-                <span lang="en" data-i18n="en">Core Tools</span>
-              </dt>
-              <dd>Fusion 360 · C/C++ · Python · FFmpeg</dd>
-            </div>
-          </dl>
+          <p class="about-summary">
+            <span lang="pt" data-i18n="pt">Estudante de Engenharia Mecânica na UFPI (Teresina, PI). Uno projeto CAD/CAM no Fusion 360, dimensionamento térmico com memorial de cálculo e BOM, montagem física em bancada e software técnico em C/C++, Rust e Python — priorizando manufaturabilidade e execução verificável.</span>
+            <span lang="en" data-i18n="en">Mechanical Engineering student at UFPI (Teresina, PI). I combine Fusion 360 CAD/CAM design, thermal sizing with calculation reports and BOMs, physical benchtop assembly, and technical software in C/C++, Rust, and Python — prioritizing manufacturability and verifiable execution.</span>
+          </p>
+          <p class="about-availability">
+            <span class="availability-dot" aria-hidden="true"></span>
+            <span lang="pt" data-i18n="pt">Aberto a oportunidades de estágio e júnior em Engenharia Mecânica, Projeto CAD/CAM, Mecatrônica ou Sistemas Embarcados.</span>
+            <span lang="en" data-i18n="en">Open to internship and entry-level roles in Mechanical Engineering, CAD/CAM Design, Mechatronics, or Embedded Systems.</span>
+          </p>
         </div>
       </section>
 
-      <!-- 01–04 Projects -->
+      <!-- 01–04 Selected Projects -->
       <section id="projetos" class="content-section" aria-labelledby="projects-heading">
         <div class="section-header">
           <h2 id="projects-heading">
@@ -299,11 +318,40 @@
             <span lang="pt" data-i18n="pt">Projetos Selecionados</span>
             <span lang="en" data-i18n="en">Selected Projects</span>
           </h2>
-          <span class="section-count">04</span>
+          <span class="section-count" id="projects-count">04</span>
         </div>
 
+        <!-- Accessible discipline filter pills -->
+        <div class="filter-bar" role="group" aria-label="Filtrar projetos por disciplina / Filter projects by discipline">
+          <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">
+            <span lang="pt" data-i18n="pt">Todos</span>
+            <span lang="en" data-i18n="en">All</span>
+            <span class="filter-count">4</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="mech" aria-pressed="false">
+            <span lang="pt" data-i18n="pt">Mecânica &amp; Térmica</span>
+            <span lang="en" data-i18n="en">Mechanical &amp; Thermal</span>
+            <span class="filter-count">2</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="embedded" aria-pressed="false">
+            <span lang="pt" data-i18n="pt">Embarcados &amp; Sistemas</span>
+            <span lang="en" data-i18n="en">Embedded &amp; Systems</span>
+            <span class="filter-count">2</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="cli" aria-pressed="false">
+            <span lang="pt" data-i18n="pt">Automação / CLI</span>
+            <span lang="en" data-i18n="en">Automation / CLI</span>
+            <span class="filter-count">1</span>
+          </button>
+        </div>
+
+        <p class="filter-repo-note" id="filter-repo-note" hidden>
+          <span lang="pt" data-i18n="pt">Veja também os repositórios C/Rust de hardware e driver Linux destacados em <a href="#repositorios">05 Repositórios</a>.</span>
+          <span lang="en" data-i18n="en">See also the highlighted C/Rust hardware &amp; Linux driver repositories in <a href="#repositorios">05 Repositories</a>.</span>
+        </p>
+
         <!-- PRJ-01 Featured -->
-        <article id="prj-01" class="project-card project-card--featured" data-section="prj-01">
+        <article id="prj-01" class="project-card project-card--featured" data-section="prj-01" data-categories="mech embedded">
           <div class="card-top">
             <span class="card-index">PRJ-01</span>
             <span class="card-type">
@@ -318,8 +366,8 @@
           </h3>
 
           <p class="card-description">
-            <span lang="pt" data-i18n="pt">Projeto mecânico completo no Fusion 360 e montagem física em bancada de uma mini router CNC cartesiana voltada à fresagem de placas de circuito impresso (PCBs) e prototipagem rápida. Desenvolvimento guiado por rigidez estrutural, repetibilidade de posicionamento XYZ e facilidade de fabricação.</span>
-            <span lang="en" data-i18n="en">Full mechanical design in Fusion 360 and physical benchtop assembly of a Cartesian mini CNC router for printed circuit board (PCB) milling and rapid prototyping. Engineered for structural stiffness, XYZ positioning repeatability, and manufacturability.</span>
+            <span lang="pt" data-i18n="pt">Projeto paramétrico no Fusion 360 e montagem física em bancada de uma mini router CNC cartesiana voltada à fresagem de placas de circuito impresso (PCBs) e prototipagem rápida.</span>
+            <span lang="en" data-i18n="en">Parametric Fusion 360 design and physical benchtop assembly of a Cartesian mini CNC router for printed circuit board (PCB) milling and rapid prototyping.</span>
           </p>
 
           <!-- Mobile-only tabbed CAD | Bancada switcher (< 960px) -->
@@ -362,17 +410,20 @@
                 class="media-trigger"
                 data-lightbox-src="assets/img/cnc-cad.jpg"
                 data-lightbox-kind="cad"
+                data-lightbox-index="0"
                 data-lightbox-alt="Modelo CAD 3D da Mini Router CNC Cartesiana para PCBs no Fusion 360"
                 data-lightbox-caption-pt="PRJ-01 · Fig. 1 — Modelo CAD 3D no Fusion 360 (pórtico, guias lineares, fusos e suporte do spindle)"
                 data-lightbox-caption-en="PRJ-01 · Fig. 1 — 3D CAD Model in Fusion 360 (gantry, linear rails, leadscrews, and spindle mount)"
                 aria-label="Ampliar Fig. 1 — Modelo CAD (Fusion 360) / Enlarge Fig. 1 — CAD Model (Fusion 360)"
               >
-                <img
-                  src="assets/img/cnc-cad.jpg"
-                  alt="Modelo CAD 3D da Mini Router CNC Cartesiana para PCBs no Fusion 360, com estrutura em perfis de alumínio, cantoneiras impressas em 3D, guias lineares, fusos de avanço, motores de passo NEMA-17, mesa usinada e suporte do spindle"
-                  loading="eager"
-                  decoding="async"
-                >
+                <span class="cad-plate">
+                  <img
+                    src="assets/img/cnc-cad.jpg"
+                    alt="Modelo CAD 3D da Mini Router CNC Cartesiana para PCBs no Fusion 360, com estrutura em perfis de alumínio, cantoneiras impressas em 3D, guias lineares, fusos de avanço, motores de passo NEMA-17, mesa usinada e suporte do spindle"
+                    loading="eager"
+                    decoding="async"
+                  >
+                </span>
                 <span class="zoom-indicator" aria-hidden="true">
                   <svg viewBox="0 0 16 16" width="13" height="13">
                     <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
@@ -411,6 +462,7 @@
                 class="media-trigger"
                 data-lightbox-src="assets/img/cnc-bench.jpg"
                 data-lightbox-kind="bench"
+                data-lightbox-index="1"
                 data-lightbox-alt="Montagem física em bancada da Mini Router CNC Cartesiana para PCBs"
                 data-lightbox-caption-pt="PRJ-01 · Fig. 2 — Montagem física em bancada (perfis de alumínio, peças impressas em 3D, motores NEMA-17 e controladora)"
                 data-lightbox-caption-en="PRJ-01 · Fig. 2 — Physical benchtop build (aluminum extrusions, 3D-printed parts, NEMA-17 steppers, and controller)"
@@ -448,52 +500,69 @@
             </figure>
           </div>
 
-          <dl class="card-specs card-specs--featured">
-            <div class="spec-item">
-              <dt>
-                <span lang="pt" data-i18n="pt">Área</span>
-                <span lang="en" data-i18n="en">Area</span>
-              </dt>
-              <dd>
-                <span lang="pt" data-i18n="pt">Projeto Mecânico · CAD/CAM</span>
-                <span lang="en" data-i18n="en">Mechanical Design · CAD/CAM</span>
-              </dd>
+          <details class="case-study">
+            <summary class="case-study-summary">
+              <span class="summary-chevron" aria-hidden="true">▸</span>
+              <span lang="pt" data-i18n="pt">Ver ficha técnica</span>
+              <span lang="en" data-i18n="en">View technical brief</span>
+            </summary>
+            <div class="case-study-body case-study-body--featured">
+              <div class="case-field">
+                <h4>
+                  <span lang="pt" data-i18n="pt">Objetivo</span>
+                  <span lang="en" data-i18n="en">Objective</span>
+                </h4>
+                <p>
+                  <span lang="pt" data-i18n="pt">Projetar e montar uma estrutura cartesiana rígida e replicável para fresagem de PCBs e prototipagem leve em bancada, priorizando alinhamento dos eixos XYZ e manutenção simples.</span>
+                  <span lang="en" data-i18n="en">Design and assemble a rigid, replicable Cartesian frame for PCB milling and light benchtop prototyping, prioritizing XYZ axis alignment and straightforward maintenance.</span>
+                </p>
+              </div>
+              <div class="case-field">
+                <h4>
+                  <span lang="pt" data-i18n="pt">Execução &amp; Decisões</span>
+                  <span lang="en" data-i18n="en">Execution &amp; Decisions</span>
+                </h4>
+                <p>
+                  <span lang="pt" data-i18n="pt">Modelagem paramétrica completa no Fusion 360 combinando perfis de alumínio, cantoneiras e suportes impressos em 3D, guias lineares, fusos trapezoidais e acionamento por motores de passo NEMA-17 para reduzir folgas e facilitar ajustes de montagem.</span>
+                  <span lang="en" data-i18n="en">Full parametric assembly in Fusion 360 pairing aluminum extrusions, 3D-printed brackets and mounts, linear rails, trapezoidal leadscrews, and NEMA-17 stepper actuation to limit backlash and simplify assembly adjustment.</span>
+                </p>
+              </div>
+              <div class="case-field">
+                <h4>
+                  <span lang="pt" data-i18n="pt">Entregáveis / Verificação</span>
+                  <span lang="en" data-i18n="en">Deliverables / Verification</span>
+                </h4>
+                <p>
+                  <span lang="pt" data-i18n="pt">Conjunto CAD 3D (Fig. 1) e estrutura física montada em bancada com mesa de trabalho e placa controladora (Fig. 2), prontas para inspeção visual e validação de alinhamento mecânico.</span>
+                  <span lang="en" data-i18n="en">3D CAD assembly (Fig. 1) and physical benchtop frame with work bed and controller board (Fig. 2), ready for visual inspection and mechanical alignment verification.</span>
+                </p>
+              </div>
+              <p class="case-note">
+                <span lang="pt" data-i18n="pt">Documentação técnica disponível sob solicitação (ex.: arquivos CAD / memorial / BOM).</span>
+                <span lang="en" data-i18n="en">Technical documentation available on request (e.g., CAD files / calc sheet / BOM).</span>
+              </p>
             </div>
-            <div class="spec-item">
-              <dt>
-                <span lang="pt" data-i18n="pt">Ferramentas</span>
-                <span lang="en" data-i18n="en">Tools</span>
-              </dt>
-              <dd>Fusion 360, impressão 3D, perfis de alumínio, NEMA-17</dd>
-            </div>
-            <div class="spec-item">
-              <dt>
-                <span lang="pt" data-i18n="pt">Foco</span>
-                <span lang="en" data-i18n="en">Focus</span>
-              </dt>
-              <dd>
-                <span lang="pt" data-i18n="pt">Rigidez do pórtico, repetibilidade XYZ e fresagem de PCBs</span>
-                <span lang="en" data-i18n="en">Gantry stiffness, XYZ repeatability, and PCB milling</span>
-              </dd>
-            </div>
-          </dl>
+          </details>
 
-          <ul class="tag-list" aria-label="Tecnologias e tópicos">
-            <li>Fusion 360</li>
-            <li>CAD/CAM</li>
-            <li>CNC</li>
-            <li>PCB</li>
-            <li>
-              <span lang="pt" data-i18n="pt">Montagem Física</span>
-              <span lang="en" data-i18n="en">Physical Build</span>
-            </li>
-          </ul>
+          <div class="card-footer-strip">
+            <ul class="tag-list" aria-label="Tecnologias e tópicos">
+              <li>Fusion 360</li>
+              <li>CAD/CAM</li>
+              <li>CNC</li>
+              <li>PCB</li>
+              <li>NEMA-17</li>
+              <li>
+                <span lang="pt" data-i18n="pt">Montagem Física</span>
+                <span lang="en" data-i18n="en">Physical Build</span>
+              </li>
+            </ul>
+          </div>
         </article>
 
-        <!-- PRJ-02, PRJ-03, PRJ-04 Grid -->
-        <div class="secondary-projects-grid">
+        <!-- PRJ-02, PRJ-03, PRJ-04 Grid (aligned horizontal baselines) -->
+        <div class="secondary-projects-grid" id="secondary-grid">
           <!-- PRJ-02 -->
-          <article id="prj-02" class="project-card" data-section="prj-02">
+          <article id="prj-02" class="project-card" data-section="prj-02" data-categories="mech">
             <div class="card-top">
               <span class="card-index">PRJ-02</span>
               <span class="card-type">
@@ -503,63 +572,120 @@
             </div>
 
             <h3 class="card-title">
-              <span lang="pt" data-i18n="pt">Protótipo de Trocador de Calor Geotérmico Ar-Solo (UFPI)</span>
-              <span lang="en" data-i18n="en">Air-to-Ground Geothermal Heat Exchanger Prototype (UFPI)</span>
+              <span lang="pt" data-i18n="pt">Trocador de Calor Geotérmico Ar-Solo (UFPI)</span>
+              <span lang="en" data-i18n="en">Air-to-Ground Geothermal Heat Exchanger (UFPI)</span>
             </h3>
 
+            <!-- Monoline conceptual schematic (zero invented metrics) -->
+            <figure class="card-schematic">
+              <svg class="schematic-svg" viewBox="0 0 360 96" role="img" aria-label="Esquema conceitual: ar ambiente para duto enterrado, troca térmica passiva e ar resfriado">
+                <defs>
+                  <marker id="arr-teal-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M0 1L7 4L0 7" fill="none" stroke="#2aa198" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </marker>
+                </defs>
+                <!-- Soil horizon line -->
+                <line x1="8" y1="62" x2="352" y2="62" stroke="#13424e" stroke-width="1" stroke-dasharray="4 3"/>
+                <g fill="none" stroke-width="1.25">
+                  <rect x="6" y="22" width="76" height="32" rx="3" stroke="#93a1a1" fill="#00171d"/>
+                  <rect x="100" y="22" width="160" height="32" rx="3" stroke="#3b82f6" fill="#00171d"/>
+                  <rect x="278" y="22" width="76" height="32" rx="3" stroke="#2aa198" fill="#00171d"/>
+                </g>
+                <!-- Flow arrows -->
+                <line x1="82" y1="38" x2="98" y2="38" stroke="#2aa198" stroke-width="1.3" marker-end="url(#arr-teal-2)"/>
+                <line x1="260" y1="38" x2="276" y2="38" stroke="#2aa198" stroke-width="1.3" marker-end="url(#arr-teal-2)"/>
+                <!-- Ground thermal exchange ticks -->
+                <path d="M138 54v14M180 54v14M222 54v14" stroke="#3b82f6" stroke-width="1.1" stroke-dasharray="2 2"/>
+                <!-- PT labels -->
+                <g data-i18n="pt" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="middle">
+                  <text x="44" y="36" fill="#eee8d5">Ar</text>
+                  <text x="44" y="47" fill="#93a1a1">ambiente</text>
+                  <text x="180" y="36" fill="#eee8d5">Duto enterrado</text>
+                  <text x="180" y="47" fill="#93a1a1">inércia do solo</text>
+                  <text x="316" y="36" fill="#eee8d5">Ar</text>
+                  <text x="316" y="47" fill="#2aa198">resfriado</text>
+                  <text x="180" y="81" fill="#657b83" font-size="8.2">troca térmica passiva</text>
+                </g>
+                <!-- EN labels -->
+                <g data-i18n="en" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="middle">
+                  <text x="44" y="36" fill="#eee8d5">Ambient</text>
+                  <text x="44" y="47" fill="#93a1a1">air</text>
+                  <text x="180" y="36" fill="#eee8d5">Buried duct</text>
+                  <text x="180" y="47" fill="#93a1a1">soil inertia</text>
+                  <text x="316" y="36" fill="#eee8d5">Cooled</text>
+                  <text x="316" y="47" fill="#2aa198">air</text>
+                  <text x="180" y="81" fill="#657b83" font-size="8.2">passive heat exchange</text>
+                </g>
+              </svg>
+              <figcaption class="schematic-caption">
+                <span lang="pt" data-i18n="pt">Esquema conceitual · protótipo acadêmico</span>
+                <span lang="en" data-i18n="en">Conceptual schematic · academic prototype</span>
+              </figcaption>
+            </figure>
+
             <p class="card-description">
-              <span lang="pt" data-i18n="pt">Dimensionamento térmico, memorial de cálculo, lista de materiais (BOM) e prototipagem de um trocador de calor geotérmico ar-solo desenvolvido na UFPI para avaliar o resfriamento passivo do ar aproveitando a inércia térmica do solo.</span>
-              <span lang="en" data-i18n="en">Thermal sizing, calculation report, bill of materials (BOM), and prototyping of an air-to-ground geothermal heat exchanger developed at UFPI to evaluate passive air cooling using soil thermal inertia.</span>
+              <span lang="pt" data-i18n="pt">Dimensionamento térmico, memorial de cálculo, BOM e prototipagem para avaliar o resfriamento passivo do ar usando a inércia térmica do solo.</span>
+              <span lang="en" data-i18n="en">Thermal sizing, calculation report, BOM, and prototyping to evaluate passive air cooling via soil thermal inertia.</span>
             </p>
 
-            <dl class="card-specs">
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Área</span>
-                  <span lang="en" data-i18n="en">Area</span>
-                </dt>
-                <dd>
-                  <span lang="pt" data-i18n="pt">Transferência de Calor · Termodinâmica</span>
-                  <span lang="en" data-i18n="en">Heat Transfer · Thermodynamics</span>
-                </dd>
+            <details class="case-study">
+              <summary class="case-study-summary">
+                <span class="summary-chevron" aria-hidden="true">▸</span>
+                <span lang="pt" data-i18n="pt">Ver ficha técnica</span>
+                <span lang="en" data-i18n="en">View technical brief</span>
+              </summary>
+              <div class="case-study-body">
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Objetivo</span>
+                    <span lang="en" data-i18n="en">Objective</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Avaliar o pré-resfriamento passivo do ar aproveitando a estabilidade térmica do subsolo em contexto acadêmico na UFPI.</span>
+                    <span lang="en" data-i18n="en">Evaluate passive air pre-cooling using subsoil thermal stability in an academic UFPI project.</span>
+                  </p>
+                </div>
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Execução &amp; Decisões</span>
+                    <span lang="en" data-i18n="en">Execution &amp; Decisions</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Elaboração de memorial de cálculo térmico, seleção de materiais e lista de materiais (BOM) orientados à viabilidade construtiva do protótipo.</span>
+                    <span lang="en" data-i18n="en">Thermal calculation sheet, material selection, and bill of materials (BOM) focused on buildability of the prototype.</span>
+                  </p>
+                </div>
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Entregáveis / Verificação</span>
+                    <span lang="en" data-i18n="en">Deliverables / Verification</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Memorial de cálculo, BOM estruturada e concepção construtiva do protótipo geotérmico ar-solo.</span>
+                    <span lang="en" data-i18n="en">Calculation report, structured BOM, and build concept for the air-to-ground prototype.</span>
+                  </p>
+                </div>
+                <p class="case-note">
+                  <span lang="pt" data-i18n="pt">Documentação técnica disponível sob solicitação (ex.: arquivos CAD / memorial / BOM).</span>
+                  <span lang="en" data-i18n="en">Technical documentation available on request (e.g., CAD files / calc sheet / BOM).</span>
+                </p>
               </div>
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Ferramentas</span>
-                  <span lang="en" data-i18n="en">Tools</span>
-                </dt>
-                <dd>
-                  <span lang="pt" data-i18n="pt">Memorial de cálculo, BOM, prototipagem física</span>
-                  <span lang="en" data-i18n="en">Calculation sheet, BOM, physical prototyping</span>
-                </dd>
-              </div>
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Foco</span>
-                  <span lang="en" data-i18n="en">Focus</span>
-                </dt>
-                <dd>
-                  <span lang="pt" data-i18n="pt">Resfriamento passivo do ar e inércia térmica do solo</span>
-                  <span lang="en" data-i18n="en">Passive air cooling and soil thermal inertia</span>
-                </dd>
-              </div>
-            </dl>
+            </details>
 
-            <ul class="tag-list" aria-label="Tecnologias e tópicos">
-              <li>UFPI</li>
-              <li>
-                <span lang="pt" data-i18n="pt">Transferência de Calor</span>
-                <span lang="en" data-i18n="en">Heat Transfer</span>
-              </li>
-              <li>
-                <span lang="pt" data-i18n="pt">Prototipagem</span>
-                <span lang="en" data-i18n="en">Prototyping</span>
-              </li>
-            </ul>
+            <div class="card-footer-strip">
+              <ul class="tag-list" aria-label="Tecnologias e tópicos">
+                <li>UFPI</li>
+                <li>
+                  <span lang="pt" data-i18n="pt">Termodinâmica</span>
+                  <span lang="en" data-i18n="en">Thermodynamics</span>
+                </li>
+                <li>BOM</li>
+              </ul>
+            </div>
           </article>
 
           <!-- PRJ-03 -->
-          <article id="prj-03" class="project-card" data-section="prj-03">
+          <article id="prj-03" class="project-card" data-section="prj-03" data-categories="embedded">
             <div class="card-top">
               <span class="card-index">PRJ-03</span>
               <span class="card-type">
@@ -573,59 +699,117 @@
               <span lang="en" data-i18n="en">Embedded G-Force Measurement System</span>
             </h3>
 
+            <!-- Monoline signal pipeline schematic -->
+            <figure class="card-schematic">
+              <svg class="schematic-svg" viewBox="0 0 360 96" role="img" aria-label="Diagrama de blocos: acelerômetro triaxial para MCU C/C++, filtragem e registro de log">
+                <defs>
+                  <marker id="arr-teal-3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M0 1L7 4L0 7" fill="none" stroke="#2aa198" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </marker>
+                </defs>
+                <g fill="#00171d" stroke-width="1.25">
+                  <rect x="6" y="25" width="80" height="36" rx="3" stroke="#93a1a1"/>
+                  <rect x="102" y="25" width="76" height="36" rx="3" stroke="#3b82f6"/>
+                  <rect x="194" y="25" width="72" height="36" rx="3" stroke="#3b82f6"/>
+                  <rect x="282" y="25" width="72" height="36" rx="3" stroke="#2aa198"/>
+                </g>
+                <line x1="86" y1="43" x2="100" y2="43" stroke="#2aa198" stroke-width="1.3" marker-end="url(#arr-teal-3)"/>
+                <line x1="178" y1="43" x2="192" y2="43" stroke="#2aa198" stroke-width="1.3" marker-end="url(#arr-teal-3)"/>
+                <line x1="266" y1="43" x2="280" y2="43" stroke="#2aa198" stroke-width="1.3" marker-end="url(#arr-teal-3)"/>
+                <!-- Axis hint -->
+                <path d="M22 76h14M22 76v-9M22 76l7-5" stroke="#657b83" stroke-width="1" stroke-linecap="round"/>
+                <g font-family="IBM Plex Mono, monospace" font-size="7.6" fill="#657b83">
+                  <text x="41" y="79">X·Y·Z</text>
+                </g>
+                <!-- PT labels -->
+                <g data-i18n="pt" font-family="IBM Plex Mono, monospace" font-size="8.6" text-anchor="middle">
+                  <text x="46" y="40" fill="#eee8d5">Acelerômetro</text>
+                  <text x="46" y="51" fill="#93a1a1">triaxial</text>
+                  <text x="140" y="40" fill="#eee8d5">MCU</text>
+                  <text x="140" y="51" fill="#3b82f6">C/C++</text>
+                  <text x="230" y="46" fill="#eee8d5">Filtragem</text>
+                  <text x="318" y="40" fill="#eee8d5">Registro</text>
+                  <text x="318" y="51" fill="#2aa198">Log</text>
+                </g>
+                <!-- EN labels -->
+                <g data-i18n="en" font-family="IBM Plex Mono, monospace" font-size="8.6" text-anchor="middle">
+                  <text x="46" y="40" fill="#eee8d5">Triaxial</text>
+                  <text x="46" y="51" fill="#93a1a1">accel.</text>
+                  <text x="140" y="40" fill="#eee8d5">MCU</text>
+                  <text x="140" y="51" fill="#3b82f6">C/C++</text>
+                  <text x="230" y="46" fill="#eee8d5">Filtering</text>
+                  <text x="318" y="40" fill="#eee8d5">Data</text>
+                  <text x="318" y="51" fill="#2aa198">Log</text>
+                </g>
+              </svg>
+              <figcaption class="schematic-caption">
+                <span lang="pt" data-i18n="pt">Fluxo de instrumentação · aquisição embarcada</span>
+                <span lang="en" data-i18n="en">Instrumentation pipeline · embedded acquisition</span>
+              </figcaption>
+            </figure>
+
             <p class="card-description">
-              <span lang="pt" data-i18n="pt">Unidade embarcada de instrumentação e telemetria voltada à aquisição, filtragem e registro em tempo real de aceleração triaxial (força G) para suporte a ensaios mecânicos dinâmicos.</span>
-              <span lang="en" data-i18n="en">Embedded instrumentation and telemetry unit for real-time triaxial acceleration (G-force) acquisition, filtering, and logging to support dynamic mechanical testing.</span>
+              <span lang="pt" data-i18n="pt">Unidade embarcada voltada à aquisição, filtragem e registro em tempo real de aceleração triaxial (força G) em ensaios dinâmicos.</span>
+              <span lang="en" data-i18n="en">Embedded unit for real-time triaxial acceleration (G-force) acquisition, filtering, and logging in dynamic tests.</span>
             </p>
 
-            <dl class="card-specs">
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Área</span>
-                  <span lang="en" data-i18n="en">Area</span>
-                </dt>
-                <dd>
-                  <span lang="pt" data-i18n="pt">Sistemas Embarcados · Acelerometria</span>
-                  <span lang="en" data-i18n="en">Embedded Systems · Accelerometry</span>
-                </dd>
+            <details class="case-study">
+              <summary class="case-study-summary">
+                <span class="summary-chevron" aria-hidden="true">▸</span>
+                <span lang="pt" data-i18n="pt">Ver ficha técnica</span>
+                <span lang="en" data-i18n="en">View technical brief</span>
+              </summary>
+              <div class="case-study-body">
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Objetivo</span>
+                    <span lang="en" data-i18n="en">Objective</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Capturar e registrar variações de aceleração triaxial para apoiar análise de comportamento em ensaios mecânicos dinâmicos.</span>
+                    <span lang="en" data-i18n="en">Capture and log triaxial acceleration signals to support behavior analysis during dynamic mechanical testing.</span>
+                  </p>
+                </div>
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Execução &amp; Decisões</span>
+                    <span lang="en" data-i18n="en">Execution &amp; Decisions</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Firmware em C/C++ integrando leitura inercial, etapa de filtragem de sinal e gravação contínua de registros para inspeção posterior.</span>
+                    <span lang="en" data-i18n="en">C/C++ firmware integrating inertial sensing, signal filtering, and continuous data logging for post-test inspection.</span>
+                  </p>
+                </div>
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Entregáveis / Verificação</span>
+                    <span lang="en" data-i18n="en">Deliverables / Verification</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Cadeia completa de aquisição e registro de força G; integra a mesma base C/C++ e baixo nível demonstrada nos <a href="#repositorios">drivers Linux/HID</a>.</span>
+                    <span lang="en" data-i18n="en">End-to-end G-force acquisition and logging chain; shares the same low-level C/C++ foundation shown in the <a href="#repositorios">Linux/HID drivers</a>.</span>
+                  </p>
+                </div>
               </div>
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Ferramentas</span>
-                  <span lang="en" data-i18n="en">Tools</span>
-                </dt>
-                <dd>
-                  <span lang="pt" data-i18n="pt">C/C++, sensores inerciais, registro de dados</span>
-                  <span lang="en" data-i18n="en">C/C++, inertial sensors, data logging</span>
-                </dd>
-              </div>
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Foco</span>
-                  <span lang="en" data-i18n="en">Focus</span>
-                </dt>
-                <dd>
-                  <span lang="pt" data-i18n="pt">Aquisição triaxial em tempo real para ensaios dinâmicos</span>
-                  <span lang="en" data-i18n="en">Real-time triaxial acquisition for dynamic tests</span>
-                </dd>
-              </div>
-            </dl>
+            </details>
 
-            <ul class="tag-list" aria-label="Tecnologias e tópicos">
-              <li>C/C++</li>
-              <li>
-                <span lang="pt" data-i18n="pt">Acelerometria</span>
-                <span lang="en" data-i18n="en">Accelerometry</span>
-              </li>
-              <li>
-                <span lang="pt" data-i18n="pt">Instrumentação</span>
-                <span lang="en" data-i18n="en">Instrumentation</span>
-              </li>
-            </ul>
+            <div class="card-footer-strip">
+              <ul class="tag-list" aria-label="Tecnologias e tópicos">
+                <li>C/C++</li>
+                <li>
+                  <span lang="pt" data-i18n="pt">Acelerometria</span>
+                  <span lang="en" data-i18n="en">Accelerometry</span>
+                </li>
+                <li>
+                  <span lang="pt" data-i18n="pt">Telemetria</span>
+                  <span lang="en" data-i18n="en">Telemetry</span>
+                </li>
+              </ul>
+            </div>
           </article>
 
           <!-- PRJ-04 -->
-          <article id="prj-04" class="project-card" data-section="prj-04">
+          <article id="prj-04" class="project-card" data-section="prj-04" data-categories="cli">
             <div class="card-top">
               <span class="card-index">PRJ-04</span>
               <span class="card-type">
@@ -639,56 +823,216 @@
               <span lang="en" data-i18n="en">Transcription Pipeline (FFmpeg / Whisper)</span>
             </h3>
 
+            <!-- Monoline CLI pipeline schematic -->
+            <figure class="card-schematic">
+              <svg class="schematic-svg" viewBox="0 0 360 96" role="img" aria-label="Pipeline CLI: mídia de entrada para FFmpeg áudio, Whisper offline e saída CLI">
+                <defs>
+                  <marker id="arr-teal-4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M0 1L7 4L0 7" fill="none" stroke="#2aa198" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </marker>
+                </defs>
+                <g fill="#00171d" stroke-width="1.25">
+                  <rect x="6" y="25" width="76" height="36" rx="3" stroke="#93a1a1"/>
+                  <rect x="98" y="25" width="78" height="36" rx="3" stroke="#3b82f6"/>
+                  <rect x="192" y="25" width="80" height="36" rx="3" stroke="#3b82f6"/>
+                  <rect x="288" y="25" width="66" height="36" rx="3" stroke="#2aa198"/>
+                </g>
+                <line x1="82" y1="43" x2="96" y2="43" stroke="#2aa198" stroke-width="1.3" marker-end="url(#arr-teal-4)"/>
+                <line x1="176" y1="43" x2="190" y2="43" stroke="#2aa198" stroke-width="1.3" marker-end="url(#arr-teal-4)"/>
+                <line x1="272" y1="43" x2="286" y2="43" stroke="#2aa198" stroke-width="1.3" marker-end="url(#arr-teal-4)"/>
+                <!-- Batch indicator rail -->
+                <path d="M98 74h174" stroke="#13424e" stroke-width="1"/>
+                <!-- PT labels -->
+                <g data-i18n="pt" font-family="IBM Plex Mono, monospace" font-size="8.6" text-anchor="middle">
+                  <text x="44" y="40" fill="#eee8d5">Mídia</text>
+                  <text x="44" y="51" fill="#93a1a1">entrada</text>
+                  <text x="137" y="40" fill="#eee8d5">FFmpeg</text>
+                  <text x="137" y="51" fill="#3b82f6">áudio</text>
+                  <text x="232" y="40" fill="#eee8d5">Whisper</text>
+                  <text x="232" y="51" fill="#3b82f6">offline</text>
+                  <text x="321" y="40" fill="#eee8d5">Saída</text>
+                  <text x="321" y="51" fill="#2aa198">CLI</text>
+                  <text x="185" y="85" fill="#657b83" font-size="8">execução local em lote</text>
+                </g>
+                <!-- EN labels -->
+                <g data-i18n="en" font-family="IBM Plex Mono, monospace" font-size="8.6" text-anchor="middle">
+                  <text x="44" y="40" fill="#eee8d5">Input</text>
+                  <text x="44" y="51" fill="#93a1a1">media</text>
+                  <text x="137" y="40" fill="#eee8d5">FFmpeg</text>
+                  <text x="137" y="51" fill="#3b82f6">audio</text>
+                  <text x="232" y="40" fill="#eee8d5">Whisper</text>
+                  <text x="232" y="51" fill="#3b82f6">offline</text>
+                  <text x="321" y="40" fill="#eee8d5">CLI</text>
+                  <text x="321" y="51" fill="#2aa198">output</text>
+                  <text x="185" y="85" fill="#657b83" font-size="8">local batch execution</text>
+                </g>
+              </svg>
+              <figcaption class="schematic-caption">
+                <span lang="pt" data-i18n="pt">Pipeline CLI · processamento offline local</span>
+                <span lang="en" data-i18n="en">CLI pipeline · local offline processing</span>
+              </figcaption>
+            </figure>
+
             <p class="card-description">
-              <span lang="pt" data-i18n="pt">Pipeline automatizado em linha de comando combinando FFmpeg para extração, normalização e segmentação de áudio com OpenAI Whisper para transcrição local offline em lote.</span>
-              <span lang="en" data-i18n="en">Automated command-line pipeline pairing FFmpeg for audio extraction, normalization, and segmentation with OpenAI Whisper for local offline batch transcription.</span>
+              <span lang="pt" data-i18n="pt">CLI em Python combinando FFmpeg para extração e normalização de áudio com OpenAI Whisper para transcrição local offline em lote.</span>
+              <span lang="en" data-i18n="en">Python CLI pairing FFmpeg for audio extraction and normalization with OpenAI Whisper for local offline batch transcription.</span>
             </p>
 
-            <dl class="card-specs">
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Área</span>
-                  <span lang="en" data-i18n="en">Area</span>
-                </dt>
-                <dd>
-                  <span lang="pt" data-i18n="pt">Automação · Processamento Local</span>
-                  <span lang="en" data-i18n="en">Automation · Local Processing</span>
-                </dd>
+            <details class="case-study">
+              <summary class="case-study-summary">
+                <span class="summary-chevron" aria-hidden="true">▸</span>
+                <span lang="pt" data-i18n="pt">Ver ficha técnica</span>
+                <span lang="en" data-i18n="en">View technical brief</span>
+              </summary>
+              <div class="case-study-body">
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Objetivo</span>
+                    <span lang="en" data-i18n="en">Objective</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Eliminar etapas manuais na transcrição de gravações técnicas, mantendo processamento integralmente offline e reproduzível.</span>
+                    <span lang="en" data-i18n="en">Remove manual steps from transcribing technical recordings while keeping execution fully offline and reproducible.</span>
+                  </p>
+                </div>
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Execução &amp; Decisões</span>
+                    <span lang="en" data-i18n="en">Execution &amp; Decisions</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Orquestração em linha de comando (Python) encadeando pré-processamento e segmentação via FFmpeg com inferência local em OpenAI Whisper.</span>
+                    <span lang="en" data-i18n="en">Command-line orchestration (Python) chaining FFmpeg pre-processing and segmentation with local OpenAI Whisper inference.</span>
+                  </p>
+                </div>
+                <div class="case-field">
+                  <h4>
+                    <span lang="pt" data-i18n="pt">Entregáveis / Verificação</span>
+                    <span lang="en" data-i18n="en">Deliverables / Verification</span>
+                  </h4>
+                  <p>
+                    <span lang="pt" data-i18n="pt">Fluxo CLI automatizado para lotes locais, sem dependência de serviços em nuvem ou envio externo de mídia.</span>
+                    <span lang="en" data-i18n="en">Automated local batch CLI workflow with zero cloud dependency or external media upload.</span>
+                  </p>
+                </div>
               </div>
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Ferramentas</span>
-                  <span lang="en" data-i18n="en">Tools</span>
-                </dt>
-                <dd>Python, FFmpeg, OpenAI Whisper, CLI</dd>
-              </div>
-              <div class="spec-item">
-                <dt>
-                  <span lang="pt" data-i18n="pt">Foco</span>
-                  <span lang="en" data-i18n="en">Focus</span>
-                </dt>
-                <dd>
-                  <span lang="pt" data-i18n="pt">Extração, normalização e transcrição offline em lote</span>
-                  <span lang="en" data-i18n="en">Extraction, normalization, and offline batch transcription</span>
-                </dd>
-              </div>
-            </dl>
+            </details>
 
-            <ul class="tag-list" aria-label="Tecnologias e tópicos">
-              <li>FFmpeg</li>
-              <li>Whisper</li>
-              <li>Python</li>
-              <li>CLI</li>
-            </ul>
+            <div class="card-footer-strip">
+              <ul class="tag-list" aria-label="Tecnologias e tópicos">
+                <li>FFmpeg</li>
+                <li>Whisper</li>
+                <li>Python</li>
+                <li>CLI</li>
+              </ul>
+            </div>
           </article>
         </div>
       </section>
 
-      <!-- 05 Technical Scope -->
+      <!-- 05 Open-Source & Public Repositories -->
+      <section id="repositorios" class="content-section" data-section="repositorios" aria-labelledby="repos-heading">
+        <div class="section-header">
+          <h2 id="repos-heading">
+            <span class="section-code">05</span>
+            <span lang="pt" data-i18n="pt">Código &amp; Repositórios Públicos</span>
+            <span lang="en" data-i18n="en">Open-Source &amp; Public Repos</span>
+          </h2>
+          <span class="section-count">06</span>
+        </div>
+
+        <p class="section-lead">
+          <span lang="pt" data-i18n="pt">Repositórios públicos no GitHub — destaque para drivers e utilitários de baixo nível em C e Rust que conectam hardware ao sistema operacional.</span>
+          <span lang="en" data-i18n="en">Public GitHub repositories — highlighting low-level C and Rust drivers and utilities bridging hardware and the operating system.</span>
+        </p>
+
+        <!-- Highlighted hardware-to-OS driver repo -->
+        <article class="repo-card repo-card--highlight" data-repo-group="embedded">
+          <div class="repo-top">
+            <div class="repo-title-wrap">
+              <a class="repo-name" href="https://github.com/eng-jomanoel/hid-havit-mouse-module" target="_blank" rel="noopener noreferrer">
+                hid-havit-mouse-module
+              </a>
+              <span class="repo-badge">
+                <span lang="pt" data-i18n="pt">Destaque · Driver</span>
+                <span lang="en" data-i18n="en">Highlight · Driver</span>
+              </span>
+            </div>
+            <span class="repo-lang">C · Linux Kernel HID</span>
+          </div>
+          <p class="repo-desc">
+            <span lang="pt" data-i18n="pt">Módulo de driver Linux (HID) baseado no Havit MS963WB e adaptado para o mouse SuperFrame Flick Pro — complemento direto à frente de C/C++ e instrumentação (<a href="#prj-03">PRJ-03</a>).</span>
+            <span lang="en" data-i18n="en">Linux kernel HID driver module based on Havit MS963WB and adapted for the SuperFrame Flick Pro mouse — directly complementing the C/C++ instrumentation work (<a href="#prj-03">PRJ-03</a>).</span>
+          </p>
+        </article>
+
+        <!-- Remaining 5 verified public repos -->
+        <div class="repo-grid">
+          <article class="repo-card" data-repo-group="embedded">
+            <div class="repo-top">
+              <a class="repo-name" href="https://github.com/eng-jomanoel/superframe-hub" target="_blank" rel="noopener noreferrer">superframe-hub</a>
+              <span class="repo-lang">Rust · USB HID</span>
+            </div>
+            <p class="repo-desc">
+              <span lang="pt" data-i18n="pt">Utilitário nativo Windows em Rust + WebView2 com protocolos USB HID mapeados por engenharia reversa para periféricos SuperFrame Flick Pro e Ribbon RGB.</span>
+              <span lang="en" data-i18n="en">Native Windows utility in Rust + WebView2 using reverse-engineered USB HID protocols for SuperFrame Flick Pro and Ribbon RGB peripherals.</span>
+            </p>
+          </article>
+
+          <article class="repo-card" data-repo-group="embedded">
+            <div class="repo-top">
+              <a class="repo-name" href="https://github.com/eng-jomanoel/Superframeflick-sidebutton-fix" target="_blank" rel="noopener noreferrer">Superframeflick-sidebutton-fix</a>
+              <span class="repo-lang">C · Linux</span>
+            </div>
+            <p class="repo-desc">
+              <span lang="pt" data-i18n="pt">Correção em C para o comportamento dos botões laterais do mouse SuperFrame Flick Pro em sistemas Linux.</span>
+              <span lang="en" data-i18n="en">C fix addressing side-button behavior of the SuperFrame Flick Pro mouse on Linux systems.</span>
+            </p>
+          </article>
+
+          <article class="repo-card" data-repo-group="embedded">
+            <div class="repo-top">
+              <a class="repo-name" href="https://github.com/eng-jomanoel/cpp_foundations" target="_blank" rel="noopener noreferrer">cpp_foundations</a>
+              <span class="repo-lang">C++ · Makefile</span>
+            </div>
+            <p class="repo-desc">
+              <span lang="pt" data-i18n="pt">Fundamentos de C++ e automação de compilação com Makefile.</span>
+              <span lang="en" data-i18n="en">C++ fundamentals and Makefile build automation.</span>
+            </p>
+          </article>
+
+          <article class="repo-card" data-repo-group="mech">
+            <div class="repo-top">
+              <a class="repo-name" href="https://github.com/eng-jomanoel/UFPI" target="_blank" rel="noopener noreferrer">UFPI</a>
+              <span class="repo-lang">
+                <span lang="pt" data-i18n="pt">Typst · Acadêmico</span>
+                <span lang="en" data-i18n="en">Typst · Academic</span>
+              </span>
+            </div>
+            <p class="repo-desc">
+              <span lang="pt" data-i18n="pt">Documentos técnicos e acadêmicos da graduação em Engenharia Mecânica na UFPI escritos em Typst.</span>
+              <span lang="en" data-i18n="en">Academic and technical documents for Mechanical Engineering coursework at UFPI authored in Typst.</span>
+            </p>
+          </article>
+
+          <article class="repo-card repo-card--wide" data-repo-group="cli">
+            <div class="repo-top">
+              <a class="repo-name" href="https://github.com/eng-jomanoel/spotify-cli" target="_blank" rel="noopener noreferrer">spotify-cli</a>
+              <span class="repo-lang">Rust · CLI</span>
+            </div>
+            <p class="repo-desc">
+              <span lang="pt" data-i18n="pt">Cliente TUI open-source (MIT) em Rust para controle do Spotify direto no terminal.</span>
+              <span lang="en" data-i18n="en">Open-source (MIT) terminal TUI client for Spotify written in Rust.</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 06 Technical Scope -->
       <section id="escopo" class="content-section" data-section="escopo" aria-labelledby="scope-heading">
         <div class="section-header">
           <h2 id="scope-heading">
-            <span class="section-code">05</span>
+            <span class="section-code">06</span>
             <span lang="pt" data-i18n="pt">Escopo Técnico</span>
             <span lang="en" data-i18n="en">Technical Scope</span>
           </h2>
@@ -740,21 +1084,21 @@
 
           <div class="scope-card">
             <h3 class="scope-title">
-              <span lang="pt" data-i18n="pt">Software &amp; Automação</span>
-              <span lang="en" data-i18n="en">Software &amp; Automation</span>
+              <span lang="pt" data-i18n="pt">Sistemas, Código &amp; Automação</span>
+              <span lang="en" data-i18n="en">Systems, Code &amp; Automation</span>
             </h3>
             <ul class="scope-list">
               <li>
-                <span lang="pt" data-i18n="pt">Ferramentas CLI em Python para processamento em lote</span>
-                <span lang="en" data-i18n="en">Python CLI tooling for batch processing workflows</span>
+                <span lang="pt" data-i18n="pt">Drivers/protocolos HID em C (Linux) e utilitários em Rust</span>
+                <span lang="en" data-i18n="en">HID drivers/protocols in C (Linux) and Rust utilities</span>
               </li>
               <li>
-                <span lang="pt" data-i18n="pt">Pipelines locais com FFmpeg e OpenAI Whisper</span>
-                <span lang="en" data-i18n="en">Local pipelines pairing FFmpeg and OpenAI Whisper</span>
+                <span lang="pt" data-i18n="pt">Pipelines CLI locais em Python com FFmpeg e OpenAI Whisper</span>
+                <span lang="en" data-i18n="en">Local Python CLI pipelines pairing FFmpeg and OpenAI Whisper</span>
               </li>
               <li>
-                <span lang="pt" data-i18n="pt">Documentação técnica estática e publicação via GitHub Actions</span>
-                <span lang="en" data-i18n="en">Static technical documentation deployed via GitHub Actions</span>
+                <span lang="pt" data-i18n="pt">Documentação técnica em Typst e deploy via GitHub Actions</span>
+                <span lang="en" data-i18n="en">Technical docs in Typst and GitHub Actions deployment</span>
               </li>
             </ul>
           </div>
@@ -799,25 +1143,47 @@
     </main>
   </div>
 
-  <!-- Accessible Lightbox modal for PRJ-01 images -->
+  <!-- Accessible Lightbox modal for PRJ-01 images (with Prev/Next + counter) -->
   <dialog id="lightbox-dialog" class="lightbox" aria-modal="true" aria-labelledby="lightbox-caption">
     <div class="lightbox-surface">
       <div class="lightbox-bar">
         <p id="lightbox-caption" class="lightbox-caption"></p>
-        <button
-          type="button"
-          class="lightbox-close"
-          data-lightbox-close
-          aria-label="Fechar imagem / Close image"
-        >
-          <span aria-hidden="true">×</span>
-        </button>
+        <div class="lightbox-controls">
+          <span id="lightbox-counter" class="lightbox-counter" aria-live="polite">1 / 2</span>
+          <button
+            type="button"
+            class="lightbox-btn"
+            data-lightbox-prev
+            aria-label="Imagem anterior / Previous image"
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+          <button
+            type="button"
+            class="lightbox-btn"
+            data-lightbox-next
+            aria-label="Próxima imagem / Next image"
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+          <button
+            type="button"
+            class="lightbox-btn lightbox-close"
+            data-lightbox-close
+            aria-label="Fechar imagem / Close image"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
       </div>
       <div class="lightbox-stage">
         <img id="lightbox-image" class="lightbox-image" alt="">
       </div>
     </div>
   </dialog>
+
+  <!-- Quiet bottom-right toast for REV 10.24 / 'ado' Easter egg (zero layout shift) -->
+  <div id="rose-toast" class="rose-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <div id="status-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
