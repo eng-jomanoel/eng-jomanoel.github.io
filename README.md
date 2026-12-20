@@ -15,6 +15,7 @@ Mechanical engineering static portfolio for **João Manoel Silva Cavalcante** (U
 ├── assets/
 │   ├── css/styles.css             # Tema dark utilitário (Solarized Dark)
 │   ├── img/
+│   │   ├── profile.jpg            # Foto de perfil no cabeçalho
 │   │   ├── banner.svg             # Banner técnico vetorial
 │   │   ├── cnc-cad.jpg            # Modelo CAD 3D da Mini Router CNC (Fusion 360)
 │   │   ├── cnc-bench.jpg          # Montagem física em bancada da CNC

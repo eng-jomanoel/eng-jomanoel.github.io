@@ -4,6 +4,7 @@ Assets presentes em `assets/img/`:
 
 | Arquivo / File | Proporção / Ratio | Descrição / Description |
 | --- | --- | --- |
+| `profile.jpg` | `1:1` (`cover`) | Foto de perfil de João Manoel Silva Cavalcante exibida no cabeçalho / Profile portrait displayed in the header |
 | `banner.svg` | `1600×420` (vetorial) | Banner técnico minimalista (pórtico CNC XYZ, trocador geotérmico ar-solo e telemetria triaxial) / Minimalist technical SVG banner |
 | `cnc-cad.jpg` | `4:3` (`contain`) | Modelo CAD 3D da Mini Router CNC Cartesiana para PCBs (Fusion 360) / Fusion 360 3D CAD render |
 | `cnc-bench.jpg` | `4:3` (`cover`) | Foto da montagem física em bancada da Mini Router CNC Cartesiana / Physical benchtop build photo |
