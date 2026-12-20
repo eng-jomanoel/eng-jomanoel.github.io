@@ -1,16 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Blue Rose Emblem">
-  <title>eng-jomanoel — Blue Rose Emblem</title>
-  <rect x="2" y="2" width="60" height="60" rx="10" fill="#00141a" stroke="#13424e" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="eng-jomanoel">
+  <title>eng-jomanoel</title>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#090b0f" stroke="#1f2733" stroke-width="1.5"/>
 
-  <!-- Monoline stylized Blue Rose: stem, leaves & thorn -->
-  <g fill="none" stroke="#2aa198" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <path d="M32 34.5V54.5"/>
     <path d="M32 48.2C26.5 48.2 22 45.8 20.5 41.2C25.2 41.2 29.4 43.4 32 48.2Z"/>
     <path d="M32 43.4C36.5 43.4 40.2 41.4 41.6 37.8C37.8 37.8 34.4 39.6 32 43.4Z"/>
     <path d="M32 51.6L29.5 50.6"/>
   </g>
 
-  <!-- Outer cupped petals & calyx sepals -->
   <g fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M32 34.5C22 33 17.8 24.5 21 15.5C23.5 13.2 27.5 13.8 30.8 16.2"/>
     <path d="M32 34.5C42 33 46.2 24.5 43 15.5C40.5 13.2 36.5 13.8 33.2 16.2"/>
@@ -19,7 +17,6 @@
     <path d="M32 34.5C35 35 38 36.4 40.2 38.2"/>
   </g>
 
-  <!-- Layered inner spiral rose petals -->
   <path
     d="M31.6 20.2C33.4 19.2 35.2 20.8 34.2 22.9C32.9 25.3 28.7 25 27.5 21.8C26.2 18.2 29.8 15 34 15.7C38.5 16.5 40.3 21.8 37.6 26.2C34.8 30.6 28 31 24.2 26.6"
     fill="none"

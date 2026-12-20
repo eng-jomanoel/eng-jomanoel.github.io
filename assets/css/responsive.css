@@ -1,0 +1,1206 @@
+/* Responsive, Motion & Print Stylesheet — Matte Obsidian / Graphite Editorial
+ * Owns ONLY:
+ *   - @media (max-width: 959.98px)
+ *   - @media (max-width: 420px)
+ *   - @media (prefers-reduced-motion: reduce)
+ *   - @media print
+ */
+
+/* ==========================================================================
+   MOBILE & TABLET (< 960px)
+   ========================================================================== */
+
+@media (max-width: 959.98px) {
+  :root {
+    --container-pad: 16px;
+    --header-h: 52px;
+  }
+
+  /* Use clip so sticky .site-header remains intact while preventing overflow */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  section[id],
+  article[id],
+  [data-spy-section],
+  #prj-01,
+  #prj-02,
+  #prj-03,
+  #projetos,
+  #codigo,
+  #escopo {
+    scroll-margin-top: 64px;
+  }
+
+  /* Sticky frosted 52px top bar (high opacity prevents scroll bleed-through) */
+  .site-header {
+    height: var(--header-h);
+    min-height: var(--header-h);
+    background: rgba(9, 11, 15, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 100%;
+  }
+
+  .header-nav {
+    display: none;
+  }
+
+  .header-wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .header-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .lang-toggle {
+    display: inline-flex;
+    align-items: stretch;
+    flex-shrink: 0;
+  }
+
+  .lang-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 0.72rem;
+  }
+
+  .btn-pdf-top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Compact horizontal hero: crisp portrait beside kicker + H1 */
+  .hero {
+    padding: 20px 0 22px;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 0;
+    align-items: center;
+  }
+
+  .hero-copy {
+    display: contents;
+  }
+
+  .hero-media {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+    align-self: center;
+    width: 76px;
+  }
+
+  .portrait-frame {
+    width: 76px;
+    height: 76px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .portrait-img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: 50% 20%;
+    display: block;
+  }
+
+  .portrait-caption {
+    display: none;
+  }
+
+  .hero-kicker {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin: 0 0 4px;
+    font-size: 0.68rem;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    min-width: 0;
+  }
+
+  .hero-name {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin: 0;
+    font-size: clamp(1.38rem, 5.4vw, 1.85rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .hero-pitch {
+    grid-column: 1 / -1;
+    margin: 14px 0 0;
+    font-size: 0.89rem;
+    line-height: 1.5;
+    max-width: none;
+  }
+
+  .hero-availability {
+    grid-column: 1 / -1;
+    margin: 10px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.42;
+  }
+
+  .hero-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px;
+    margin: 14px 0 0;
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    font-size: 0.82rem;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .hero-actions .btn--primary {
+    flex: 1 1 calc(50% - 4px);
+    order: 1;
+  }
+
+  .hero-actions .btn--print {
+    flex: 1 1 calc(50% - 4px);
+    order: 2;
+  }
+
+  .hero-actions .btn--mailto {
+    flex: 1 1 auto;
+    order: 3;
+    min-width: 0;
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-actions [data-copy-email] {
+    flex: 0 0 auto;
+    order: 4;
+    min-width: 80px;
+    white-space: nowrap;
+  }
+
+  .hero-actions [data-copy-email][data-copy-state="error"] {
+    flex: 1 1 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Mobile jump pills — clean single row fitting 390px and 375px */
+  .mobile-pills {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    padding: 10px var(--container-pad);
+    background: var(--bg-canvas);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pill-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--bg-surface);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+  }
+
+  .pill-link.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--ink);
+  }
+
+  /* Sections & headers */
+  .section {
+    padding: 28px 0;
+  }
+
+  .section:last-of-type {
+    padding-bottom: 32px;
+  }
+
+  .section-head,
+  .section-head--split {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-head-titles {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+  }
+
+  /* Filter bar with >= 44px tap targets */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  /* Featured PRJ-01 card */
+  .featured-card {
+    padding: 18px 16px;
+  }
+
+  .featured-title {
+    font-size: 1.22rem;
+    line-height: 1.22;
+    overflow-wrap: break-word;
+  }
+
+  .featured-lede {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  /* Segmented mobile CAD | Bancada tabs */
+  .cnc-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .cnc-tab {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+  }
+
+  .cnc-tab[aria-selected="true"] {
+    background: var(--bg-elevated);
+    border-color: var(--accent-border);
+    color: var(--ink);
+  }
+
+  /* Single active media panel inside .media-stage */
+  .media-stage {
+    display: block;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-bottom: 18px;
+  }
+
+  .media-slot {
+    display: none;
+    margin: 0;
+  }
+
+  .media-slot.is-tab-active {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .media-trigger:hover img {
+    transform: none;
+  }
+
+  .media-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+    min-height: 220px;
+    overflow: hidden;
+  }
+
+  .media-slot--cad .media-trigger {
+    aspect-ratio: 4 / 3;
+    max-height: 420px;
+    padding: 12px;
+    background: var(--bg-plate-cad);
+  }
+
+  .media-slot--cad .media-trigger img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  .media-slot--bench .media-trigger {
+    aspect-ratio: 3 / 4;
+    max-width: 420px;
+    margin-inline: auto;
+    padding: 0;
+    background: var(--bg-plate-photo);
+  }
+
+  .media-slot--bench .media-trigger img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .media-caption {
+    font-size: 0.74rem;
+    gap: 8px;
+  }
+
+  /* Single-column grids across breakdown, projects, and scope */
+  .case-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding-top: 16px;
+  }
+
+  .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .project-card {
+    padding: 18px 16px;
+  }
+
+  .card-title {
+    overflow-wrap: break-word;
+  }
+
+  .scope-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .scope-card {
+    padding: 18px 16px;
+  }
+
+  /* Stacked repository card */
+  .repo-card {
+    padding: 18px 16px;
+  }
+
+  .repo-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .repo-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .repo-desc,
+  .repo-archive-note {
+    overflow-wrap: anywhere;
+  }
+
+  .repo-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+  }
+
+  /* Minimal stacked footer with zero dangling middots */
+  .site-footer {
+    padding: 24px 0 30px;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .footer-meta,
+  .footer-links {
+    justify-self: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 4px;
+  }
+
+  .footer-sep {
+    display: none;
+  }
+
+  .footer-links a {
+    overflow-wrap: anywhere;
+  }
+
+  .footer-colophon {
+    justify-self: auto;
+    justify-content: flex-start;
+    padding-top: 4px;
+    color: var(--ink-colophon);
+    opacity: 0.78;
+  }
+
+  /* Lightbox mobile padding & >= 44x44px controls */
+  .lightbox {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: var(--radius-sm);
+  }
+
+  .lightbox-surface {
+    max-height: calc(100dvh - 18px);
+  }
+
+  .lightbox-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .lightbox-caption {
+    flex: 1 1 100%;
+    font-size: 0.76rem;
+    line-height: 1.38;
+    order: 2;
+  }
+
+  .lightbox-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: 100%;
+    order: 1;
+  }
+
+  .lightbox-counter {
+    margin-right: auto;
+    font-size: 0.76rem;
+  }
+
+  .lightbox-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.05rem;
+  }
+
+  .lightbox-stage {
+    height: min(64dvh, 480px);
+    max-height: min(64dvh, calc(100dvh - 140px));
+    padding: 8px;
+  }
+
+  .lightbox-stage[data-kind="bench"] {
+    padding: 6px;
+  }
+
+  .lightbox-image {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+}
+
+/* ==========================================================================
+   NARROW PHONES (<= 420px, tuned for 375px)
+   ========================================================================== */
+
+@media (max-width: 420px) {
+  :root {
+    --container-pad: 14px;
+  }
+
+  .header-wordmark {
+    font-size: 0.9rem;
+  }
+
+  .hero-grid {
+    grid-template-columns: 68px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .hero-media,
+  .portrait-frame {
+    width: 68px;
+    height: 68px;
+  }
+
+  .hero-name {
+    font-size: 1.3rem;
+  }
+
+  .hero-actions .btn {
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+
+  .hero-actions .btn--mailto {
+    font-size: 0.72rem;
+    padding: 0 8px;
+  }
+
+  .hero-actions [data-copy-email] {
+    min-width: 72px;
+    padding: 0 8px;
+    font-size: 0.74rem;
+  }
+
+  .mobile-pills {
+    gap: 5px;
+    padding: 9px var(--container-pad);
+  }
+
+  .pill-link {
+    padding: 0 4px;
+    font-size: 0.7rem;
+  }
+
+  .filter-btn {
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
+  .featured-card,
+  .project-card,
+  .repo-card,
+  .scope-card {
+    padding: 16px 14px;
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   PRINT — CRISP 1–2 PAGE B&W RECRUITER CV / DOSSIER
+   ========================================================================== */
+
+@page {
+  margin: 10mm;
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 9pt;
+    line-height: 1.32;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide interactive / chrome-only elements */
+  .site-header,
+  .mobile-pills,
+  .cnc-tabs,
+  .filter-bar,
+  .filter-repo-note,
+  .hero-actions [data-copy-email],
+  .hero-actions .btn--print,
+  .zoom-indicator,
+  .caption-action,
+  .repo-link,
+  .lightbox,
+  .skip-link,
+  .sr-only {
+    display: none !important;
+  }
+
+  .container {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: none;
+  }
+
+  /* Reveal print-only helper elements */
+  .print-only {
+    display: inline !important;
+  }
+
+  /* Print hero: compact dossier header with clean URLs */
+  .hero {
+    padding: 0 0 8pt;
+    border-bottom: 1pt solid #111111;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 66pt;
+    gap: 12pt;
+    align-items: center;
+  }
+
+  .hero-copy {
+    grid-column: 1;
+    gap: 4pt;
+  }
+
+  .hero-media {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .portrait-frame {
+    width: 66pt;
+    height: 66pt;
+    border: 1pt solid #d0d7de;
+    background: #ffffff;
+    border-radius: 4pt;
+    overflow: hidden;
+  }
+
+  .portrait-caption {
+    display: none;
+  }
+
+  .hero-kicker {
+    color: #444444 !important;
+    font-size: 7.4pt;
+    margin: 0;
+  }
+
+  .hero-name {
+    color: #111111 !important;
+    font-size: 17.5pt;
+    line-height: 1.06;
+    margin: 0;
+  }
+
+  .hero-pitch {
+    color: #222222 !important;
+    font-size: 8.1pt;
+    line-height: 1.32;
+    margin: 0;
+  }
+
+  .hero-availability {
+    color: #333333 !important;
+    font-size: 7.6pt;
+    line-height: 1.3;
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .availability-dot {
+    background: #111111 !important;
+    width: 5pt;
+    height: 5pt;
+    margin-top: 0.36em;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10pt;
+    padding-top: 2pt;
+    margin: 0;
+  }
+
+  .hero-actions .btn {
+    padding: 0;
+    min-height: 0;
+    border: 0 !important;
+    background: transparent !important;
+    color: #111111 !important;
+    font-family: var(--font-mono);
+    font-size: 7.6pt;
+    font-weight: 500;
+  }
+
+  .hero-actions .btn--primary {
+    gap: 0;
+  }
+
+  .hero-actions .btn--primary::after {
+    content: ": github.com/eng-jomanoel";
+    font-weight: 400;
+    color: #444444 !important;
+  }
+
+  /* Sections */
+  .section {
+    padding: 8pt 0;
+    border-bottom: 0;
+  }
+
+  .section:last-of-type {
+    padding-bottom: 8pt;
+  }
+
+  .section-head {
+    margin-bottom: 5pt;
+    padding-bottom: 2.5pt;
+    border-bottom: 0.75pt solid #d0d7de;
+  }
+
+  .section-eyebrow,
+  .section-count {
+    color: #444444 !important;
+    font-size: 7.2pt;
+  }
+
+  .section-title {
+    color: #111111 !important;
+    font-size: 11pt;
+  }
+
+  /* Ensure all cards are visible even if a JS filter was active */
+  [data-project-card] {
+    display: flex !important;
+  }
+
+  .featured-card[data-project-card] {
+    display: block !important;
+  }
+
+  /* Cards: flat white, crisp 1px #d0d7de border */
+  .featured-card,
+  .project-card,
+  .repo-card,
+  .scope-card {
+    background: #ffffff !important;
+    border: 1pt solid #d0d7de !important;
+    border-radius: 4pt;
+    padding: 8pt 9pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .featured-card {
+    border-top: 1.5pt solid #111111 !important;
+  }
+
+  .card-meta {
+    margin-bottom: 3pt;
+    font-size: 6.8pt;
+  }
+
+  .card-id,
+  .card-kind,
+  .repo-stack,
+  .repo-status {
+    color: #333333 !important;
+    background: transparent !important;
+    border-color: #d0d7de !important;
+  }
+
+  .featured-title {
+    color: #111111 !important;
+    font-size: 11pt;
+    margin: 0 0 3pt;
+  }
+
+  .card-title {
+    color: #111111 !important;
+    font-size: 9.6pt;
+    margin: 0 0 3pt;
+  }
+
+  .repo-name,
+  .scope-card h3,
+  .case-col h4 {
+    color: #111111 !important;
+  }
+
+  .featured-lede {
+    color: #222222 !important;
+    font-size: 8pt;
+    line-height: 1.32;
+    margin: 0 0 6pt;
+  }
+
+  .card-desc {
+    color: #222222 !important;
+    font-size: 7.8pt;
+    line-height: 1.32;
+    margin: 0 0 5pt;
+  }
+
+  .card-bullets {
+    gap: 3.5pt;
+    margin: 0 0 6pt;
+  }
+
+  .card-bullets,
+  .card-bullets li,
+  .scope-list,
+  .scope-list li,
+  .case-col p,
+  .repo-desc,
+  .repo-archive-note {
+    color: #222222 !important;
+  }
+
+  .card-bullets li {
+    font-size: 7.6pt;
+    line-height: 1.3;
+    padding-left: 10pt;
+  }
+
+  .card-bullets strong,
+  .case-col strong {
+    color: #111111 !important;
+  }
+
+  .repo-desc {
+    font-size: 8.2pt;
+    line-height: 1.35;
+  }
+
+  .repo-archive-note {
+    font-size: 7.5pt;
+    margin-top: 5pt;
+  }
+
+  /* Side-by-side CNC CAD + Bancada photos in print */
+  .media-stage {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 7pt;
+    margin-bottom: 6pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .media-slot {
+    display: flex !important;
+    flex-direction: column;
+    gap: 2pt;
+    margin: 0;
+    break-inside: avoid;
+  }
+
+  .media-trigger {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 128pt !important;
+    padding: 3pt !important;
+    border: 0.75pt solid #d0d7de !important;
+    background: #ffffff !important;
+  }
+
+  .media-slot--cad .media-trigger img,
+  .media-slot--bench .media-trigger img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain !important;
+    mix-blend-mode: normal !important;
+  }
+
+  .media-caption {
+    color: #444444 !important;
+    font-size: 6.9pt;
+    margin-top: 1pt;
+  }
+
+  /* 3-col case study breakdown */
+  .case-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7pt;
+    padding-top: 6pt;
+    border-top: 0.75pt solid #d0d7de;
+    break-inside: avoid;
+  }
+
+  .case-col h4 {
+    font-size: 7pt;
+    margin-bottom: 2pt;
+  }
+
+  .case-col p {
+    font-size: 7.4pt;
+    line-height: 1.3;
+  }
+
+  /* 2-col secondary projects (PRJ-02 & PRJ-03) */
+  .projects-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7pt;
+    margin-top: 7pt;
+  }
+
+  .featured-card .card-foot {
+    margin-top: 6pt;
+  }
+
+  .card-foot {
+    border-top: 0.75pt solid #d0d7de !important;
+    padding-top: 4pt;
+  }
+
+  .tag-list {
+    gap: 3.5pt;
+  }
+
+  .tag-list li {
+    background: #ffffff !important;
+    color: #222222 !important;
+    border: 0.6pt solid #d0d7de !important;
+    font-size: 6.5pt;
+    padding: 1pt 4.5pt;
+  }
+
+  /* Active repo spotlight + explicit full URLs */
+  .repo-card,
+  .repo-card.is-highlighted {
+    background: #ffffff !important;
+    border-color: #d0d7de !important;
+    padding: 9pt 10pt;
+  }
+
+  .repo-head {
+    margin-bottom: 5pt;
+  }
+
+  .card-bullets li::before,
+  .scope-list li::before {
+    background-color: #444444 !important;
+  }
+
+  .repo-name::after {
+    content: " (" attr(href) ")";
+    font-family: var(--font-mono);
+    font-size: 7.4pt;
+    font-weight: 400;
+    color: #444444 !important;
+  }
+
+  .print-url {
+    display: none !important;
+  }
+
+  .repo-archive-note a::after {
+    content: " (" attr(href) ")";
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    color: #444444 !important;
+  }
+
+  /* 3-col Technical Scope */
+  .scope-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8pt;
+  }
+
+  .scope-card {
+    padding: 9pt 10pt;
+  }
+
+  .scope-card h3 {
+    font-size: 8.6pt;
+    margin-bottom: 5pt;
+    padding-bottom: 4pt;
+    border-bottom: 0.6pt solid #d0d7de;
+  }
+
+  .scope-list {
+    gap: 4pt;
+    font-size: 7.7pt;
+    line-height: 1.34;
+  }
+
+  .scope-list li {
+    font-size: 7.7pt;
+    line-height: 1.34;
+    padding-left: 10pt;
+  }
+
+  /* Quiet B&W print footer (explicit transparent bg resets dark obsidian canvas) */
+  .site-footer {
+    background: transparent !important;
+    border-top: 1px solid #d0d7de !important;
+    padding: 6pt 0 0;
+    margin-top: 6pt;
+    break-inside: avoid;
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2pt 12pt;
+    align-items: center;
+    font-size: 7.5pt;
+    color: #333333 !important;
+  }
+
+  .footer-name,
+  .footer-meta,
+  .footer-links,
+  .footer-links a {
+    justify-self: start;
+    color: #333333 !important;
+  }
+
+  .footer-sep {
+    display: inline;
+    color: #777777 !important;
+  }
+
+  .footer-colophon {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    color: #666666 !important;
+    opacity: 1;
+    font-size: 7pt;
+  }
+
+  .colophon-emblem {
+    color: #555555 !important;
+    opacity: 0.75;
+  }
+}
