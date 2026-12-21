@@ -577,9 +577,8 @@ article[id] {
 
 .experience-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-columns: 1fr;
   gap: 20px;
-  align-items: stretch;
 }
 
 .exp-card {
@@ -626,14 +625,6 @@ article[id] {
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-.exp-note {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  line-height: 1.45;
   color: var(--ink-muted);
 }
 
@@ -685,7 +676,7 @@ article[id] {
   color: var(--ink);
 }
 
-/* Restrained factual status badges (WIP / unverified neutral) */
+/* Restrained factual status badge (WIP) */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -717,16 +708,6 @@ article[id] {
 
 .status-badge--wip::before {
   background-color: #d99b30;
-}
-
-.status-badge--neutral {
-  color: var(--ink-2);
-  background-color: rgba(152, 164, 179, 0.06);
-  border: 1px solid var(--line-strong);
-}
-
-.status-badge--neutral::before {
-  background-color: var(--ink-muted);
 }
 
 .featured-lede {
@@ -886,11 +867,11 @@ article[id] {
   color: var(--accent);
 }
 
-/* Always-visible 3-col technical breakdown */
+/* Always-visible 2-col technical breakdown */
 .case-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
@@ -951,16 +932,8 @@ article[id] {
 }
 
 /* ==========================================================================
-   Secondary 2-Col Projects Grid (PRJ-02 & PRJ-03)
+   Card Base (used by #experiencia)
    ========================================================================== */
-
-.projects-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 20px;
-  align-items: stretch;
-}
 
 .project-card {
   display: flex;
@@ -992,103 +965,6 @@ article[id] {
   font-size: 0.9rem;
   line-height: 1.54;
   color: var(--ink-2);
-}
-
-/* PRJ-02 Symbolic equations block */
-.equation-list {
-  list-style: none;
-  margin: 0 0 14px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.equation-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  background-color: #0d1117;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-}
-
-.equation-label {
-  font-size: 0.76rem;
-  line-height: 1.35;
-  color: var(--ink-2);
-}
-
-.equation-formula {
-  display: block;
-  padding: 3px 0 2px;
-  background-color: transparent;
-  border: 0;
-  border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: 0.92rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  overflow-x: auto;
-}
-
-.equation-vars {
-  font-size: 0.72rem;
-  line-height: 1.4;
-  color: var(--ink-muted);
-}
-
-.card-disclaimer {
-  margin: 0 0 16px;
-  padding: 9px 12px;
-  border-left: 2px solid var(--line-strong);
-  background-color: rgba(23, 29, 38, 0.45);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-size: 0.79rem;
-  line-height: 1.48;
-  color: var(--ink-2);
-}
-
-/* PRJ-03 Honest parameter checklist */
-.param-list {
-  margin: 0 0 18px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background-color: #0d1117;
-  overflow: hidden;
-}
-
-.param-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 12px 14px;
-}
-
-.param-row + .param-row {
-  border-top: 1px solid var(--line);
-}
-
-.param-row dt {
-  font-size: 0.83rem;
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-.param-row dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--ink-muted);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  text-align: right;
 }
 
 /* ==========================================================================
