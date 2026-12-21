@@ -113,6 +113,7 @@
       setMetaContent('meta[property="og:title"]', title);
       setMetaContent('meta[property="og:description"]', description);
       setMetaContent('meta[property="og:locale"]', safeLang === 'en' ? 'en_US' : 'pt_BR');
+      setMetaContent('meta[property="og:image:alt"]', t('meta.ogImageAlt', safeLang));
 
       var textNodes = document.querySelectorAll('[data-i18n-key]');
       textNodes.forEach(function (node) {
@@ -505,8 +506,7 @@
     var targets = [
       { id: 'experiencia', desktop: 'experiencia', mobile: 'experiencia' },
       { id: 'projetos', desktop: 'projetos', mobile: 'projetos' },
-      { id: 'apoio', desktop: 'apoio', mobile: 'apoio' },
-      { id: 'escopo', desktop: 'escopo', mobile: 'escopo' }
+      { id: 'apoio', desktop: 'apoio', mobile: 'apoio' }
     ].map(function (item) {
       return {
         id: item.id,
@@ -547,7 +547,6 @@
       if (targetKey === 'experiencia') return { desktop: 'experiencia', mobile: 'experiencia' };
       if (targetKey === 'projetos') return { desktop: 'projetos', mobile: 'projetos' };
       if (targetKey === 'apoio') return { desktop: 'apoio', mobile: 'apoio' };
-      if (targetKey === 'escopo') return { desktop: 'escopo', mobile: 'escopo' };
       return { desktop: targetKey, mobile: targetKey };
     }
 
