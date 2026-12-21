@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>João Manoel Silva Cavalcante — Engenharia Mecânica</title>
   <meta name="description" content="Graduando em Engenharia Mecânica na UFPI, com experiência em supervisão de produção, desenho técnico em CAD e montagem de protótipos.">
-  <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#090b0f">
   <link rel="canonical" href="https://eng-jomanoel.github.io/">
   <meta property="og:type" content="website">
@@ -13,6 +12,12 @@
   <meta property="og:title" content="João Manoel Silva Cavalcante — Engenharia Mecânica">
   <meta property="og:description" content="Graduando em Engenharia Mecânica na UFPI, com experiência em supervisão de produção, desenho técnico em CAD e montagem de protótipos.">
   <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="https://eng-jomanoel.github.io/assets/img/cnc-bench.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="1280">
+  <meta property="og:image:alt" content="Estrutura física em bancada da mini router CNC cartesiana">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://eng-jomanoel.github.io/assets/img/cnc-bench.jpg">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +36,6 @@
         <a class="header-link is-active" href="#experiencia" data-nav-target="experiencia" aria-current="true" data-i18n-key="nav.experience">Experiência</a>
         <a class="header-link" href="#projetos" data-nav-target="projetos" data-i18n-key="nav.projects">Projetos</a>
         <a class="header-link" href="#apoio" data-nav-target="apoio" data-i18n-key="nav.support">Apoio</a>
-        <a class="header-link" href="#escopo" data-nav-target="escopo" data-i18n-key="nav.scope">Escopo</a>
       </nav>
 
       <div class="header-controls">
@@ -85,7 +89,6 @@
       <a class="pill-link is-active" href="#experiencia" data-nav-target="experiencia" aria-current="true" data-i18n-key="pill.experience">Experiência</a>
       <a class="pill-link" href="#projetos" data-nav-target="projetos" data-i18n-key="pill.projects">Projetos</a>
       <a class="pill-link" href="#apoio" data-nav-target="apoio" data-i18n-key="pill.support">Apoio</a>
-      <a class="pill-link" href="#escopo" data-nav-target="escopo" data-i18n-key="pill.scope">Escopo</a>
     </nav>
 
     <section id="experiencia" class="section" data-spy-section="experiencia" aria-labelledby="exp-heading">
@@ -93,7 +96,7 @@
         <div class="section-head">
           <span class="section-eyebrow" data-i18n-key="exp.eyebrow">01</span>
           <h2 id="exp-heading" class="section-title" data-i18n-key="exp.title">Experiência</h2>
-          <span class="section-count" data-i18n-key="exp.count">01</span>
+          <span class="section-count" data-i18n-key="exp.count">02</span>
         </div>
 
         <div class="experience-grid">
@@ -121,6 +124,11 @@
               </ul>
             </div>
           </article>
+
+          <article id="exp-02" class="exp-compact">
+            <span class="card-id" data-i18n-key="exp.autocad.id">EXP-02</span>
+            <p class="exp-compact-text" data-i18n-key="exp.autocad.summary">Desenho técnico em AutoCAD · 3 trabalhos · 2025</p>
+          </article>
         </div>
       </div>
     </section>
@@ -140,8 +148,11 @@
           </div>
 
           <h3 class="featured-title" data-i18n-key="prj.cnc.title">Mini Router CNC Cartesiana para PCBs</h3>
-          <p class="status-badge status-badge--wip" data-i18n-key="prj.cnc.status">Em fase de montagem e fiação final</p>
-          <p class="featured-lede" data-i18n-key="prj.cnc.lede">Modelo CAD 3D e montagem física em bancada de uma mini router CNC cartesiana voltada à fresagem de PCBs, atualmente em fase de montagem e fiação final.</p>
+          <div class="status-row">
+            <p class="status-badge status-badge--wip" data-i18n-key="prj.cnc.status">Em fase de montagem e fiação final</p>
+            <p class="status-note" data-i18n-key="prj.cnc.statusNote">Fresagem de PCB ainda não realizada.</p>
+          </div>
+          <p class="featured-lede" data-i18n-key="prj.cnc.lede">Modelo CAD 3D no Fusion 360 e montagem física em bancada de uma mini router CNC cartesiana para PCBs.</p>
 
           <div class="cnc-tabs" role="tablist" aria-label="Visualizações da mini router CNC" data-i18n-aria="aria.cncViews">
             <button type="button" class="cnc-tab" role="tab" id="tab-cad" aria-selected="true" aria-controls="panel-cad" data-cnc-tab="cad" data-i18n-key="prj.cnc.tabCad">CAD</button>
@@ -202,33 +213,13 @@
             </figure>
           </div>
 
-          <ul class="specs-bar" aria-label="Componentes verificados da mini router CNC" data-i18n-aria="aria.cncSpecs">
-            <li data-i18n-key="prj.cnc.comp1">Perfis 2020</li>
-            <li data-i18n-key="prj.cnc.comp2">Guias 10 mm / LM10UU</li>
-            <li data-i18n-key="prj.cnc.comp3">Fusos TR8</li>
-            <li data-i18n-key="prj.cnc.comp4">Motores de passo NEMA 17</li>
-            <li data-i18n-key="prj.cnc.comp5">Mancais e suportes em PETG</li>
-          </ul>
-
-          <div class="case-grid">
-            <div class="case-col">
-              <h4 data-i18n-key="prj.cnc.col2Title">Registro visual</h4>
-              <p data-i18n-key="prj.cnc.col2Body">A Fig. 1 apresenta o modelo CAD 3D da estrutura cartesiana. A Fig. 2 registra a estrutura física em bancada com eixos lineares, motores NEMA 17, fiação ainda desconectada e placa eletrônica posicionada ao lado.</p>
-            </div>
-
-            <div class="case-col">
-              <h4 data-i18n-key="prj.cnc.col3Title">Status atual</h4>
-              <p data-i18n-key="prj.cnc.col3Body">Estrutura mecânica montada; fiação e comissionamento em andamento. Fresagem de PCB ainda não realizada.</p>
-            </div>
-          </div>
-
           <div class="card-foot">
             <ul class="tag-list">
               <li data-i18n-key="prj.cnc.tag1">Perfis 2020</li>
-              <li data-i18n-key="prj.cnc.tag2">LM10UU · 10 mm</li>
-              <li data-i18n-key="prj.cnc.tag3">TR8</li>
+              <li data-i18n-key="prj.cnc.tag2">Guias 10 mm / LM10UU</li>
+              <li data-i18n-key="prj.cnc.tag3">Fusos TR8</li>
               <li data-i18n-key="prj.cnc.tag4">NEMA 17</li>
-              <li data-i18n-key="prj.cnc.tag5">PETG</li>
+              <li data-i18n-key="prj.cnc.tag5">Mancais em PETG</li>
               <li data-i18n-key="prj.cnc.tag6">Fusion 360</li>
             </ul>
           </div>
@@ -244,7 +235,7 @@
           <span class="section-count" data-i18n-key="support.count">02</span>
         </div>
 
-        <p class="support-note" data-i18n-key="support.note">Faixa secundária de apoio técnico. O foco principal deste portfólio é Engenharia Mecânica.</p>
+        <p class="support-note" data-i18n-key="support.note">Faixa secundária de apoio técnico.</p>
 
         <div class="support-grid">
           <article id="repo-superframe" class="repo-card support-card">
@@ -255,7 +246,7 @@
               </div>
               <span class="repo-stack" data-i18n-key="support.superframe.stack">Rust · WebView2 · USB HID</span>
             </div>
-            <p class="repo-desc" data-i18n-key="support.superframe.desc">Utilitário nativo Windows em desenvolvimento em Rust + WebView2 para comunicação USB HID (ferramenta de apoio).</p>
+            <p class="repo-desc" data-i18n-key="support.superframe.desc">Utilitário nativo Windows em desenvolvimento em Rust + WebView2 para comunicação USB HID.</p>
             <a class="repo-link" href="https://github.com/eng-jomanoel/superframe-hub" target="_blank" rel="noopener noreferrer" data-i18n-key="support.superframe.link">Ver no GitHub →</a>
           </article>
 
@@ -267,7 +258,7 @@
               </div>
               <span class="repo-stack" data-i18n-key="support.whisper.stack">FFmpeg · Whisper · CLI</span>
             </div>
-            <p class="repo-desc" data-i18n-key="support.whisper.desc">Automação local de áudio e transcrição em linha de comando utilizando FFmpeg e Whisper (sem repositório público).</p>
+            <p class="repo-desc" data-i18n-key="support.whisper.desc">Automação local de áudio e transcrição em linha de comando utilizando FFmpeg e Whisper.</p>
           </article>
         </div>
 
@@ -278,44 +269,12 @@
       </div>
     </section>
 
-    <section id="escopo" class="section" data-spy-section="escopo" aria-labelledby="scope-heading">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-eyebrow" data-i18n-key="scope.eyebrow">04</span>
-          <h2 id="scope-heading" class="section-title" data-i18n-key="scope.title">Escopo Técnico</h2>
-          <span class="section-count" data-i18n-key="scope.count">03</span>
-        </div>
-
-        <div class="scope-grid">
-          <div class="scope-card">
-            <h3 data-i18n-key="scope.col1.title">Produção &amp; Processos Industriais</h3>
-            <ul class="scope-list">
-              <li data-i18n-key="scope.col1.item1">Linha de portas de rolar automáticas (Skala Metalúrgica, mai–ago/2026)</li>
-              <li data-i18n-key="scope.col1.item2">Corte, perfiladeira, eixos, guias, soleiras e pintura eletrostática</li>
-              <li data-i18n-key="scope.col1.item3">Ordens de fabricação, inspeção pré-expedição e EPI</li>
-            </ul>
-          </div>
-
-          <div class="scope-card">
-            <h3 data-i18n-key="scope.col2.title">Projeto Mecânico &amp; Prototipagem</h3>
-            <ul class="scope-list">
-              <li data-i18n-key="scope.col2.item1">Modelagem 3D no Fusion 360 e montagem de CNC cartesiana (perfis 2020, guias 10 mm / LM10UU, TR8, NEMA 17, PETG)</li>
-              <li data-i18n-key="scope.col2.item2">Fabricação de mancais e suportes em PETG e montagem mecânica em bancada</li>
-              <li data-i18n-key="scope.col2.item3">Desenho técnico em AutoCAD (uso pontual da ferramenta)</li>
-            </ul>
-          </div>
-
-          <div class="scope-card">
-            <h3 data-i18n-key="scope.col3.title">Apoio Técnico &amp; Ferramentas</h3>
-            <ul class="scope-list">
-              <li data-i18n-key="scope.col3.item1">Rust + WebView2 / USB HID (superframe-hub, em desenvolvimento)</li>
-              <li data-i18n-key="scope.col3.item2">Automação local de áudio/transcrição em linha de comando (FFmpeg / Whisper)</li>
-              <li data-i18n-key="scope.col3.item3">Publicação estática via GitHub Pages e GitHub Actions</li>
-            </ul>
-          </div>
-        </div>
+    <div class="tools-strip" role="region" aria-label="Ferramentas" data-i18n-aria="aria.toolsStrip">
+      <div class="container tools-strip-inner">
+        <span class="tools-label" data-i18n-key="tools.label">Ferramentas</span>
+        <span class="tools-items" data-i18n-key="tools.items">Fusion 360 · AutoCAD · Bancada · FFmpeg/Python</span>
       </div>
-    </section>
+    </div>
   </main>
 
   <footer class="site-footer">
