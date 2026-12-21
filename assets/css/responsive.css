@@ -28,7 +28,6 @@
   [data-spy-section],
   #experiencia,
   #exp-01,
-  #exp-02,
   #projetos,
   #prj-01,
   #apoio {
@@ -448,11 +447,6 @@
     gap: 12px;
   }
 
-  .exp-compact {
-    padding: 12px 16px;
-    gap: 6px 12px;
-  }
-
   .support-grid {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -665,7 +659,6 @@
 
   .featured-card,
   .project-card,
-  .exp-compact,
   .repo-card {
     padding: 16px 14px;
   }
@@ -921,21 +914,6 @@
     color: #444444 !important;
     font-size: 6.4pt;
     margin: 0 0 3pt;
-  }
-
-  .exp-compact {
-    background: #ffffff !important;
-    border: 1pt solid #d0d7de !important;
-    border-radius: 4pt;
-    padding: 4pt 8pt;
-    gap: 3pt 8pt;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .exp-compact-text {
-    color: #111111 !important;
-    font-size: 8pt;
   }
 
   /* Cards: flat white, crisp 1px #d0d7de border */
