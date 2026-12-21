@@ -31,16 +31,13 @@ Static Mechanical Engineering portfolio for **João Manoel Silva Cavalcante** (U
 
 ## Seções / Sections
 
-- **Hero** — posicionamento focado em Engenharia Mecânica (UFPI, Teresina, PI), disponibilidade para estágio ou posição júnior, GitHub, e-mail direto, cópia rápida e ação de impressão em PDF.
+- **Hero** — posicionamento focado em Engenharia Mecânica (UFPI, Teresina, PI), experiência em supervisão de produção, desenho técnico em CAD e montagem de protótipos, GitHub, e-mail direto, cópia rápida e ação de impressão em PDF.
 - **01 Experiência / Experience (`#experiencia`)**:
   - **EXP-01 — Skala Metalúrgica** (`mai–ago/2026 · encerrado`) — estágio de supervisão de produção na linha de portas de rolar automáticas e lista factual de áreas/atividades acompanhadas.
-  - **EXP-02 — AutoCAD** (`2025`) — 3 trabalhos pontuais de desenho técnico (não constitui atuação freelance ativa).
 - **02 Projetos de Engenharia / Engineering Projects (`#projetos`)**:
-  - **PRJ-01 — Mini Router CNC Cartesiana para PCBs** — modelo CAD no Fusion 360 e foto da estrutura física em bancada lado a lado (`perfis 2020`, `guias 10 mm / LM10UU`, `fusos TR8`, `NEMA 17`, `mancais e suportes em PETG`), explicitamente **em fase de montagem e fiação final**, com lightbox `<dialog>`.
-  - **PRJ-02 — Trocador de Calor Geotérmico Ar-Solo (`2 m³`)** — **modelo em desenvolvimento**, apresentando exclusivamente 3 equações padrão de livro-texto em variáveis simbólicas, sem valores calculados, simulados ou experimentais.
-  - **PRJ-03 — Sistema Embarcado de Medição de Força G** — registro sem código/repositório público acessível, com sensor, taxa de amostragem, algoritmo de filtro e código explicitamente marcados como **não verificados**.
+  - **PRJ-01 — Mini Router CNC Cartesiana para PCBs** — modelo CAD no Fusion 360 e foto da estrutura física em bancada lado a lado (`perfis 2020`, `guias 10 mm / LM10UU`, `fusos TR8`, `NEMA 17`, `mancais e suportes em PETG`), com estrutura mecânica montada, fiação e comissionamento em andamento e fresagem de PCB ainda não realizada. Lightbox `<dialog>` incluído.
 - **03 Ferramentas & Software de Apoio / Supporting Tools & Software (`#apoio`)** — faixa secundária contendo [`superframe-hub`](https://github.com/eng-jomanoel/superframe-hub) (`Rust · WebView2 · USB HID`, em desenvolvimento) e pipeline local de transcrição (`FFmpeg / Whisper`, sem repositório público), com link para os demais repositórios públicos no perfil do GitHub.
-- **04 Escopo Técnico / Technical Scope (`#escopo`)** — grade factual em 3 colunas (Produção & Processos Industriais, Projeto Mecânico & Prototipagem, Apoio Técnico & Ferramentas).
+- **04 Escopo Técnico / Technical Scope (`#escopo`)** — grade factual em 3 colunas (Produção & Processos Industriais, Projeto Mecânico & Prototipagem — incluindo uso pontual de AutoCAD — e Apoio Técnico & Ferramentas).
 
 ## Internacionalização (Single-DOM PT/EN)
 

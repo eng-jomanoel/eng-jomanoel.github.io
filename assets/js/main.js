@@ -504,8 +504,7 @@
 
     var targets = [
       { id: 'experiencia', desktop: 'experiencia', mobile: 'experiencia' },
-      { id: 'prj-01', desktop: 'projetos', mobile: 'prj-01' },
-      { id: 'secondary-grid', desktop: 'projetos', mobile: 'projetos' },
+      { id: 'projetos', desktop: 'projetos', mobile: 'projetos' },
       { id: 'apoio', desktop: 'apoio', mobile: 'apoio' },
       { id: 'escopo', desktop: 'escopo', mobile: 'escopo' }
     ].map(function (item) {
@@ -546,7 +545,6 @@
 
     function mapClickToState(targetKey) {
       if (targetKey === 'experiencia') return { desktop: 'experiencia', mobile: 'experiencia' };
-      if (targetKey === 'prj-01') return { desktop: 'projetos', mobile: 'prj-01' };
       if (targetKey === 'projetos') return { desktop: 'projetos', mobile: 'projetos' };
       if (targetKey === 'apoio') return { desktop: 'apoio', mobile: 'apoio' };
       if (targetKey === 'escopo') return { desktop: 'escopo', mobile: 'escopo' };
@@ -578,7 +576,7 @@
 
       var doc = document.documentElement;
       if (window.scrollY < 48) {
-        setActive(visibleTargets[0].desktop, visibleTargets[0].mobile);
+        setActive('experiencia', 'experiencia');
         return;
       }
 
