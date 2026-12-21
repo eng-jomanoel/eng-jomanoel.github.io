@@ -21,6 +21,7 @@ Static Mechanical Engineering portfolio for **João Manoel Silva Cavalcante** (U
 │   │   ├── favicon.svg            # Ícone vetorial minimalista (64×64)
 │   │   ├── cnc-cad.jpg            # Modelo CAD 3D da Mini Router CNC (Fusion 360)
 │   │   ├── cnc-bench.jpg          # Estrutura física em bancada da CNC
+│   │   ├── og-preview.jpg         # Preview paisagem OpenGraph / Twitter (1200×630)
 │   │   └── README.md              # Documentação dos assets ativos
 │   └── js/
 │       ├── i18n.js                # Dicionário plano PT/EN (window.PORTFOLIO_I18N)
@@ -38,8 +39,8 @@ Static Mechanical Engineering portfolio for **João Manoel Silva Cavalcante** (U
 - **02 Projetos de Engenharia / Engineering Projects (`#projetos`)**:
   - **PRJ-01 — Mini Router CNC Cartesiana para PCBs** — selo de status (`Em fase de montagem e fiação final` + `Fresagem de PCB ainda não realizada.`), descrição curta, modelo CAD no Fusion 360 e foto da estrutura física em bancada lado a lado com Lightbox `<dialog>`, e lista única de componentes em `.tag-list` no rodapé do card.
 - **03 Ferramentas & Software de Apoio / Supporting Tools & Software (`#apoio`)** — faixa secundária contendo [`superframe-hub`](https://github.com/eng-jomanoel/superframe-hub) (`Rust · WebView2 · USB HID`, em desenvolvimento) e pipeline local de transcrição (`FFmpeg / Whisper`), com link para os demais repositórios públicos no perfil do GitHub.
-- **Ferramentas** — faixa discreta de linha única (`Fusion 360 · AutoCAD · Bancada · FFmpeg/Python`).
-- **Metadados OpenGraph / Twitter** — `og:image` apontando para `assets/img/cnc-bench.jpg`.
+- **Ferramentas** — faixa discreta de linha única (`Fusion 360 · AutoCAD · Rust · Python/FFmpeg`).
+- **Metadados OpenGraph / Twitter** — `og:image` paisagem (`1200×630`) apontando para `assets/img/og-preview.jpg`.
 
 ## Internacionalização (Single-DOM PT/EN)
 
