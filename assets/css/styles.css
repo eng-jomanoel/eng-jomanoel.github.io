@@ -587,25 +587,6 @@ article[id] {
   gap: 14px;
 }
 
-.exp-compact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 14px;
-  padding: 13px 20px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
-.exp-compact-text {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--ink);
-}
-
 .exp-card {
   display: flex;
   flex-direction: column;
