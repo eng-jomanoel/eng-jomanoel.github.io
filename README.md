@@ -30,13 +30,13 @@ Static Mechanical Engineering portfolio for **João Manoel Silva Cavalcante** (U
 
 ## Seções / Sections
 
-- **Hero** — posicionamento focado em Engenharia Mecânica (UFPI, Teresina, PI), experiência em supervisão de produção, desenho técnico em CAD e montagem de protótipos, GitHub, e-mail direto, cópia rápida e ação de impressão em PDF.
+- **Hero** — experiência em produção industrial, CAD e prototipagem; formação, abertura a oportunidades remotas, LinkedIn, GitHub, e-mail e certificado EF SET.
 - **01 Experiência / Experience (`#experiencia`)**:
-  - **EXP-01 — Skala Metalúrgica** (`mai–ago/2026 · encerrado`) — estágio de supervisão de produção na linha de portas de rolar automáticas e lista factual de áreas/atividades acompanhadas.
+  - **EXP-01 — Skala Metalúrgica** (`mai–ago/2026 · encerrado`) — estágio de supervisão de produção na linha de portas de rolar automáticas e lista factual de áreas/atividades acompanhadas, incluindo o protótipo web não implantado.
 - **02 Projetos de Engenharia / Engineering Projects (`#projetos`)**:
-  - **PRJ-01 — Mini Router CNC Cartesiana para PCBs** — selo de status (`Em fase de montagem e fiação final` + `Fresagem de PCB ainda não realizada.`), descrição curta, modelo CAD no Fusion 360 e foto da estrutura física em bancada lado a lado com Lightbox `<dialog>`, e lista única de componentes em `.tag-list` no rodapé do card.
-- **03 Ferramentas & Software de Apoio / Supporting Tools & Software (`#apoio`)** — faixa secundária contendo [`superframe-hub`](https://github.com/eng-jomanoel/superframe-hub) (`Rust · WebView2 · USB HID`, em desenvolvimento) e pipeline local de transcrição (`FFmpeg / Whisper`), com link para os demais repositórios públicos no perfil do GitHub.
-- **Ferramentas** — faixa discreta de linha única (`Fusion 360 · AutoCAD · Rust · Python/FFmpeg`).
+  - **PRJ-01 — Mini Router CNC Cartesiana para PCBs** — status do último estágio documentado (montagem e fiação; sem fresagem confirmada), contribuição pessoal delimitada, modelo CAD no Fusion 360 e foto da estrutura física em bancada lado a lado com Lightbox `<dialog>`, e lista única de componentes em `.tag-list` no rodapé do card.
+- **03 Ferramentas & Software de Apoio / Supporting Tools & Software (`#apoio`)** — projetos complementares DizAi, Monolith, SuperFrame Hub e pipeline local de transcrição; diferencia protótipos e status, sem expor código privado.
+- **Competências técnicas** — níveis autodeclarados: autônomo, com consulta e iniciante, em PT/EN.
 - **Metadados OpenGraph / Twitter** — `og:image` paisagem (`1200×630`) apontando para `assets/img/og-preview.jpg`.
 
 ## Internacionalização (Single-DOM PT/EN)
